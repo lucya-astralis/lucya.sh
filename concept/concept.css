@@ -14,7 +14,8 @@
   --magnesium:linear-gradient(150deg,#d6d1c6 0%,#a8a397 46%,#c6c1b5 100%);
   --spring:cubic-bezier(.32,.72,0,1);
   --calm:cubic-bezier(.22,.61,.36,1);
-  --gutter:max(clamp(16px,5vw,72px),calc((100vw - 1400px) / 2),env(safe-area-inset-left),env(safe-area-inset-right));   /* the content stops at 1400px; backgrounds run on */
+  --edge-gutter:max(clamp(16px,5vw,72px),env(safe-area-inset-left),env(safe-area-inset-right));
+  --gutter:max(var(--edge-gutter),calc((100vw - 1400px) / 2));   /* the content stops at 1400px; backgrounds run on */
   /* the screen plane as the intro's camera ends on it: it covers the viewport */
   --plane:max(100vw,150vh);
 }
@@ -169,6 +170,8 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
   position:relative;
   isolation:isolate;
   overflow:clip;
+  /* Let the wordmark span wide screens while keeping sky above it in short windows. */
+  --gutter:max(var(--edge-gutter),calc((100vw - max(1400px,300vh)) / 2));
   /* lvh: the whole screen, under Safari's bars too, and unlike dvh it stays put when
      they slide away, so the horizon, the logo and the planet do not move with them */
   min-height:100vh;
@@ -214,7 +217,7 @@ body.is-ready :is(.island,.nowpill){ --from:0; animation:hero-up 1.2s ease 2.8s 
    floor. Rendered in Blender by tools/satellites, lit from the planet's sun. */
 .hero__sat{
   --room:calc(var(--word-top) - 72px);   /* sky between the nav and the word */
-  --w:min(max(var(--word-h) * var(--k), var(--floor)), var(--room) * var(--fit));   /* a low window shrinks them */
+  --w:min(max(var(--word-h) * var(--k), var(--floor)), var(--room) * var(--fit), var(--ceiling));   /* a low window shrinks them */
   position:absolute; z-index:-1; pointer-events:none;
   width:var(--w);
   left:calc(var(--gutter) + var(--word-h) * 7.118 * var(--at) - var(--w) / 2);
@@ -227,8 +230,9 @@ body.is-ready :is(.island,.nowpill){ --from:0; animation:hero-up 1.2s ease 2.8s 
 }
 .hero__craft{ display:block; position:relative; animation:sat-drift var(--drift) ease-in-out 4s infinite alternate both; }
 .hero__sat img{ display:block; width:100%; height:auto; }
-.hero__sat--relay{ --k:1.65; --floor:150px; --fit:2; --at:.245; --ar:.3013; --lift:.16; --from-x:-38vw; --from-y:32vh; --from-r:-7deg; --delay:0s; --drift:13s; --dy:-5px; --dr:-1deg; --glint-at:3.2s; --glint-every:38s; --px:-3vw; --py:-34lvh; --pr:-4deg; }
-.hero__sat--observer{ --k:1.1; --floor:104px; --fit:1; --at:.84; --ar:.5214; --lift:.42; --from-x:34vw; --from-y:38vh; --from-r:9deg; --delay:.3s; --drift:17s; --dy:4px; --dr:1.4deg; --glint-at:4.5s; --glint-every:50s; --px:2vw; --py:9lvh; --pr:3deg; }
+/* The rendered satellites have enough pixels for 2x up to these ceilings. */
+.hero__sat--relay{ --k:1.65; --floor:150px; --ceiling:380px; --fit:2; --at:.245; --ar:.3013; --lift:.16; --from-x:-38vw; --from-y:32vh; --from-r:-7deg; --delay:0s; --drift:13s; --dy:-5px; --dr:-1deg; --glint-at:3.2s; --glint-every:38s; --px:-3vw; --py:-34lvh; --pr:-4deg; }
+.hero__sat--observer{ --k:1.1; --floor:104px; --ceiling:280px; --fit:1; --at:.84; --ar:.5214; --lift:.42; --from-x:34vw; --from-y:38vh; --from-r:9deg; --delay:.3s; --drift:17s; --dy:4px; --dr:1.4deg; --glint-at:4.5s; --glint-every:50s; --px:2vw; --py:9lvh; --pr:3deg; }
 .hero__planet.is-risen ~ .hero__sat,body.is-ready .hero.is-still .hero__sat{ opacity:1; translate:none; transform:none; }
 /* station-keeping: a few pixels and a degree, slow enough to read as holding still; on
    translate and rotate, so transform is left to the scroll (sat-depth) */
