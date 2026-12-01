@@ -58,7 +58,7 @@ STICKERS = [
     ("kuromi", 128, 100, 30, -5),
     ("pride", 176, 108, 38, -8),
     ("potato", 234, 133, 24, 7),
-    ("jaxa", 112, 156, 50, 5),
+    ("jaxa", 112, 148, 50, 5),
     ("clawd", 173, 168, 44, -4),
     ("proxmox", 184, 34, 62, -3),
     ("delacy", 72, 62, 30, -6),
@@ -70,7 +70,7 @@ STICKERS = [
     # hinge, which shows the print on the inside of the lid
     ("sprout", 130, 186, 26, 0),
     # Isar Aerospace flight 2 patch, under JAXA beside the sprout, clear of the hinge band too
-    ("isar", 96, 186, 24, -6),
+    ("isar", 96, 184, 29, -6),
 ]
 LOGO_CLEAR = (108, 50, 165, 68)
 

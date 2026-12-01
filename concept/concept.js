@@ -31,10 +31,10 @@ document.getElementById('spec').append(...SPEC.flatMap(([k, v]) => {
 const STICKERS = [
   ['rei', 30.6, 131, 56, 0], ['arasaka', 33.6, 184, 62.4, 0], ['japan', 244.8, 184, 49.5, 0],
   ['esa', 32, 58, 36, -6], ['frieren', 232, 72, 40, 4], ['eu', 84, 112, 32, 5], ['kuromi', 128, 100, 30, -5],
-  ['pride', 176, 108, 38, -8], ['potato', 234, 133, 24, 7], ['jaxa', 112, 156, 50, 5], ['clawd', 173, 168, 44, -4],
+  ['pride', 176, 108, 38, -8], ['potato', 234, 133, 24, 7], ['jaxa', 112, 148, 50, 5], ['clawd', 173, 168, 44, -4],
   ['proxmox', 184, 34, 62, -3], ['delacy', 72, 62, 30, -6],
   ['inter-astra', 117, 33, 52, -2], ['uwu', 158, 141, 25, 6],
-  ['mac', 189, 65, 26, 4], ['disco', 202, 134, 22, 6], ['sprout', 130, 186, 26, 0], ['isar', 96, 186, 24, -6],
+  ['mac', 189, 65, 26, 4], ['disco', 202, 134, 22, 6], ['sprout', 130, 186, 26, 0], ['isar', 96, 184, 29, -6],
 ];
 const deck = document.getElementById('deck');
 const logo = document.createElement('div');
