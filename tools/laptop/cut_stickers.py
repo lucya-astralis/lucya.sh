@@ -31,6 +31,7 @@ SOURCES = [
     ("discovery-stickers.webp", "disco", "contour", 16),
     ("pixel-sprout.jpg", "sprout", 7, 0),
     ("happy-mac.webp", "mac", "contour", 16),
+    ("MissionPatch-compr.png", "isar", 0, 0),
 ]
 
 
