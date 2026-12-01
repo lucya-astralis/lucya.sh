@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <!-- Primary -->
 <title>lucya.sh · Sysadmin, Homelab &amp; Retro Tech</title>
-<meta name="description" content="Personal site of lucya, a sysadmin from Bavaria. Homelab &amp; servers, retro tech, space, anime and creative web projects." />
+<meta name="description" content="Personal site of lucya, a sysadmin from Bavaria. Homelab &amp; servers, retro tech, spaceflight, anime and creative web projects." />
 <meta name="author" content="lucya" />
-<meta name="keywords" content="lucya, lucya.sh, sysadmin, homelab, Fachinformatiker, Bavaria, Bayern, Germany, personal site, web development, retro tech, anime" />
+<meta name="keywords" content="lucya, lucya.sh, sysadmin, homelab, Fachinformatiker, Bavaria, Bayern, Germany, Europe, spaceflight, ESA, personal site, web development, retro tech, anime" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#000000" />
 <meta name="color-scheme" content="dark" />
@@ -23,7 +23,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="lucya.sh" />
 <meta property="og:title" content="lucya.sh · Sysadmin, Homelab &amp; Retro Tech" />
-<meta property="og:description" content="Personal site of lucya, a sysadmin from Bavaria. Homelab &amp; servers, retro tech, space, anime and creative web projects." />
+<meta property="og:description" content="Personal site of lucya, a sysadmin from Bavaria. Homelab &amp; servers, retro tech, spaceflight, anime and creative web projects." />
 <meta property="og:url" content="https://lucya.sh/" />
 <meta property="og:image" content="https://lucya.sh/concept/card.jpg" />
 <meta property="og:image:alt" content="lucya - personal website" />
@@ -32,11 +32,11 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="lucya.sh · Sysadmin, Homelab &amp; Retro Tech" />
-<meta name="twitter:description" content="Personal site of lucya, a sysadmin from Bavaria. Homelab &amp; servers, retro tech, space, anime and creative web projects." />
+<meta name="twitter:description" content="Personal site of lucya, a sysadmin from Bavaria. Homelab &amp; servers, retro tech, spaceflight, anime and creative web projects." />
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=20261124-hero" />
+<link rel="stylesheet" href="concept/concept.css?v=20261201-flags" />
 <script src="lite.js"></script>
 <script src="intro/gate.js?v=20261110-top"></script>
 
@@ -142,8 +142,8 @@
         <ol class="who__facts">
           <li>Autistic + ADHD combo platter</li>
           <li>Listens to music 24/7, silence is not an option</li>
-          <li>Likes minimal chaos, controlled complexity</li>
-          <li>POSIX enthusiast</li>
+          <li>Seven laptops, still not enough</li>
+          <li>The core hypervisor is a Mac mini from 2012</li>
           <li><span>CEO of <a href="https://lucya.systems">lucya.systems</a></span></li>
           <li>Blahaj owner, certified.</li>
         </ol>
@@ -184,7 +184,7 @@
         <span id="wxPlace">I'm in · -</span>
         <div class="wx__top">
           <b><span id="wxTime">-</span></b>
-          <p class="wx__trip"><b id="kpiJapan">-</b><em id="kpiJapanSub">&nbsp;</em></p>
+          <p class="wx__trip" id="wxTrip" hidden><b id="kpiJapan">-</b><em id="kpiJapanSub">&nbsp;</em></p>
         </div>
         <em id="wxNow">Awaiting weather</em>
         <em class="metric__sub"><span id="wxRange">- / -</span> · <span id="wxSun">Sun -</span> · <span id="wxOffset">-</span></em>
@@ -193,6 +193,21 @@
           <p class="wx__season" id="wxSeasonLine"><span lang="ja" id="wxSeason"></span><em id="wxSeasonEn"></em></p>
           <div class="meter"><i id="tripBar"></i></div>
           <ol class="stamps" id="wxStamps" aria-label="Stops of the trip" hidden></ol>
+        </div>
+        <!-- js/weather.js shows the band for the time zone the weather is in: Europe/* or Asia/Tokyo -->
+        <div class="wx__band wx__band--eu" id="wxEu" hidden>
+          <svg class="wx__flag" viewBox="0 0 100 100" aria-hidden="true">
+            <defs><path id="euStar" d="M0-5.5L1.23-1.7 5.23-1.7 2 .65 3.23 4.45 0 2.1-3.23 4.45-2 .65-5.23-1.7-1.23-1.7Z" /></defs>
+            <use style="--i:0" href="#euStar" x="50" y="17" /><use style="--i:1" href="#euStar" x="66.5" y="21.42" /><use style="--i:2" href="#euStar" x="78.58" y="33.5" />
+            <use style="--i:3" href="#euStar" x="83" y="50" /><use style="--i:4" href="#euStar" x="78.58" y="66.5" /><use style="--i:5" href="#euStar" x="66.5" y="78.58" />
+            <use style="--i:6" href="#euStar" x="50" y="83" /><use style="--i:7" href="#euStar" x="33.5" y="78.58" /><use style="--i:8" href="#euStar" x="21.42" y="66.5" />
+            <use style="--i:9" href="#euStar" x="17" y="50" /><use style="--i:10" href="#euStar" x="21.42" y="33.5" /><use style="--i:11" href="#euStar" x="33.5" y="21.42" />
+          </svg>
+          <p class="wx__bandText">Europe</p>
+        </div>
+        <div class="wx__band wx__band--jp" id="wxJp" hidden>
+          <svg class="wx__flag" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" /></svg>
+          <p class="wx__bandText">Japan</p>
         </div>
       </div>
     </div>
@@ -232,7 +247,7 @@
       <h2>The lid says most of it.</h2>
       <ul class="interests">
         <li><b>Homelabs &amp; Servers</b> Racks, switches, servers. Everything that hums and beeps.</li>
-        <li><b>Space &amp; Astronomy</b> Elite: Dangerous, orbital mechanics, and anything past Low Earth Orbit.</li>
+        <li><b>Space &amp; Spaceflight</b> ESA and JAXA missions, launches, satellites and orbital mechanics: anything past Low Earth Orbit. Elite: Dangerous after hours.</li>
         <li><b>Retro Tech</b> CRTs, old ThinkPads, and Apple hardware older than me.</li>
         <li><b>Anime &amp; Music</b> City pop, vaporwave, J-rock. Mecha when it's Evangelion-shaped.</li>
         <li><b>Web Tinkering</b> Interactive star charts, fictional government portals and small corners of the web.</li>
@@ -444,11 +459,11 @@
     <li><a href="https://steamcommunity.com/id/lucya_systems/" title="Steam" aria-label="Steam"><img src="images/profile/sociallinks/steam.svg" alt="" width="20" height="20" loading="lazy" /></a></li>
     <li><a href="https://inara.cz/elite/cmdr/310217/" title="Inara" aria-label="Inara"><img src="images/profile/sociallinks/inara.svg" alt="" width="20" height="20" loading="lazy" /></a></li>
   </ul>
-  <p class="foot__note">© 2026 lucya. Text, photos, logo &amp; Shinsei Concordia ™ are mine; other marks &amp; logos belong to their respective holders. No cookies. No tracking. No telemetry.</p>
+  <p class="foot__note">© 2026 lucya. Text, photos, logo &amp; Shinsei Concordia ™ are mine; other marks &amp; logos belong to their respective holders. No cookies. No tracking. No telemetry. Hosted on my own hardware in the EU.</p>
   <p class="foot__legal"><a href="legal.html">Impressum · Datenschutz</a> <span><a href="https://status.lucya.systems">Status</a></span></p>
 </footer>
 
-<script type="module" src="concept/concept.js?v=20261110-lid2"></script>
+<script type="module" src="concept/concept.js?v=20261201-flags"></script>
 <script type="module" src="intro/loader.js?v=20261110-top"></script>
 </body>
 </html>

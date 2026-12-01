@@ -345,6 +345,7 @@ section{ padding:clamp(88px,15vh,190px) var(--gutter); }
 .metric__sub{ opacity:.75; }
 .wx__top{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .wx__trip{ display:grid; justify-items:end; gap:4px; margin:0; text-align:right; }
+.wx__trip[hidden]{ display:none; }
 .meter{ position:relative; height:2px; margin-top:auto; background:rgba(255,255,255,.1); overflow:hidden; }
 .meter i{ position:absolute; inset:0; background:var(--champagne); transform:scaleX(0); transform-origin:left; transition:transform 1.1s var(--spring); }
 #wxMetric{ --acc-amb:#e5c07b; --acc-cy:#8fb6d8; }
@@ -361,6 +362,61 @@ section{ padding:clamp(88px,15vh,190px) var(--gutter); }
 .wx__season{ display:flex; flex-direction:column; gap:1px; min-width:0; margin:0; }
 .wx__season span{ font:600 17px/1.25 var(--jp-serif); letter-spacing:.14em; color:var(--ink); }
 .wx__season em{ letter-spacing:.06em; text-transform:uppercase; }
+/* where the weather is, as a band of its flag running out into the dark card:
+   EU blue with the twelve gold stars, or Japan's white field with the red sun */
+.wx__band{
+  position:relative; display:flex; align-items:center; gap:12px; margin-top:14px; padding:8px 16px 8px 8px;
+  border-radius:10px; overflow:hidden; isolation:isolate;
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.08);
+}
+.wx__band[hidden]{ display:none; }
+.wx__flag{ flex:none; width:36px; height:36px; }
+.wx__bandText{ margin:0; min-width:0; font:500 16px/1.2 "Space Grotesk",sans-serif; letter-spacing:.01em; color:var(--ink); }
+
+.wx__band--eu{ background:linear-gradient(90deg,#003399 0%,rgba(0,51,153,.62) 28%,rgba(0,34,102,.24) 62%,rgba(0,17,51,0) 100%); }
+/* a little night sky under it, fading out with the blue */
+.wx__band--eu::before{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(1px 1px at 22% 30%,rgba(255,255,255,.7),transparent 70%),
+    radial-gradient(1px 1px at 38% 72%,rgba(255,255,255,.5),transparent 70%),
+    radial-gradient(1.4px 1.4px at 51% 22%,rgba(255,236,170,.6),transparent 70%),
+    radial-gradient(1px 1px at 63% 58%,rgba(255,255,255,.4),transparent 70%),
+    radial-gradient(1px 1px at 78% 34%,rgba(255,255,255,.3),transparent 70%),
+    radial-gradient(1px 1px at 90% 76%,rgba(255,255,255,.2),transparent 70%);
+  -webkit-mask:linear-gradient(90deg,#000 30%,transparent);
+  mask:linear-gradient(90deg,#000 30%,transparent);
+}
+.wx__band--eu .wx__flag{ fill:#fc0; filter:drop-shadow(0 0 3px rgba(255,204,0,.35)); }
+
+/* the white stays solid behind the word, then gives way to the card */
+.wx__band--jp{ background:linear-gradient(90deg,#f3f0e8 0%,rgba(243,240,232,.94) 24%,rgba(243,240,232,.3) 52%,rgba(243,240,232,0) 88%); }
+.wx__band--jp .wx__flag{ fill:#bc002d; filter:drop-shadow(0 0 5px rgba(188,0,45,.3)); }
+.wx__band--jp .wx__bandText{ color:#141414; }
+
+/* reveal, once the card is in view (and again whenever a band comes back):
+   the field wipes in from the left, then the flag's emblem (the stars light up
+   clockwise from the top, the sun rises), then the word */
+@media (prefers-reduced-motion:no-preference){
+  html:not(.lite) .metrics.is-in .wx__band{ animation:band-in 1.1s var(--calm) .3s both; }
+  html:not(.lite) .metrics.is-in .wx__band--eu::before{ animation:band-fade 1.8s ease .9s both; }
+  html:not(.lite) .metrics.is-in .wx__band--eu use{
+    transform-box:fill-box; transform-origin:center;
+    animation:eu-star .6s var(--spring) calc(.55s + var(--i) * 65ms) both,
+              eu-twinkle 6s ease-in-out calc(2.4s + var(--i) * .47s) infinite;
+  }
+  html:not(.lite) .metrics.is-in .wx__band--jp circle{
+    transform-box:fill-box; transform-origin:center;
+    animation:jp-sun 1.1s var(--spring) .6s both;
+  }
+  html:not(.lite) .metrics.is-in .wx__bandText{ animation:band-text .8s var(--calm) 1.15s both; }
+}
+@keyframes band-in{ from{ clip-path:inset(0 100% 0 0 round 10px); } to{ clip-path:inset(0 0 0 0 round 10px); } }
+@keyframes band-fade{ from{ opacity:0; } }
+@keyframes band-text{ from{ opacity:0; translate:-10px 0; } }
+@keyframes eu-star{ from{ opacity:0; transform:scale(0) rotate(-72deg); } }
+@keyframes eu-twinkle{ 0%,100%{ opacity:1; } 50%{ opacity:.55; } }
+@keyframes jp-sun{ from{ opacity:0; transform:translateY(40%) scale(.35); } 60%{ opacity:1; } }
 .stamps{ display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
 .stamps[hidden]{ display:none; }
 .seal{

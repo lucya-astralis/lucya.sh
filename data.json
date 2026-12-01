@@ -1,5 +1,5 @@
 {
-  "_": "Edit this file to update kpis / spec. App and domain counts are inventory, not live health. JAPAN counts down to target, then end, then shows total stay. Live health comes exclusively from status.json.",
+  "_": "Edit this file to update kpis / spec. App and domain counts are inventory, not live health. JAPAN counts down to target, then through the stay; after end it leaves the weather card (or remove the entry). Live health comes exclusively from status.json.",
   "kpis": [
     {
       "key": "services",
@@ -16,7 +16,6 @@
       "unit": "d",
       "sub": "UNTIL DEPARTURE",
       "subIn": "DAYS LEFT IN JAPAN",
-      "subAfter": "DAYS IN JAPAN",
       "subClass": "ok"
     },
     {

@@ -79,6 +79,7 @@ export function initWeather() {
       $('wxRange').textContent = '- / -';
       $('wxSun').textContent = 'SUN -';
       $('wxSky').style.background = '';
+      $('wxEu').hidden = $('wxJp').hidden = true;
       card.title = 'Where I am right now · no weather data available';
       tick();
       return;
@@ -89,6 +90,10 @@ export function initWeather() {
     $('wxRange').textContent = num(t.min_c) && num(t.max_c) ? `L ${deg(t.min_c)} / H ${deg(t.max_c)}` : '- / -';
     $('wxSun').textContent = t.sunrise && t.sunset ? `SUN ${t.sunrise}–${t.sunset}` : 'SUN -';
     $('wxSky').style.background = sky(t.sunrise, t.sunset);
+    // the flag band follows the time zone, so it changes by itself with the location
+    const tz = String(wx.tz || '');
+    $('wxEu').hidden = !tz.startsWith('Europe/');
+    $('wxJp').hidden = tz !== 'Asia/Tokyo';
     const tip = [`Where I am right now: ${wx.place || 'unknown'}`];
     if (num(wx.feels_c)) tip.push(`feels like ${deg(wx.feels_c)}`);
     if (num(wx.humidity_pct)) tip.push(`humidity ${Math.round(wx.humidity_pct)}%`);

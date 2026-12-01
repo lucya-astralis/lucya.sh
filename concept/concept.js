@@ -1,6 +1,6 @@
 import { rackData } from '../js/systems-data.js?v=20261102-fetch';
 import { initSystems } from '../js/systems.js?v=20261102-lamps';
-import { initWeather } from '../js/weather.js?v=20261102-sky';
+import { initWeather } from '../js/weather.js?v=20261201-flags';
 import { initSpotify } from '../js/spotify.js?v=20261102-classic';
 import { initShelves } from '../js/shelves.js?v=20261102-media';
 import { shelves } from '../js/media-data.js?v=20261102-media';
@@ -16,8 +16,8 @@ const number = (els) => els.forEach((el, i) => el.style.setProperty('--i', i));
 
 // ---- content, read from the same data as the live site -------------------
 const SPEC = [
-  ['Operating sys', 'MacOS / Linux'], ['Primary lang', 'DE / EN'], ['Distro prefs', 'Arch · Debian · Fedora'],
-  ['Shell', 'zsh / fish'], ['Editor', 'nano / VIM'], ['Keyboard', 'ISO · 65%'], ['Fav anime', 'Evangelion / Frieren'],
+  ['Desktop', 'Ryzen · Windows 11'], ['Laptop', "Let's note CF-QV9"], ['Hypervisor', 'Proxmox VE'],
+  ['Storage', 'Synology DS918+'], ['Network', 'EdgeSwitch 48 Lite'], ['Monitoring', 'Checkmk'],
 ];
 document.getElementById('spec').append(...SPEC.flatMap(([k, v]) => {
   const dt = document.createElement('dt');
@@ -205,9 +205,14 @@ setInterval(paintFleet, 5000);
 fetch('data.json').then((r) => r.json()).then(({ kpis }) => {
   const kpi = (key) => kpis.find((k) => k.key === key);
   const japan = kpi('japan');
+  // the trip is shown from the countdown until the last day; after that (or with
+  // no japan entry in data.json) the card is just the weather, and home
+  if (!japan) return;
   const start = jst(japan.target), end = jst(japan.end);
   const now = Date.now();
+  if (!(now < end)) return;
   const total = Math.round((end - start) / DAY);
+  $('wxTrip').hidden = false;
   if (now < start) {
     $('kpiJapan').textContent = `${Math.ceil((start - now) / DAY)} d`;
     $('kpiJapanSub').textContent = japan.sub;
@@ -222,9 +227,6 @@ fetch('data.json').then((r) => r.json()).then(({ kpis }) => {
     $('wxSeasonEn').textContent = meaning;
     $('wxSeasonLine').title = `${reading} · one of the 72 micro-seasons of the old calendar`;
     $('wxRoad').hidden = false;
-  } else {
-    $('kpiJapan').innerHTML = `${total}<small lang="ja">日</small>`;
-    $('kpiJapanSub').textContent = `おかえり · ${japan.subAfter}`;
   }
 }).catch(() => {});
 
