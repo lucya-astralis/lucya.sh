@@ -209,6 +209,7 @@ body.is-ready :is(.island,.nowpill){ --from:0; animation:hero-up 1.2s ease 2.8s 
 @keyframes hero-up{ from{ opacity:0; translate:0 var(--from,18px); } }
 .hero__planet.is-risen{ opacity:1; translate:0 0; }
 .hero.is-still .hero__planet{ display:none; }
+/* the still carries its content's ?v= (set by npm run vendor in projects/planet), so a cached old one never stands in */
 .hero.is-still::before{ content:""; background:url("hero-planet.webp?v=532d61878a") center top / cover no-repeat; }
 /* Two satellites keep station over the name, the relay above the gap after the eagle, the
    observer higher over the Y. They rise with the planet, each from its own edge of the
