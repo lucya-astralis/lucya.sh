@@ -332,15 +332,13 @@ section{ padding:clamp(88px,15vh,190px) var(--gutter); }
 .who__line{ margin-top:14px; font:400 clamp(12px,1vw,14px)/1.5 "JetBrains Mono",monospace; color:var(--champagne); }
 .who__body{ margin-top:clamp(20px,3vh,32px); max-width:56ch; color:var(--dim); font-size:clamp(17px,1.4vw,21px); line-height:1.5; }
 .who__body p + p{ margin-top:.8em; }
-.who__more{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(32px,6vw,110px); padding-top:clamp(26px,4vh,40px); border-top:1px solid var(--faint); }
+.who__more{ grid-column:1 / -1; padding-top:clamp(26px,4vh,40px); border-top:1px solid var(--faint); }
 .who__more h3{ margin:0 0 14px; font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-.who__facts{ margin:0; padding:0; list-style:none; counter-reset:fact; }
+/* a short list: across the width in two columns, so it does not leave half the row empty */
+.who__facts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(32px,6vw,110px); margin:0; padding:0; list-style:none; counter-reset:fact; }
 .who__facts li{ counter-increment:fact; display:flex; gap:14px; padding:7px 0; font-size:15px; line-height:1.4; }
 .who__facts li::before{ content:counter(fact,decimal-leading-zero); flex:none; padding-top:2px; font:400 11px/1.4 "JetBrains Mono",monospace; color:var(--champagne); }
 .who__facts a{ text-decoration:underline; text-underline-offset:3px; }
-.spec{ display:grid; grid-template-columns:auto 1fr; gap:6px 28px; margin:0; font:400 13px/1.7 "JetBrains Mono",monospace; }
-.spec dt{ color:var(--dim); }
-.spec dd{ margin:0; color:var(--ink); }
 
 .telemetry{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:clamp(24px,4vw,72px); align-items:end; padding-block:clamp(56px,10vh,110px); }
 .telemetry h2{ font-size:clamp(26px,3vw,44px); }
@@ -938,7 +936,7 @@ html.lite .mstage__glow{ display:none; }
   .who{ grid-template-columns:minmax(0,1fr); }
   .who__id{ grid-template-columns:130px minmax(0,1fr); align-items:center; gap:22px; }
   .who__pfp{ width:84%; }
-  .who__more{ grid-template-columns:minmax(0,1fr); gap:30px; }
+  .who__facts{ grid-template-columns:minmax(0,1fr); }
   /* on a phone the person comes before the machines */
   main{ display:flex; flex-direction:column; }
   main > *{ min-width:0; }

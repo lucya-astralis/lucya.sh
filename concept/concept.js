@@ -14,19 +14,6 @@ const boot = document.getElementById('boot');
 // their place in a set, for entries that arrive one after another
 const number = (els) => els.forEach((el, i) => el.style.setProperty('--i', i));
 
-// ---- content, read from the same data as the live site -------------------
-const SPEC = [
-  ['Desktop', 'Ryzen · Windows 11'], ['Laptop', "Let's note CF-QV9"], ['Hypervisor', 'Proxmox VE'],
-  ['Storage', 'Synology DS918+'], ['Network', 'EdgeSwitch 48 Lite'], ['Monitoring', 'Checkmk'],
-];
-document.getElementById('spec').append(...SPEC.flatMap(([k, v]) => {
-  const dt = document.createElement('dt');
-  dt.textContent = k;
-  const dd = document.createElement('dd');
-  dd.textContent = v;
-  return [dt, dd];
-}));
-
 // the same layout as the model's lid: file, x, y (mm from top left), width, rotation
 const STICKERS = [
   ['rei', 30.6, 131, 56, 0], ['arasaka', 33.6, 184, 62.4, 0], ['japan', 244.8, 184, 49.5, 0],
