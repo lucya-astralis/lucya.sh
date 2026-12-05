@@ -12,7 +12,7 @@ const MAPS = {
   mask: 'images/concordia/seiki-to-mask.webp',
   night: 'images/concordia/orikaia-prime-night.webp',
 };
-const SUN = [-0.34, -0.66, -0.67];
+const SUN = [-0.34, -0.66, -0.5];   // far enough forward that the near half is lit, not just the rim
 const SEIKI_TO = [30, 139.7];   // the capital's seas face the viewer
 const ROLL = -12;
 const DAY_S = 420;              // one turn, seconds: it should barely seem to move
@@ -26,9 +26,9 @@ const SCROLL_REST_MS = 180;      // no drawing until the page has held still thi
 const sunAt = ({ now, rise, set }) => {
   const up = now >= rise && now < set;
   const p = ((now - (up ? rise : set) + 1) % 1) / (up ? set - rise : 1 - (set - rise));
-  const height = Math.sin(Math.PI * p) * (up ? 1 : -1);   // 1 at noon, -1 at midnight
+  const height = Math.sin(Math.PI * p) * (up ? 1 : -0.5);   // 1 at noon, -0.5 at midnight: night dims it, never blacks out the near half
   const along = up ? 2 * p - 1 : 1 - 2 * p;               // dawn at the left of the limb, dusk at the right
-  return [along * 0.72, -0.5 - height * 0.22, -0.66 + height * 0.26];
+  return [along * 0.72, -0.5 - height * 0.22, -0.52 + height * 0.26];
 };
 
 // seen from far enough out to show the curve, its top where --horizon says in concept.css
