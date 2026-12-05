@@ -28,7 +28,16 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   weather there), from `/weather.json`.
 - `legal.html` / `legal.js` / `styles.css`: bilingual legal page, language
   selection and its base styles.
-- `planet-gl.js`: the planet behind the hero, shared with gov and terra. `concordia.js`: standalone orrery.
+- `concept/hero-planet.js`: the planet behind the hero, physically lit by @lucya/planet
+  (`concept/vendor/planet.js`). It has no three.js of its own: it imports the intro's
+  `intro/vendor/three.bundle.min.js` by the same URL, so the page loads three once; what it
+  needs from it is in `concept/vendor/planet.three.json`. Don't edit the bundle: it is built in
+  `projects/planet` and copied here with `npm run vendor` there, which also rebuilds the intro's
+  three when the planet needs more of it (`npm run intro:vendor`), and sets the `?v=` of
+  everything that imports either (and of anything else changed since the last commit) to content
+  hashes, up to `index.html`. The world (frame, air, weather) is the package's; this file only
+  frames it. `concept/hero-planet.webp`: the still for lite devices, rendered with the same
+  camera by `lab/still.html` in `projects/planet`. `concordia.js`: standalone orrery, same renderer.
 - `concept/sat-*.webp`: the two satellites over the hero's name, which rise with the planet;
   `sat-*-glint.webp` is the sun glint on their cells, swept across the wings once they arrive
   and again every 40-50 s. On scroll each keeps its own depth: the relay runs ahead of the

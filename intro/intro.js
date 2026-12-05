@@ -1,7 +1,7 @@
-import * as THREE from './vendor/three.bundle.min.js?v=20261031-leds2';
+import * as THREE from './vendor/three.bundle.min.js?v=d7611ac531';
 import { gsap, ScrollTrigger } from './vendor/gsap.bundle.min.js';
-import { createProceduralLaptop } from './laptop/ProceduralLaptop.js?v=20261031-leds2';
-import { createGltfLaptop } from './laptop/GltfLaptop.js?v=20261201-isar2';
+import { createProceduralLaptop } from './laptop/ProceduralLaptop.js?v=c3788136b8';
+import { createGltfLaptop } from './laptop/GltfLaptop.js?v=341cfa0d05';
 import { TIMELINE } from './intro.timeline.js?v=20261031-leds2';
 import { curve } from './curve.js?v=20261031-leds2';
 

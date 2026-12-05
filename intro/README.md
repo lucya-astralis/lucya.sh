@@ -33,7 +33,10 @@ To look at a pose, open `/?intro=on` and scroll, or set `scrollTop` on
 ## Updating three.js or GSAP
 
 The site has no build step, so the bundles in `vendor/` are committed.
-`npm run intro:vendor` rebuilds them. A new `THREE.*` used in the code has to be
+`npm run intro:vendor` rebuilds them. The three bundle is also the hero planet's
+three (`concept/vendor/planet.js` imports it by the same URL, so the page loads it
+once); the names the planet needs come from `concept/vendor/planet.three.json`,
+kept by `npm run vendor` in projects/planet. A new `THREE.*` used in the code has to be
 added to the export list in `scripts/vendor-intro.mjs`, or it is undefined at
 runtime. `npm install` is only needed for this and for the logo masks, never to serve the site.
 

@@ -54,7 +54,7 @@ if (window.LUCYA_INTRO) {
     label.textContent = `Loading ${Math.round(shown * 100)}%`;
   };
 
-  import('./intro.js' + VERSION)
+  import('./intro.js?v=32b783ea01')   // (written out, so projects/planet's vendor script can keep it in step)
     .then(({ runIntro }) => runIntro(cover, { skip, leave, load, report }))
     .catch((err) => {
       console.warn('laptop intro skipped:', err);
