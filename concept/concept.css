@@ -131,6 +131,15 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
 /* the logo wears the same pill as the current link, so it reads as part of the bar */
 .island__home{ flex:none; align-self:stretch; display:flex; align-items:center; padding:0 14px !important; background:rgba(255,255,255,.07); }
 .island a.island__home:hover{ background:rgba(255,255,255,.13); }
+/* a thumb needs more than a cursor, and a longer fade says there is more to the right */
+@media (max-width:560px){
+  .island{ font-size:14px; }
+  .island a{ padding:9px 13px; }
+  .island__links{
+    -webkit-mask:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 34px),transparent);
+            mask:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 34px),transparent);
+  }
+}
 .island__home span{
   width:26px; height:15px; background:var(--ink);
   -webkit-mask:url("../images/logo/lucya_logo.svg") center / contain no-repeat;
@@ -201,9 +210,8 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
 .hero__planet{ opacity:0; translate:0 9%; transition:opacity 1.3s ease, translate 3.4s var(--calm); }
 /* The hero comes up in order once the boot has gone: the planet first, the name from
    behind it once it is solid, then what is said about it. */
-body:not(.is-ready) :is(.hero__word,.hero__jp,.hero__foot,.island,.nowpill){ opacity:0; }
+body:not(.is-ready) :is(.hero__word,.hero__foot,.island,.nowpill){ opacity:0; }
 body.is-ready .hero__word{ --from:34%; animation:hero-up 1.8s var(--calm) 1.35s backwards; }
-body.is-ready .hero__jp{ animation:hero-up 1.4s var(--calm) 2.1s backwards; }
 body.is-ready .hero__foot{ animation:hero-up 1.4s var(--calm) 2.3s backwards; }
 body.is-ready :is(.island,.nowpill){ --from:0; animation:hero-up 1.2s ease 2.8s backwards; }
 @keyframes hero-up{ from{ opacity:0; translate:0 var(--from,18px); } }
@@ -273,9 +281,13 @@ html.lite{ --glint-n:1; }   /* weak machines see it once */
   -webkit-mask:url("../images/logo/lucya_logo_text.svg") left center / contain no-repeat;
           mask:url("../images/logo/lucya_logo_text.svg") left center / contain no-repeat;
 }
-.hero__jp{ margin-top:18px; font-family:"Noto Sans JP",sans-serif; letter-spacing:.5em; color:var(--dim); }
 .hero__foot{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:24px; margin-top:clamp(28px,6vh,64px); }
 .hero__lede{ text-shadow:0 1px 14px rgba(0,0,0,.75); max-width:34ch; font-size:clamp(19px,2vw,27px); line-height:1.32; letter-spacing:-.01em; }
+/* On a phone the word is only a few dozen pixels tall, and the limb across its feet takes
+   the letters with it: there it stands on the planet, whole, the atmosphere at its base. */
+@media (max-width:560px){
+  .hero{ --word-top:calc(var(--horizon) - var(--word-h) * .94); }
+}
 .pill{
   display:inline-flex; align-items:center; gap:12px;
   padding:8px 8px 8px 22px;
@@ -1040,5 +1052,5 @@ html.lite .mstage__glow{ display:none; }
   .nowpill__text b,.nowpill__text span{ text-overflow:ellipsis; }
   .nowpill__text i{ display:inline; animation:none !important; }
   .boot,.boot *{ transition:none !important; }
-  body.is-ready :is(.hero__word,.hero__jp,.hero__foot,.island,.nowpill){ animation:none; }
+  body.is-ready :is(.hero__word,.hero__foot,.island,.nowpill){ animation:none; }
 }
