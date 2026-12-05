@@ -1,8 +1,8 @@
 import {
   Color, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh,
   MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, RoundedBoxGeometry,
-} from '../vendor/three.bundle.min.js?v=d7611ac531';
-import { Laptop } from './Laptop.js?v=d29561fb21';
+} from '../vendor/three.bundle.min.js?v=3500c89a37';
+import { Laptop } from './Laptop.js?v=a643bb913d';
 
 // Roughly a CF-QV9: 12" 3:2 panel in a 27.5 x 20 cm footprint.
 const WIDTH = 27.5;

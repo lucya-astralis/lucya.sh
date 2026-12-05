@@ -16,6 +16,7 @@
     "LinearMipmapLinearFilter",
     "Matrix3",
     "Mesh",
+    "NearestFilter",
     "NeutralToneMapping",
     "NoBlending",
     "NoColorSpace",

@@ -2,7 +2,7 @@
 // from projects/planet with `npm run vendor`): real air, real sea, the weather the package gives the world.
 // The sun stands behind the limb, so the words sit on the night side under one lit arc. Where drawing is not
 // an option, a render of the same view stands in.
-import { createPlanetLayer, faceMatrix, primeSpec } from './vendor/planet.js?v=acf2430bbf';
+import { createPlanetLayer, faceMatrix, primeSpec } from './vendor/planet.js?v=74fb1ec84a';
 
 // the site's copies of the world's maps; everything else about the world (its frame, size, air, weather) is the
 // package's (src/worlds.js there)
