@@ -9,6 +9,7 @@ const SCREEN_URL = 'intro/boot-screen.webp?v=20261031-leds2';
 const FADE_MS = 1000;  // the fade in intro.css
 const SETTLE_MS = 250; // the wheel has to rest this long before the page takes it
 const SETTLE_CAP_MS = 1000; // the logo flies in at 1.35 s, the page moves by then at the latest
+const HOLD_MAX_MS = 8000;   // the boot ends at 4.2 s; past this the lock goes whatever happened
 
 function loadTexture(renderer) {
   return new THREE.TextureLoader().loadAsync(SCREEN_URL).then((tex) => {
@@ -200,7 +201,9 @@ export async function runIntro(cover, { skip, leave, load, report }) {
   hint.className = 'lintro__hint';
   hint.setAttribute('aria-hidden', 'true');
   hint.textContent = 'Scroll ▼';
-  cover.append(canvas, scroller, hint, skip);
+  // in front of the skip button, not around it: moving the button takes it out of the
+  // document for a moment, and WebKit drops a click whose press landed just then
+  skip.before(canvas, scroller, hint);
 
   // the panel navigation stands down while is-scrolllock is set (loader.js sets it)
   scroller.focus({ preventScroll: true });
@@ -245,17 +248,23 @@ export async function runIntro(cover, { skip, leave, load, report }) {
     let cap;
     const onReady = () => {
       ready = true;
+      clearTimeout(cap);
       cap = setTimeout(release, SETTLE_CAP_MS);
       rest();
     };
     const listen = { capture: true, passive: false };
+    // a page that never reports ready must not stay locked
+    cap = setTimeout(release, HOLD_MAX_MS);
     window.addEventListener('wheel', stop, listen);
     window.addEventListener('touchmove', stop, listen);
     if (document.body.classList.contains('is-ready')) onReady();
     else window.addEventListener('lucya:ready', onReady, { once: true });
   }
 
-  function finish() {
+  // scrolled: the zoom finished under a running scroll, which the page must not take.
+  // Skipped (button, Escape, tabbing away): no scroll is under way, so the boot lifts
+  // the lock itself and can be cut short like one without an intro.
+  function finish(scrolled) {
     if (done) return;
     done = true;
     cancelAnimationFrame(raf);
@@ -265,19 +274,21 @@ export async function runIntro(cover, { skip, leave, load, report }) {
     trigger.kill();
     tl.kill();
     // Fully zoomed in: the boot starts behind the canvas, which fades away over it.
+    if (!scrolled) window.LUCYA_INTRO = false;
     window.lucyaIntroDone();
-    holdScroll();
+    if (scrolled) holdScroll();
     cover.classList.add('is-leaving');
     setTimeout(teardown, FADE_MS);
   }
 
-  const onKey = (e) => { if (e.key === 'Escape') finish(); };
+  const onKey = (e) => { if (e.key === 'Escape') finish(false); };
   // tabbing into the page behind means the visitor is done with the intro
-  const onFocusIn = (e) => { if (!cover.contains(e.target)) finish(); };
+  const onFocusIn = (e) => { if (!cover.contains(e.target)) finish(false); };
+  const onSkip = () => finish(false);
   document.addEventListener('keydown', onKey);
   document.addEventListener('focusin', onFocusIn);
   skip.removeEventListener('click', leave);
-  skip.addEventListener('click', finish);
+  skip.addEventListener('click', onSkip);
 
   const trigger = ScrollTrigger.create({
     scroller,
@@ -293,7 +304,7 @@ export async function runIntro(cover, { skip, leave, load, report }) {
     hint.classList.toggle('is-gone', progress > 0.02);
     // at a fractional device pixel ratio the scroller stops a fraction of a pixel
     // short of its end, and the timeline with it: the last thousandth is invisible
-    if (progress >= 0.999) finish();
+    if (progress >= 0.999) finish(true);
   });
 
   const resizeObserver = new ResizeObserver(resize);

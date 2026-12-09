@@ -80,18 +80,22 @@
 .lintro__hint.is-gone{ opacity:0; }
 
 .lintro__skip{
-  right:24px; top:24px;
-  padding:9px 14px;
-  background:rgba(0,0,0,.55);
-  border:1px solid rgba(255,255,255,.28);
-  border-radius:2px;
+  right:20px; top:20px;
+  padding:6px 8px;
+  font-size:10px;
+  color:rgba(255,255,255,.38);
+  background:none;
+  border:0;
+  cursor:pointer;
+  transition:color .2s ease;
 }
 .lintro__skip:hover,
 .lintro__skip:focus-visible{
-  color:#fff;
-  border-color:#fff;
+  color:rgba(255,255,255,.85);
   outline:none;
 }
+.lintro__skip:focus-visible{ text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:767.98px){
-  .lintro__skip{ right:16px; top:16px; }
+  /* small to the eye, a full fingertip to tap */
+  .lintro__skip{ right:2px; top:2px; padding:16px 14px; }
 }

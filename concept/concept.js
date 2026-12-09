@@ -346,6 +346,7 @@ function startUp() {
   const end = () => {
     timers.forEach(clearTimeout);
     window.removeEventListener('keydown', end);
+    window.removeEventListener('wheel', end);
     boot.removeEventListener('pointerdown', end);
     boot.classList.add('is-done');
     // after the intro its scroll stop lifts this, once the wheel has rested
@@ -353,9 +354,11 @@ function startUp() {
     ready();
   };
 
-  // nobody should have to sit through it twice
+  // nobody should have to sit through it twice, and a scroll means they want the page.
+  // After a scrolled-through intro its scroll stop swallows the wheel until the boot ends.
   at(300, () => {
     window.addEventListener('keydown', end);
+    window.addEventListener('wheel', end, { passive: true });
     boot.addEventListener('pointerdown', end);
   });
   // the intro's own fade takes the first second of this
