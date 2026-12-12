@@ -53,8 +53,20 @@ def kick_angle():
     return (lo + hi) / 2
 
 
-def build_tablet(tablet):
-    """Built upright: the back's face on y = 0, its bottom edge on the x axis."""
+def pro5_ports():
+    """The right edge from the top: Mini DisplayPort, USB 3.0, Surface Connect; with how
+    deep each is cut."""
+    connect = K.Socket()
+    slot = K.rrect(11.0, 2.4, 1.2, 4)
+    connect.bore(slot, 0.0, 3.0, "metal", floor="dark")
+    connect.box(-4.5, 4.5, 2.6, 3.0, -0.35, 0.35, "gold")
+    connect.finish(slot)
+    return [(K.mini_dp(depth=6.0), 118.0, 7.0), (K.usb_a(gen=3, depth=10.0), 93.0, 11.0), (connect, 52.0, 4.0)]
+
+
+def build_tablet(tablet, right=None):
+    """Built upright: the back's face on y = 0, its bottom edge on the x axis. right:
+    the ports down the right edge, (socket, height, depth cut), the Pro 5's if None."""
     body = obj("body", join(tint(C.soften(rrect_y(-W2, W2, 0.0, H, R, -T + GLASS, 0.0, 4), 1.8, 3), 0),
                             tint(rrect_y(-W2, W2, 0.0, H, R, -T, -T + GLASS, 4), 1)),
                ["magnesium", "glass_black"], tablet)
@@ -73,19 +85,13 @@ def build_tablet(tablet):
         ["magnesium"], tablet)
 
     # the ports: right edge, from the top, then the headset jack on the left
-    right = dict(facing="+X", spin=90)
-    connect = K.Socket()
-    slot = K.rrect(11.0, 2.4, 1.2, 4)
-    connect.bore(slot, 0.0, 3.0, "metal", floor="dark")
-    connect.box(-4.5, 4.5, 2.6, 3.0, -0.35, 0.35, "gold")
-    connect.finish(slot)
-    ports = [K.place(K.mini_dp(depth=6.0), (W2, MID, 118.0), **right),
-             K.place(K.usb_a(gen=3, depth=10.0), (W2, MID, 93.0), **right),
-             K.place(connect, (W2, MID, 52.0), **right)]
-    jack = K.place(K.audio(ring="plastic", proud=0.0, depth=7.0), (-W2, MID, 170.0), "-X")
-    for s, depth in zip(ports, (7.0, 11.0, 4.0)):
-        c = s.cut[0]
+    ports = []
+    for sock, z, depth in right or pro5_ports():
+        sock = K.place(sock, (W2, MID, z), facing="+X", spin=90)
+        c = sock.cut[0]
         carve(body, W2 - depth, W2 + 1.0, c[0], c[1], c[2], c[3])
+        ports.append(sock)
+    jack = K.place(K.audio(ring="plastic", proud=0.0, depth=7.0), (-W2, MID, 170.0), "-X")
     c = jack.cut[0]
     carve(body, -W2 - 1.0, -W2 + 8.0, c[0], c[1], c[2], c[3])
     sockets("ports", ports + [jack], tablet, panel="magnesium")

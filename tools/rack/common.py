@@ -172,6 +172,22 @@ PALETTE = {
     "pi_red": dict(color="#c8102e", rough=0.36),
     "pi_white": dict(color="#f2f1ed", rough=0.36),
     "pcb": dict(color="#1d5a34", rough=0.42),
+    # a MacBook Pro's: anodised space grey, its glass trackpad, the keys, their print
+    "alu_spacegray": dict(color="#7b7c80", metal=1.0, rough=0.46),
+    "glass_spacegray": dict(color="#47484c", rough=0.3),
+    "glass_silver": dict(color="#c2c4c7", rough=0.3),
+    "alu_gold": dict(color="#cdb79b", metal=1.0, rough=0.42),
+    "glass_gold": dict(color="#cbbba6", rough=0.3),
+    "alu_rosegold": dict(color="#d8b2a6", metal=1.0, rough=0.42),
+    "alu_gunmetal": dict(color="#56585d", metal=1.0, rough=0.4),
+    "alu_platinum": dict(color="#a4a7ab", metal=1.0, rough=0.5),
+    "magnesium_black": dict(color="#2a2b2e", metal=0.75, rough=0.45),
+    "fabric_black": dict(color="#1b1c1f", rough=0.88),
+    "fabric_platinum": dict(color="#b8b7b2", rough=0.88),
+    "key_platinum": dict(color="#c9c9c5", rough=0.55),
+    "glass_rosegold": dict(color="#d5bab1", rough=0.3),
+    "key_black": dict(color="#141517", rough=0.56),
+    "print_silver": dict(color="#a6a9ad", rough=0.5),
     "toy_green": dict(color="#33b43a", rough=0.4),
     "toy_cream": dict(color="#f3e3c3", rough=0.45),
     "cable_teal": dict(color="#17948e", rough=0.45),
@@ -199,6 +215,9 @@ PALETTE = {
     "led_info": dict(color="#5a1616", rough=0.3, emit="#ff2a1a", strength=0.0),       # only on a fault
     "led_fault": dict(color="#3a2a12", rough=0.3, emit="#ffae2a", strength=0.0),      # amber, only on a fault
     "screen": dict(color="#0b1220", rough=0.08, emit="#2a4a7e", strength=0.8),        # a display, switched on
+    "touchbar": dict(color="#16171a", rough=0.3, emit="#4a4e55", strength=1.2),        # the Touch Bar's keys, lit
+    "apple_glow": dict(color="#e9ebee", rough=0.35, emit="#ffffff", strength=2.2),      # a lid's apple, lit from inside
+    "halo": dict(color="#8a9bab", rough=0.3, emit="#d2e4ff", strength=1.4),            # keys drawn in light on glass
 }
 LAMPS = [k for k, v in PALETTE.items() if "emit" in v]
 
@@ -261,6 +280,11 @@ SURFACE = {
     "blue_touch": "plastic_smooth", "green_touch": "plastic_smooth",
     "acrylic": "clear", "plug_clear": "clear", "copper": "metal", "enamel_red": "gloss", "lcd": "glass",
     "screen": "glass", "pi_red": "plastic_smooth", "pi_white": "plastic_smooth", "pcb": "plastic_smooth",
+    "alu_spacegray": "blasted", "glass_spacegray": "glass", "glass_silver": "glass", "alu_gold": "blasted",
+    "glass_gold": "glass", "alu_rosegold": "blasted", "glass_rosegold": "glass",
+    "alu_gunmetal": "metal", "alu_platinum": "metal", "magnesium_black": "blasted",
+    "fabric_black": "powder", "fabric_platinum": "powder", "key_platinum": "plastic", "key_black": "plastic",
+    "touchbar": "glass",
 }
 for _k in PALETTE:
     for _prefix, _kind in (("print_", "ink"), ("vinyl_", "vinyl"), ("badge_", "gloss"), ("toy_", "plastic_smooth"),
@@ -860,7 +884,7 @@ def label(name, x0, x1, y0, y1, z, parent, seed=1, paper="label_white", ink="pri
     is real in words. Returns the paper; the words and marks are its children."""
     import random
     rnd = random.Random(seed)
-    zi = z + 0.085
+    zi = z + 0.12               # the print, clear of the paper's top for a depth buffer
     m = 2.0
     u0, u1, v0, v1 = x0 + m, x1 - m, y0 + m, y1 - m
     ink_parts = []

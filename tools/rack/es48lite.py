@@ -67,9 +67,9 @@ def side_panel(inward):
     YZ: x in the slab is depth here."""
     holes = grid(178.0, 262.0, 8.0, 36.0, 2.2, 2.2, 3.6, 3.6)
     if inward > 0:      # the left wall: its outer face is at -W2
-        bm = slab(FRONT + 1.2, BACK, Z0, Z1, W2 - SHEET, W2, holes, near=0, far=0, wall=1)
+        bm = slab(FRONT + 1.2, BACK - SHEET, Z0, Z1, W2 - SHEET, W2, holes, near=0, far=0, wall=1)
     else:
-        bm = slab(FRONT + 1.2, BACK, Z0, Z1, -W2, -W2 + SHEET, holes, near=0, far=0, wall=1)
+        bm = slab(FRONT + 1.2, BACK - SHEET, Z0, Z1, -W2, -W2 + SHEET, holes, near=0, far=0, wall=1)
     bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(C.D(90), 3, "Z"), verts=bm.verts)
     return bm
 
@@ -156,7 +156,7 @@ def build_back(root):
                       ((bx(96) + bx(115)) / 2, BACK, (bz(92.5) + bz(105.5)) / 2), **back)
     dc = K.place(K.dc_barrel(), (bx(524), BACK, bz(98)), **back)
     inlet = K.place(K.iec_c14(), ((bx(639) + bx(591)) / 2, BACK, (bz(113) + bz(77)) / 2), **back)
-    obj("back-panel", slab(-W2, W2, Z0, Z1, y0, BACK, holes([console, dc, inlet]), 0, 0, 1),
+    obj("back-panel", slab(-W2, W2, Z0, Z1, y0, BACK, holes([console, dc, inlet]), 0, 0, 0),
         ["paint_charcoal", "hole"], root)
     sockets("back-ports", [console, dc, inlet], root, panel="paint_charcoal")
     # the console's surround is only a print: a darker square round the jack

@@ -95,7 +95,22 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   rack, `z230.py` and `z440.py`, both built by `hpz.py` from the face the Z towers of
   their day share (the fins, the bays, the strip with the name on end and the front
   ports; the supply, the I/O on end, the fan and the slots behind), each with its own
-  sizes and ports. `stack.py` puts it all
+  sizes and ports. Off the rack, `a2141.py` is aoi, the 16-inch MacBook Pro of 2019, open
+  on the desk: the German keys with Apple's print, the Touch Bar, Touch ID, the trackpad,
+  the grilles and the ports (`--finish silver` for the other colour, `--hinge` for how far
+  the lid stands open; its node `lid` turns about x to open it). The other machines off
+  the rack follow it, their keyboards and lids from `clamshell.py`: `a1534.py` is ceres,
+  the 12-inch MacBook of 2017 in Space Grey (`--finish` for silver, gold, rose gold), its
+  base a wedge; `a1502.py` is rubicon, the 13-inch MacBook Pro of 2014 with MagSafe 2 and
+  the glowing apple; `elitebook2570p.py` is delta, HP's EliteBook 2570p with the optical
+  drive, the pointing stick and its ports all round; `yogabook.py` is motte, Lenovo's
+  Yoga Book in Carbon Black, the Halo keyboard drawn in light, the watchband hinge;
+  `surfacepro7.py` is kolibri, the Surface Pro 7 in Platinum on its kickstand (the
+  Pro 5's body from `surfacepro5.py` with the Pro 7's ports), the Type Cover lying before
+  it (`--cover platinum` for the other one); `a1311.py` is orcus, the 21.5-inch iMac of
+  2011 on its stand, the ports in a bay at the back, SD and the SuperDrive at the side.
+  What their makers do not state is estimated from photos, each script's docstring says
+  what. `stack.py` puts it all
   together as a test: two tables, one on the other, the towers to their right, each
   machine built by its own script and moved into place (the order is in its docstring); with `--decor`, `decor.py` dresses
   it as on the photo in #inventory (`concept/projects/rack.webp`): the patch cables in the
@@ -108,7 +123,11 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   down. `export_web.py` takes `stack.blend` to the page: `blender -b
   tools/rack/stack.blend -P tools/rack/export_web.py` writes `concept/rack/stack.gltf` +
   `.bin`, one node per machine (and one each for the cables and the trinkets with
-  `--decor`), quantized to about 6.5 MB, and prints the version for `MODEL_URL`.
+  `--decor`), quantized to about 6.5 MB, and prints the version for `MODEL_URL`. For
+  aoi, `blender -b tools/rack/a2141.blend -P tools/rack/export_web.py -- --name a2141
+  --apart lid` writes `concept/rack/a2141.gltf` + `.bin` (under 1 MB) with the lid a node
+  of its own, and the version for its line in `ASIDE`; the same for each machine off the
+  rack, by its own name (`--apart lid` where a lid opens; not for kolibri and orcus).
 - `concept/rack/rack3d.js`: the stack in 3D in place of the rack photo in #inventory. It
   loads when the section comes near, builds the stack from the bottom up (the towers
   beside it after the upper table's machines), powers it on
@@ -118,7 +137,13 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   outside the rack turns it back to the whole), one clicked in the stack is picked in the
   index, a machine outside the rack with a model of its own takes the stack's place (kira:
   the intro's CF-QV9 from `intro/laptop`, lid open, a terminal with its sheet on the
-  display, loaded the first time it is picked), the legend's filter under it dims both, a
+  display; the others their models from `tools/rack`, each display the desktop of the
+  system its sheet names with the whole sheet in a terminal in its own colours: macOS
+  for aoi, ceres and orcus (Terminal, or Ghostty where the sheet says so), KDE Plasma in
+  Breeze Dark with Konsole for rubicon and delta, Windows 11 with Windows Terminal for
+  motte and kolibri, in the accent colour the sheet gives and the shell it names; each
+  loaded the first time it is picked, by the sheet's `model` in `js/systems-data.js`),
+  the legend's filter under it dims both, a
   tag names
   the machine in question, and each machine's lamps show its power state (on, on demand
   with its power light breathing, reserve dark), live from /status.json where the probe

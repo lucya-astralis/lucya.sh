@@ -234,7 +234,8 @@ def build_back(root):
               K.place(K.dsub("serial", proud=3.0), (bx(1988), BACK, bz(612)), **back)]
     ports += [K.place(K.usb_a(gen=2), (bx(cx), BACK, bz(631)), **back) for cx in (2306.0, 2561.0)]
     cuts = [(x0, x1, PSU_Z[0], PSU_Z[1]) for x0, x1 in PSU_X] + holes(ports)
-    obj("back-panel", slab(-W2, W2, Z0, Z1, y0, BACK, cuts, 0, 0, 1), ["zinc", "hole"], root)
+    # inside the cover's walls: its dark edges must not lie in the cover's sides
+    obj("back-panel", slab(-W2 + 0.5, W2 - 0.5, Z0 + 0.5, Z1 - 0.5, y0, BACK, cuts, 0, 0, 1), ["zinc", "hole"], root)
     sockets("back-ports", ports, root)
 
     yb = BACK + 0.03

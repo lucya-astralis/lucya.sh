@@ -72,7 +72,8 @@ def build_front(root, shell):
     plate = round_corners(slab(-W2, W2, FOOT, H, FRONT, FRONT + PLATE, [RECESS] + usb.cut, 0), R, 6)
     obj("front-plate", plate, ["plastic_black"], root)
     x0, x1, z0, z1 = RECESS
-    obj("bay", box(x0, x1, FRONT + PLATE, FRONT + 60.0, z0, z1), ["hole"], root)
+    # its face a little in front of the shell's, so the two never share a plane
+    obj("bay", box(x0, x1, FRONT + PLATE - 0.3, FRONT + 60.0, z0, z1), ["hole"], root)
 
     proto = obj("tray-1", tray(), ["plastic_dark", "hole", "zinc_dark", "plastic_black"], root,
                 loc=(TRAYS[0] + PITCH / 2, 0, 0))

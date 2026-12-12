@@ -93,7 +93,8 @@ def build_chassis(root):
                          tint(box(-200.4, -199.6, 549.4, 554.6, Z1 + 1.1, Z1 + 1.15), 1)),
         ["zinc", "print_dark"], root)
     # what is inside reads as dark through every gap and vent
-    obj("inside", box(-W2 + 1.05, W2 - 1.05, -10.5, BACK - 1.2, Z0 + 1.05, Z1 - 1.05), ["hole"], root)
+    # (it stops behind the slots' brackets, which stand 1 mm in from the back)
+    obj("inside", box(-W2 + 1.05, W2 - 1.05, -10.5, BACK - 2.4, Z0 + 1.05, Z1 - 1.05), ["hole"], root)
     # the service tag's pull-out twin on the lid, by the back, and the rail pins
     label("lid-label", 60.0, 170.0, BACK - 118.0, BACK - 60.0, Z1, root, seed=720, mark="dell.svg",
           title="PowerEdge R720", lines=("Regulatory Model: E14S", "Regulatory Type: E14S001",
@@ -249,7 +250,7 @@ def build_back(root):
     for k, (x0, x1, z0, z1) in enumerate(RISER1 + RISER2 + RISER3, 1):
         cz = (z0 + z1) / 2
         vx0, vx1 = (x0 + 10.0, x1 - 6.0) if x0 > 120 else (x0 + 8.0, x1 - 8.0)
-        obj(f"slot-{k}", slab(x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, y - 2.0, y - 1.2,
+        obj(f"slot-{k}", slab(x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, y - 2.0, y - 1.0,
                               grid(vx0, vx1, cz - 1.7, cz + 1.7, 3.4, 3.4, 5.0, 4.0)), ["zinc_dark"], root)
     obj("riser-1-labels", box(208.5, 218.0, y, y + 0.6, 26.0, 83.3), ["zinc"], root)
     for n, (x0, x1, z0, z1) in zip("123", RISER1):

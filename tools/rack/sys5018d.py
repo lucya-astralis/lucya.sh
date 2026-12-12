@@ -179,7 +179,8 @@ PSU = (-W2 + 1.5, -W2 + 83.0, Z0 + 1.5, Z0 + 42.0)
 
 def build_back(root):
     vents = grid(-60.0, 150.0, 8.0, 36.0, 4.1, 4.1, 5.55, 5.4)
-    obj("back-panel", slab(-W2, W2, Z0, Z1, BACK - 1.0, BACK, vents + [PSU], 0, 0, 1),
+    # inside the cover's walls: its dark edges must not lie in the cover's sides
+    obj("back-panel", slab(-W2 + 0.5, W2 - 0.5, Z0 + 0.5, Z1 - 0.5, BACK - 1.0, BACK, vents + [PSU], 0, 0, 1),
         ["paint_black", "hole"], root)
     # the 200 W supply's face: a perforated field and the C14 inlet
     x0, x1, z0, z1 = PSU

@@ -1,5 +1,5 @@
-import { rackData } from '../js/systems-data.js?v=e6a3c8d49c';
-import { initSystems } from '../js/systems.js?v=f069c06083';
+import { rackData } from '../js/systems-data.js?v=6064f53d5d';
+import { initSystems } from '../js/systems.js?v=d2c408a419';
 import { initWeather } from '../js/weather.js?v=20261201-flags';
 import { initSpotify } from '../js/spotify.js?v=20261102-classic';
 import { initShelves } from '../js/shelves.js?v=20261102-media';
@@ -73,9 +73,9 @@ reading.observe(document.querySelector('.rackside'));
 // The index beside it (js/systems.js) and the stack show the same machines, by
 // rackData's `model`: a machine picked in the index is turned to and its sheet shown,
 // one clicked in the stack is picked in the index, a machine outside the rack shows its
-// own model in the stack's place if it has one (kira, the laptop) and otherwise turns the
-// stack back to the whole, the legend's filter dims both, and every machine's lamps show
-// its state, live from /status.json where the probe reports it.
+// own model in the stack's place if it has one (the laptops, the tablet, the iMac) and
+// otherwise turns the stack back to the whole, the legend's filter dims both, and every
+// machine's lamps show its state, live from /status.json where the probe reports it.
 const RACK_3D = true;
 const rackParam = new URLSearchParams(location.search).get('rack');
 const rackPhoto = document.querySelector('.rackphoto');
@@ -124,7 +124,7 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
-    import('./rack/rack3d.js?v=8792c6eac0')
+    import('./rack/rack3d.js?v=5b7bc069b8')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
         rack3d = rack;

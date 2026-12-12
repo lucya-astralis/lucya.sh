@@ -1,5 +1,5 @@
 import { escHtml } from './utils.js';
-import { neofetchData, rackData } from './systems-data.js?v=e6a3c8d49c';
+import { neofetchData, rackData } from './systems-data.js?v=6064f53d5d';
 
 export function initSystems(statusFeed) {
   // ---------- THE MACHINES : one index, one terminal ------------
@@ -393,10 +393,11 @@ export function initSystems(statusFeed) {
     });
   }
 
+  // under the stage: how many machines there are in all, and how full the rack is
   const countEl = document.getElementById('rackCount');
   if (countEl) {
     const racked = rackData.filter(u => u.table !== 'top');
-    countEl.textContent = `RACK-01 · LACKRACK · ${racked.reduce((s, u) => s + u.u, 0)} / ${2 * UNITS}U`;
+    countEl.textContent = `${hosts.length} MACHINES · RACK ${racked.reduce((s, u) => s + u.u, 0)} / ${2 * UNITS}U`;
   }
 
   // ---- under the terminal: where a rack machine sits, and what it is for ----
@@ -415,13 +416,36 @@ export function initSystems(statusFeed) {
       (unit.note ? escHtml(unit.note) : '');
   };
 
+  // the whole sheet, logo and all, a line at a time: each line its pieces of text with
+  // the colour they are printed in ('' where the sheet gives none)
+  const runsOf = (html) => {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const lines = [[]];
+    const walk = (node, color) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          child.data.split('\n').forEach((piece, i) => {
+            if (i) lines.push([]);
+            if (piece) lines[lines.length - 1].push([piece, color]);
+          });
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          walk(child, child.style?.color || color);
+        }
+      }
+    };
+    walk(tpl.content, '');
+    return lines;
+  };
+
   // a machine outside the rack with a model of its own, for the stage to show in the
-  // rack's place: the model's name, and the info half of its sheet for its display
+  // rack's place: the model's name, and for its display the info half of its sheet and
+  // the whole sheet in its colours
   const asideOf = (host) => {
     if (host.unit || !host.sheet?.model) return null;
     const pane = panes.find(p => p.dataset.pane === host.id);
     const text = (pane?.querySelector('.nterm__info') || pane?.querySelector('.nterm__body'))?.textContent || '';
-    return { model: host.sheet.model, name: host.id, lines: text.split('\n') };
+    return { model: host.sheet.model, name: host.id, lines: text.split('\n'), runs: runsOf(host.sheet.content || '') };
   };
 
   let currentId = null;

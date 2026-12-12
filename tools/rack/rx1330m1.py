@@ -191,7 +191,8 @@ def build_back(root):
               K.place(K.dsub("vga", proud=3.0), (bx(214.5), BACK, PORT_Z), **back)]
     ports += [K.place(K.rj45(), (bx(cx), BACK, PORT_Z), **back) for cx in (243.0, 259.0, 275.0)]
     cuts = [(PSU[0], PSU[1], Z0 + 1.2, Z1 - 3.0)] + holes(ports)
-    obj("back-panel", slab(-W2, W2, Z0, Z1, BACK - 1.0, BACK, cuts, 0, 0, 1), ["zinc", "hole"], root)
+    # inside the cover's walls: its dark edges must not lie in the cover's sides
+    obj("back-panel", slab(-W2 + 0.5, W2 - 0.5, Z0 + 0.5, Z1 - 0.5, BACK - 1.0, BACK, cuts, 0, 0, 1), ["zinc", "hole"], root)
     sockets("back-ports", ports, root)
 
     yb = BACK + 0.03
@@ -237,7 +238,7 @@ def build_psu(root):
                 [(fan_x - 15.0, fan_x + 15.0, cz - 15.0, cz + 15.0)] + inlet.cut, 0)
     parts = [tint(face, 0),
              tint(cyl_y(fan_x, cz, 15.5, y - 10.0, y - 9.0, 40), 1),
-             tint(cyl_y(fan_x, cz, 6.0, y - 9.2, y - 9.0, 32), 2)]
+             tint(cyl_y(fan_x, cz, 6.0, y - 9.2, y - 8.7, 32), 2)]
     for r0, r1 in ((15.0, 13.6), (10.6, 9.6), (7.0, 6.2)):
         parts.append(tint(tube_y(fan_x, cz, r0, r1, y - 0.6, y, 40), 0))
     hx0, hx1 = bx(45), bx(22)

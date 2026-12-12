@@ -154,7 +154,7 @@ def build_psu(root):
     parts = [tint(face, 0),
              tint(disc_plate(fx, fz, sq, fr, y - 0.6, y, 64), 0),
              tint(cyl_y(fx, fz, fr + 0.5, y - 12.0, y - 11.0, 64), 1),
-             tint(cyl_y(fx, fz, 14.0, y - 11.2, y - 11.0, 40), 2)]
+             tint(cyl_y(fx, fz, 14.0, y - 11.2, y - 10.7, 40), 2)]
     for r0, r1 in ((fr, fr - 1.4), (30.5, 29.3), (22.0, 20.8), (13.5, 12.3)):
         parts.append(tint(tube_y(fx, fz, r0, r1, y - 0.6, y + 0.4, 64), 3))
     for dx, dz in ((1, 0), (0, 1)):

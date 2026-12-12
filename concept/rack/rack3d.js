@@ -10,19 +10,20 @@
    top shows all of it on its display, the rack's status screen (SCREEN). A click on a
    machine fires rack3d:pick on the figure, the pointer resting on one rack3d:point, both
    with its node's name. A machine from outside the rack that has a model of its own takes
-   the stack's place on the stage while it is picked (aside(), ASIDE): kira, the laptop.
+   the stack's place on the stage while it is picked (aside(), ASIDE): the laptops, the
+   tablet and the iMac.
 
    The model is stack.gltf beside this file, written by tools/rack/export_web.py from
    tools/rack/stack.blend: one node per machine, by name, fronts facing +z, metres.
    Everything tunable is in STEPS, POWER, LAMPS, VIEW and SCREEN. */
 import {
-  AgXToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Float32BufferAttribute, GLTFLoader, Mesh,
-  MeshBasicMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, RoomEnvironment, SRGBColorSpace, Scene,
+  AgXToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Float32BufferAttribute, GLTFLoader, Matrix4,
+  Mesh, MeshBasicMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, RoomEnvironment, SRGBColorSpace, Scene,
   Vector3, WebGLRenderer,
 } from '../../intro/vendor/three.bundle.min.js?v=3500c89a37';
 
 // the version belongs to the model: export_web.py prints it after every export
-const MODEL_URL = new URL('stack.gltf?v=c7d559df18', import.meta.url).href;
+const MODEL_URL = new URL('stack.gltf?v=9222e212d1', import.meta.url).href;
 const DEG = Math.PI / 180;
 const ENV = 0.62;   // how strongly the room's reflection shows
 // ?rackt=2.5 holds the build at that second, to look at one moment of it while tuning
@@ -104,13 +105,35 @@ const SCREEN = {
 };
 const WORD = { on: 'ONLINE', standby: 'ON DEMAND', off: 'RESERVE', down: 'DOWN' };
 
-// The models that can stand in the stack's place, by the name the sheet gives them. The
-// CF-QV9 is the intro's (intro/laptop), loaded the first time it is asked for: its lid
-// open this far, looked at from this far above, with this much room round it, swaying
-// this much of the stack's sway. Its display shows a terminal over the desktop, the
-// sheet's info in it, in the theme its sheet names.
+// The models that can stand in the stack's place, by the name the sheet gives them,
+// loaded the first time they are asked for: the lid open this far (where there is one),
+// looked at from this far above, with this much room round it, swaying this much of the
+// stack's sway, and how it is opened. Each display shows the sheet in a terminal on the
+// desktop its system has.
+//   cf-qv9: kira, the intro's laptop (intro/laptop), over the desktop in its theme;
+//   the rest from tools/rack, one script each (a2141.py and so on), exported by
+//   export_web.py, with --apart lid where the lid turns; the version after each file is
+//   the one export_web.py prints:
+//   a2141: aoi, the 16-inch MacBook Pro of 2019, on a Mac's desktop, Terminal in Dracula;
+//   a1534: ceres, the 12-inch MacBook of 2017, Ghostty; its base a wedge 2.8 degrees back;
+//   a1502: rubicon, the 13-inch MacBook Pro of 2014, KDE Plasma (Kubuntu);
+//   elitebook2570p: delta, HP's EliteBook 2570p, KDE Plasma (Arch);
+//   yogabook: motte, Lenovo's Yoga Book, Windows 11 in its teal;
+//   surfacepro7: kolibri, the Surface Pro 7 on its kickstand, its Type Cover before it;
+//   a1311: orcus, the 21.5-inch iMac of 2011, Terminal.
+const MAC = { fill: 'rgba(40,42,54,.97)', head: '#21222c', ink: '#f8f8f2' };
+const LAPTOP = { hinge: 112, pitch: 21, margin: 1.08, sway: 0.7 };
 const ASIDE = {
-  'cf-qv9': { hinge: 112, pitch: 21, margin: 1.08, sway: 0.7 },
+  'cf-qv9': { ...LAPTOP, open: letsnote },
+  a2141: { ...LAPTOP, open: model('a2141.gltf?v=bf8e5469da', macScreen(MAC)) },
+  a1534: { ...LAPTOP, open: model('a1534.gltf?v=3c67e81ec2',
+    macScreen({ fill: 'rgba(40,44,52,.97)', head: '#21252b', ink: '#ffffff' }), 2.797) },
+  a1502: { ...LAPTOP, open: model('a1502.gltf?v=1c7135a625', plasmaScreen) },
+  elitebook2570p: { ...LAPTOP, hinge: 116, open: model('elitebook2570p.gltf?v=931cc643d9', plasmaScreen) },
+  yogabook: { ...LAPTOP, hinge: 116, open: model('yogabook.gltf?v=04851fc2a1', windowsScreen) },
+  surfacepro7: { pitch: 18, margin: 1.1, sway: 0.7, open: model('surfacepro7.gltf?v=60ae9efb1c', windowsScreen) },
+  a1311: { pitch: 9, margin: 1.12, sway: 0.6, open: model('a1311.gltf?v=de76c56864',
+    macScreen({ fill: 'rgba(30,30,30,.97)', head: '#2b2b2b', ink: '#f2f2f2' })) },
 };
 const LAPTOP_URL = '../../intro/laptop/GltfLaptop.js?v=0ba2b4176a';
 const SWAP = 280;   // ms the stage takes to dim before it changes what it shows
@@ -179,28 +202,47 @@ function contactShadow(box) {
   return plane;
 }
 
-/** The status screen on machine m's display (SCREEN): the display is given coordinates
- *  across its face, which the model leaves out, and a canvas to light it. update(lit,
- *  version) paints it again when the minute, the machine in question or the version of
- *  the power states moved on; stale() says the minute has. Null if m has no display. */
-function statusScreen(m, byName, units, anisotropy) {
+/** The display under node: the mesh in the material 'screen', given the coordinates
+ *  across its face that the model leaves out, for a picture to go on it: across x and
+ *  up y in the frame of the part it is joined into (a lid, or the machine), whichever
+ *  way the export laid the mesh's own axes (the iMac's lie on their side), and however
+ *  far a lid stands open; its face toward +z, upright or leaning back. Its width over
+ *  its height along that face goes in userData.aspect. */
+function screenOf(node) {
   let mesh = null;
-  m.node.traverse((o) => {
+  node.traverse((o) => {
     if (o.isMesh && o.material.name === 'screen') mesh = o;
   });
   if (!mesh) return null;
-  // the display is a thin box lying in the mesh's own x and y, its face toward +z
-  const geo = mesh.geometry;
-  geo.computeBoundingBox();
-  const { min, max } = geo.boundingBox;
-  const pos = geo.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = (pos.getX(i) - min.x) / (max.x - min.x);
-    uv[i * 2 + 1] = (pos.getY(i) - min.y) / (max.y - min.y);
+  // into the frame of the part it is joined into: the node over its <part>-mesh, as
+  // export_web.py names them (three.js may put a group between that and the mesh)
+  let held = mesh;
+  while (held !== node && !held.name.endsWith('-mesh')) held = held.parent;
+  const frame = held === node ? node : held.parent;
+  const into = new Matrix4();
+  for (let o = mesh; o !== frame; o = o.parent) {
+    o.updateMatrix();
+    into.premultiply(o.matrix);
   }
-  geo.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  const pos = mesh.geometry.attributes.position;
+  const at = Array.from({ length: pos.count }, (_, i) => new Vector3().fromBufferAttribute(pos, i).applyMatrix4(into));
+  const { min, max } = new Box3().setFromPoints(at);
+  const uv = new Float32Array(pos.count * 2);
+  at.forEach((p, i) => {
+    uv[i * 2] = (p.x - min.x) / (max.x - min.x);
+    uv[i * 2 + 1] = (p.y - min.y) / (max.y - min.y);
+  });
+  mesh.geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  mesh.userData.aspect = (max.x - min.x) / Math.hypot(max.y - min.y, max.z - min.z);
+  return mesh;
+}
 
+/** The status screen on machine m's display (SCREEN): a canvas to light it. update(lit,
+ *  version) paints it again when the minute, the machine in question or the version of
+ *  the power states moved on; stale() says the minute has. Null if m has no display. */
+function statusScreen(m, byName, units, anisotropy) {
+  const mesh = screenOf(m.node);
+  if (!mesh) return null;
   const canvas = document.createElement('canvas');
   const [W, H] = SCREEN.size;
   canvas.width = W;
@@ -447,6 +489,555 @@ function laptopScreen(lines, anisotropy) {
   return map;
 }
 
+// the apple in the menu bar, as tools/rack/logos/apple.svg has it (814 x 1000)
+const APPLE = 'M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z';
+
+/** What the sheet says after `key:` on one of its lines, or ''. */
+function field(runs, key) {
+  const find = new RegExp(`(?:^|\\s)${key}:\\s*(.+)$`);
+  for (const line of runs) {
+    const m = line.map((r) => r[0]).join('').match(find);
+    if (m) return m[1].trim();
+  }
+  return '';
+}
+
+/** The sheet's user and host, as its first line has them: lucya@Ceres. */
+function whoOf(runs) {
+  const m = runs.map((l) => l.map((r) => r[0]).join('')).join('\n').match(/([\w.-]+)@([\w.-]+)/);
+  return m ? { user: m[1], host: m[2] } : { user: 'lucya', host: 'localhost' };
+}
+
+/** A colour as the page writes it (#rgb, #rrggbb or rgb(r, g, b)) in 0-255 parts. */
+function rgbOf(c) {
+  const hex = c.match(/^#([\da-f]{3}|[\da-f]{6})$/i);
+  if (hex) {
+    const h = hex[1].length === 3 ? [...hex[1]].map((d) => d + d).join('') : hex[1];
+    return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
+  }
+  const m = c.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+
+const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
+
+/** How coloured a colour is, 0 for a grey; the desktops glow in the sheet's colours,
+ *  not its greys and whites. */
+function chroma([r, g, b]) {
+  return (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+}
+
+/** The sheet's own colours, the most used first, the greys and near-whites left out. */
+function huesOf(runs) {
+  const count = new Map();
+  for (const line of runs) {
+    for (const [text, color] of line) {
+      const rgb = color && rgbOf(color);
+      if (!rgb || chroma(rgb) < 0.25) continue;
+      const key = rgb.join(',');
+      count.set(key, (count.get(key) || 0) + text.replace(/\s/g, '').length);
+    }
+  }
+  return [...count].sort((a, b) => b[1] - a[1]).map(([k]) => k.split(',').map(Number));
+}
+
+/** A canvas W wide in the display's own proportions, drawn by draw(ctx, W, H), as a
+ *  texture for it. */
+function painted(aspect, anisotropy, draw) {
+  const W = 1600;
+  const H = Math.round(W / (aspect || 1.6));
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  draw(canvas.getContext('2d'), W, H);
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = anisotropy;
+  return map;
+}
+
+/** A dark desktop with the sheet's colours glowing through it from `blooms`
+ *  ([x, y, radius, alpha] in parts of the width), the most used colour first. */
+function wallpaper(ctx, W, H, top, bottom, hues, blooms) {
+  const wall = ctx.createLinearGradient(0, 0, 0, H);
+  wall.addColorStop(0, top);
+  wall.addColorStop(1, bottom);
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, W, H);
+  blooms.forEach(([x, y, r, a], i) => {
+    const hue = hues[i % Math.max(1, hues.length)] || [120, 140, 200];
+    const bloom = ctx.createRadialGradient(x * W, y * H, 0, x * W, y * H, r * W);
+    bloom.addColorStop(0, rgba(hue, a));
+    bloom.addColorStop(1, rgba(hue, 0));
+    ctx.fillStyle = bloom;
+    ctx.fillRect(0, 0, W, H);
+  });
+}
+
+/** A window: its shadow, its body in `fill`, its head `head` high in `headFill`. */
+function windowAt(ctx, x, y, w, h, r, fill, head, headFill) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.55)';
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = headFill;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, head, [r, r, 0, 0]);
+  ctx.fill();
+}
+
+/** The whole sheet in the box, logo and all, as large as the box lets it be, cell by
+ *  cell in its own colours (`ink` where it gives none), then the prompt and a cursor,
+ *  a block or a bar. Returns the terminal's size in cells, for its title. */
+function sheetInto(ctx, runs, box, prompt, ink, cursor = 'block') {
+  const mono = '"JetBrains Mono", ui-monospace, monospace';
+  const lines = [...runs];
+  while (lines.length && !lines[0].some(([text]) => text.trim())) lines.shift();
+  while (lines.length && !lines[lines.length - 1].some(([text]) => text.trim())) lines.pop();
+  const cols = Math.max(40, ...lines.map((l) => [...l.map((r) => r[0]).join('')].length));
+  const rows = lines.length + 2;
+  ctx.font = `400 100px ${mono}`;
+  const em = ctx.measureText('M').width / 100;
+  const size = Math.min(box.w / (cols * em), box.h / (rows * 1.28));
+  const LINE = size * 1.28;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `400 ${size.toFixed(2)}px ${mono}`;
+  const cell = ctx.measureText('M').width;
+  const ty = box.y + size;
+  lines.forEach((line, i) => {
+    let col = 0;
+    for (const [text, color] of line) {
+      ctx.fillStyle = color || ink;
+      // cell by cell, so a glyph the font lacks cannot push the rest of the line along
+      for (const ch of text) {
+        if (ch.trim()) ctx.fillText(ch, box.x + col * cell, ty + i * LINE);
+        col++;
+      }
+    }
+  });
+  const py = ty + (lines.length + 1) * LINE;
+  ctx.fillStyle = ink;
+  ctx.fillText(prompt, box.x, py);
+  ctx.globalAlpha = 0.85;
+  const cx = box.x + [...prompt].length * cell;
+  if (cursor === 'bar') ctx.fillRect(cx, py - size * 0.82, Math.max(2, size * 0.12), size * 1.05);
+  else ctx.fillRect(cx, py - size * 0.82, cell, size * 1.05);
+  ctx.globalAlpha = 1;
+  return { cols, rows };
+}
+
+/** A Mac's display: the menu bar, the dock, and the terminal the sheet names (Terminal
+ *  or Ghostty) in the colours given, with the whole sheet in it and the zsh prompt
+ *  under it. The desktop glows in the sheet's own colours. */
+function macScreen({ fill, head, ink }) {
+  return (runs, aspect, anisotropy) => painted(aspect, anisotropy, (ctx, W, H) => {
+    const sans = '"Space Grotesk", system-ui, sans-serif';
+    const mono = '"JetBrains Mono", ui-monospace, monospace';
+    const hues = huesOf(runs);
+    wallpaper(ctx, W, H, '#1f2140', '#0b0c15', hues, [[0.82, 0.92, 0.7, 0.42], [0.08, 0.12, 0.5, 0.14],
+      [0.5, 1.1, 0.55, 0.18]]);
+    const ghostty = /ghostty/i.test(field(runs, 'Terminal'));
+    const app = ghostty ? 'Ghostty' : 'Terminal';
+
+    // the menu bar: the apple, the app and its menus, the battery where the sheet has one
+    const BAR = 34;
+    ctx.fillStyle = 'rgba(14,15,24,.5)';
+    ctx.fillRect(0, 0, W, BAR);
+    ctx.save();
+    ctx.translate(28, 7);
+    ctx.scale(0.0196, 0.0196);
+    ctx.fillStyle = '#ecebe7';
+    ctx.fill(new Path2D(APPLE));
+    ctx.restore();
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ecebe7';
+    ctx.font = `600 19px ${sans}`;
+    ctx.fillText(app, 66, BAR / 2 + 1);
+    ctx.font = `400 19px ${sans}`;
+    let mx = 66 + ctx.measureText(app).width + 26;
+    for (const menu of [ghostty ? 'File' : 'Shell', 'Edit', 'View', 'Window', 'Help']) {
+      ctx.fillText(menu, mx, BAR / 2 + 1);
+      mx += ctx.measureText(menu).width + 24;
+    }
+    const text = runs.map((l) => l.map((r) => r[0]).join('')).join('\n');
+    const charge = text.match(/(?:Charge\s*->|Battery[^:\n]*:)\s*(\d+)\s*%/);
+    if (charge) {
+      const level = Number(charge[1]) / 100;
+      ctx.strokeStyle = 'rgba(236,235,231,.8)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W - 70, 10, 40, 16, 4);
+      ctx.stroke();
+      ctx.fillRect(W - 28, 15, 3, 6);
+      ctx.fillRect(W - 67, 13, 34 * level, 10);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${Math.round(level * 100)}%`, W - 82, BAR / 2 + 1);
+      ctx.textAlign = 'left';
+    }
+
+    // the dock, the terminal's tile lit
+    const tiles = ['#5aa9ff', '#ff9f43', '#2b2d3a', '#50fa7b', '#bd93f9', '#ff6e67', '#f1fa8c', '#8be9fd'];
+    const T = 54;
+    const TG = 14;
+    const dw = tiles.length * (T + TG) + TG;
+    const dy = H - T - 30;
+    ctx.fillStyle = 'rgba(236,235,231,.16)';
+    ctx.beginPath();
+    ctx.roundRect((W - dw) / 2, dy - 10, dw, T + 20, 22);
+    ctx.fill();
+    tiles.forEach((c, i) => {
+      const x = (W - dw) / 2 + TG + i * (T + TG);
+      ctx.fillStyle = c;
+      ctx.globalAlpha = i === 2 ? 1 : 0.78;
+      ctx.beginPath();
+      ctx.roundRect(x, dy, T, T, 13);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      if (i !== 2) return;
+      ctx.fillStyle = '#ecebe7';
+      ctx.font = `600 22px ${mono}`;
+      ctx.fillText('>_', x + 10, dy + T / 2);
+      ctx.beginPath();
+      ctx.arc(x + T / 2, dy + T + 5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // the terminal, its traffic lights, then the sheet
+    const wx = 90;
+    const wy = BAR + 26;
+    const ww = W - wx * 2;
+    const wh = dy - 22 - wy;
+    const HEAD = 46;
+    windowAt(ctx, wx, wy, ww, wh, 18, fill, HEAD, head);
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(wx + 26 + i * 24, wy + HEAD / 2, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    const { user, host } = whoOf(runs);
+    const PAD = 34;
+    const { cols, rows } = sheetInto(ctx, runs, { x: wx + PAD, y: wy + HEAD + PAD * 0.8, w: ww - PAD * 2,
+      h: wh - HEAD - PAD * 1.6 }, `${user}@${host} ~ % `, ink);
+    ctx.fillStyle = 'rgba(236,235,231,.55)';
+    ctx.font = `400 17px ${sans}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ghostty ? '~' : `${user} — -zsh — ${cols}×${rows}`, wx + ww / 2, wy + HEAD / 2 + 1);
+    ctx.textAlign = 'left';
+  });
+}
+
+/** KDE Plasma in Breeze Dark: the floating panel at the bottom, the launcher, the tasks
+ *  with Konsole's lit, the tray; Konsole with its toolbar, the whole sheet in it and the
+ *  zsh prompt under it. The wallpaper glows in the sheet's own colours. */
+function plasmaScreen(runs, aspect, anisotropy) {
+  return painted(aspect, anisotropy, (ctx, W, H) => {
+    const sans = '"Space Grotesk", system-ui, sans-serif';
+    const BLUE = '#3daee9';   // Breeze's highlight
+    const hues = huesOf(runs);
+    wallpaper(ctx, W, H, '#16202c', '#07090d', hues, [[0.15, 0.2, 0.75, 0.38], [0.9, 0.85, 0.6, 0.3],
+      [0.55, 0.5, 0.4, 0.1]]);
+
+    // the panel, floating, the launcher at its left end, the tasks, the tray at the right
+    const P = 46;
+    const py = H - P - 8;
+    ctx.fillStyle = 'rgba(32,35,38,.96)';
+    ctx.beginPath();
+    ctx.roundRect(8, py, W - 16, P, 10);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(252,252,252,.07)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    const mid = py + P / 2;
+    ctx.fillStyle = BLUE;
+    ctx.beginPath();
+    ctx.arc(36, mid, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fcfcfc';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(36, mid, 6.5, 0, Math.PI * 2);
+    ctx.stroke();
+    const tasks = ['#3daee9', '#ff7139', '#1d99f3', '#7f8c8d', '#31363b'];
+    tasks.forEach((c, i) => {
+      const x = 78 + i * 46;
+      if (i === tasks.length - 1) {
+        ctx.fillStyle = 'rgba(61,174,233,.2)';
+        ctx.beginPath();
+        ctx.roundRect(x - 6, py + 4, 40, P - 8, 6);
+        ctx.fill();
+        ctx.fillStyle = BLUE;
+        ctx.fillRect(x - 2, py + P - 6, 32, 3);
+      }
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.roundRect(x, mid - 14, 28, 28, 6);
+      ctx.fill();
+      if (i === tasks.length - 1) {
+        ctx.fillStyle = '#fcfcfc';
+        ctx.font = '600 14px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('>_', x + 4, mid + 1);
+      }
+    });
+    ctx.fillStyle = 'rgba(252,252,252,.72)';
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.roundRect(W - 60 - i * 34, mid - 8, 16, 16, 4);
+      ctx.fill();
+    }
+
+    // Konsole: the head with its title and buttons, the toolbar, the view
+    const wx = 110;
+    const wy = 44;
+    const ww = W - wx * 2;
+    const wh = py - 34 - wy;
+    const HEAD = 38;
+    const TOOLS = 36;
+    windowAt(ctx, wx, wy, ww, wh, 8, '#232627', HEAD + TOOLS, '#2a2e32');
+    ctx.fillStyle = 'rgba(252,252,252,.06)';
+    ctx.fillRect(wx, wy + HEAD + TOOLS - 1, ww, 1);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(252,252,252,.86)';
+    ctx.font = `500 17px ${sans}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('~ : zsh — Konsole', wx + ww / 2, wy + HEAD / 2 + 1);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#31363b';
+    ctx.beginPath();
+    ctx.roundRect(wx + 12, wy + 9, 20, 20, 4);
+    ctx.fill();
+    // minimise, maximise, close
+    ctx.strokeStyle = 'rgba(252,252,252,.86)';
+    ctx.lineWidth = 2;
+    const by = wy + HEAD / 2;
+    const bx = wx + ww - 24;
+    ctx.beginPath();
+    ctx.moveTo(bx - 76, by - 3);
+    ctx.lineTo(bx - 70, by + 3);
+    ctx.lineTo(bx - 64, by - 3);
+    ctx.moveTo(bx - 46, by + 3);
+    ctx.lineTo(bx - 40, by - 3);
+    ctx.lineTo(bx - 34, by + 3);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(252,252,252,.86)';
+    ctx.beginPath();
+    ctx.arc(bx, by, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2a2e32';
+    ctx.beginPath();
+    ctx.moveTo(bx - 3.5, by - 3.5);
+    ctx.lineTo(bx + 3.5, by + 3.5);
+    ctx.moveTo(bx + 3.5, by - 3.5);
+    ctx.lineTo(bx - 3.5, by + 3.5);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(252,252,252,.7)';
+    ctx.font = `400 15px ${sans}`;
+    const ty = wy + HEAD + TOOLS / 2;
+    let tx = wx + 18;
+    for (const tool of ['New Tab', 'Split View']) {
+      ctx.fillText(tool, tx, ty);
+      tx += ctx.measureText(tool).width + 30;
+    }
+    tx = wx + ww - 18;
+    ctx.textAlign = 'right';
+    for (const tool of ['☰', 'Find', 'Paste', 'Copy']) {
+      ctx.fillText(tool, tx, ty);
+      tx -= ctx.measureText(tool).width + 30;
+    }
+    ctx.textAlign = 'left';
+    const { user, host } = whoOf(runs);
+    const PAD = 28;
+    sheetInto(ctx, runs, { x: wx + PAD, y: wy + HEAD + TOOLS + PAD * 0.8, w: ww - PAD * 2,
+      h: wh - HEAD - TOOLS - PAD * 1.6 }, `${user}@${host} ~ % `, '#fcfcfc');
+  });
+}
+
+/** Windows 11, dark: the bloom in the sheet's accent colour (its WM Theme), the taskbar
+ *  in the middle with the Terminal lit, and Windows Terminal with the shell the sheet
+ *  names (PowerShell on its blue, or cmd on black), the whole sheet in it, the prompt
+ *  under it. */
+function windowsScreen(runs, aspect, anisotropy) {
+  return painted(aspect, anisotropy, (ctx, W, H) => {
+    const sans = '"Space Grotesk", system-ui, sans-serif';
+    const hues = huesOf(runs);
+    const theme = field(runs, 'WM Theme').match(/#[\da-f]{6}/i);
+    const set = theme && rgbOf(theme[0]);
+    // a grey accent cannot glow: the sheet's own colour stands in for it
+    const accent = set && chroma(set) >= 0.2 ? set : hues[0] || [0, 120, 212];
+    const lit = accent.map((v) => Math.round(v + (255 - v) * 0.45));
+    wallpaper(ctx, W, H, '#0b0f18', '#05070b', [accent, ...hues], [[0.5, 0.5, 0.42, 0.55], [0.85, 0.15, 0.35, 0.18]]);
+    // the bloom's petals, fanned out from under the middle
+    ctx.save();
+    ctx.translate(W * 0.5, H * 0.62);
+    for (let i = 0; i < 7; i++) {
+      ctx.save();
+      ctx.rotate(-0.9 + i * 0.3);
+      const petal = ctx.createLinearGradient(0, 0, 0, -H * 0.5);
+      petal.addColorStop(0, rgba(accent, 0.05));
+      petal.addColorStop(1, rgba(lit, 0.22));
+      ctx.fillStyle = petal;
+      ctx.beginPath();
+      ctx.ellipse(0, -H * 0.26, W * 0.06, H * 0.27, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // the taskbar: Start, search, the apps, the Terminal lit; the tray at the right
+    const B = 52;
+    const ty = H - B;
+    ctx.fillStyle = 'rgba(30,30,32,.9)';
+    ctx.fillRect(0, ty, W, B);
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.fillRect(0, ty, W, 1);
+    const S = 50;
+    const apps = ['start', 'search', 'view', 'files', 'edge', 'store', 'term'];
+    const x0 = W / 2 - (apps.length * S) / 2;
+    const mid = ty + B / 2;
+    apps.forEach((app, i) => {
+      const cx = x0 + i * S + S / 2;
+      if (app === 'term') {
+        ctx.fillStyle = 'rgba(255,255,255,.08)';
+        ctx.beginPath();
+        ctx.roundRect(cx - 21, ty + 5, 42, B - 10, 6);
+        ctx.fill();
+        ctx.fillStyle = rgba(lit, 1);
+        ctx.beginPath();
+        ctx.roundRect(cx - 8, ty + B - 8, 16, 3, 1.5);
+        ctx.fill();
+      }
+      ctx.lineWidth = 2;
+      switch (app) {
+        case 'start':
+          ctx.fillStyle = '#4cc2ff';
+          for (const dx of [-12, 1]) for (const dy of [-12, 1]) ctx.fillRect(cx + dx, mid + dy, 11, 11);
+          break;
+        case 'search':
+          ctx.strokeStyle = 'rgba(255,255,255,.85)';
+          ctx.beginPath();
+          ctx.arc(cx - 2, mid - 2, 7, 0, Math.PI * 2);
+          ctx.moveTo(cx + 3, mid + 3);
+          ctx.lineTo(cx + 9, mid + 9);
+          ctx.stroke();
+          break;
+        case 'view':
+          ctx.strokeStyle = 'rgba(255,255,255,.85)';
+          ctx.strokeRect(cx - 11, mid - 8, 13, 15);
+          ctx.strokeRect(cx - 2, mid - 5, 13, 15);
+          break;
+        case 'files':
+          ctx.fillStyle = '#f8c14b';
+          ctx.beginPath();
+          ctx.roundRect(cx - 12, mid - 9, 24, 19, 3);
+          ctx.fill();
+          break;
+        case 'edge': {
+          const g = ctx.createLinearGradient(cx - 12, mid - 12, cx + 12, mid + 12);
+          g.addColorStop(0, '#2fc1f5');
+          g.addColorStop(1, '#3ccf6c');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, mid, 12, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'store':
+          ctx.fillStyle = '#0f6cbd';
+          ctx.beginPath();
+          ctx.roundRect(cx - 11, mid - 8, 22, 19, 3);
+          ctx.fill();
+          break;
+        default:
+          ctx.fillStyle = '#2b2b2b';
+          ctx.beginPath();
+          ctx.roundRect(cx - 12, mid - 11, 24, 22, 4);
+          ctx.fill();
+          ctx.fillStyle = '#e6e6e6';
+          ctx.font = '600 12px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('>_', cx - 8, mid + 1);
+      }
+    });
+    ctx.fillStyle = 'rgba(255,255,255,.78)';
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.roundRect(W - 52 - i * 30, mid - 7, 14, 14, 3);
+      ctx.fill();
+    }
+
+    // Windows Terminal: the tab, the buttons, the view in the shell's own colours
+    const ps = /powershell/i.test(field(runs, 'Shell'));
+    const back = ps ? '#012456' : '#0c0c0c';
+    const wx = 120;
+    const wy = 56;
+    const ww = W - wx * 2;
+    const wh = ty - 40 - wy;
+    const HEAD = 42;
+    windowAt(ctx, wx, wy, ww, wh, 8, back, HEAD, '#202020');
+    ctx.fillStyle = back;
+    ctx.beginPath();
+    ctx.roundRect(wx + 10, wy + 8, 250, HEAD - 8, [8, 8, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = ps ? '#2671be' : '#3a3a3a';
+    ctx.fillRect(wx + 24, wy + 17, 16, 16);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.font = `400 16px ${sans}`;
+    ctx.fillText(ps ? 'Windows PowerShell' : 'Command Prompt', wx + 50, wy + 8 + (HEAD - 8) / 2);
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.font = `400 20px ${sans}`;
+    ctx.fillText('+', wx + 276, wy + HEAD / 2 + 3);
+    ctx.textAlign = 'center';
+    ctx.font = `400 17px ${sans}`;
+    ['—', '☐', '✕'].forEach((b, i) => ctx.fillText(b, wx + ww - 140 + i * 50, wy + HEAD / 2 + 1));
+    ctx.textAlign = 'left';
+    const PAD = 24;
+    sheetInto(ctx, runs, { x: wx + PAD, y: wy + HEAD + PAD * 0.8, w: ww - PAD * 2, h: wh - HEAD - PAD * 1.6 },
+      ps ? 'PS C:\\Users\\lucya> ' : 'C:\\Users\\lucya>', '#cccccc', 'bar');
+  });
+}
+
+/** kira's CF-QV9: the intro's laptop at the stack's scale, its display the desktop with
+ *  the sheet's info (laptopScreen). */
+async function letsnote(spec, env, anisotropy) {
+  const { createGltfLaptop } = await import(LAPTOP_URL);
+  const laptop = await createGltfLaptop(laptopScreen(spec.lines || [], anisotropy), env);
+  // the file is in metres, as the stack; the intro scales it to its centimetres
+  laptop.root.scale.setScalar(1);
+  return laptop;
+}
+
+/** A model of tools/rack's beside this file, written by export_web.py (with --apart lid
+ *  where a lid opens): its display painted by paint(runs, aspect, anisotropy) from the
+ *  sheet, in the display's own proportions. A lid turns about x at its hinge, upright at
+ *  0 as the model has it, so open d degrees is 90 - d from shut, and `tilt` more where
+ *  the base it hangs from is a wedge tipped back that far (ceres). */
+function model(file, paint, tilt = 0) {
+  return async (spec, env, anisotropy) => {
+    const { scene } = await new GLTFLoader().loadAsync(new URL(file, import.meta.url).href);
+    const lid = scene.getObjectByName('lid');
+    const screen = screenOf(scene);
+      if (!screen) throw new Error(`${file}: no display in the model`);
+    // unlit, as kira's: the picture alone, the glass round it keeps the room's shine
+    const map = paint(spec.runs || [], screen.userData.aspect, anisotropy);
+    screen.material = new MeshBasicMaterial({ map, toneMapped: false });
+    return {
+      root: scene,
+      setHinge(deg) {
+        if (lid && deg !== undefined) lid.rotation.set((90 - deg + tilt) * DEG, 0, 0);
+      },
+    };
+  };
+}
+
 /** One machine: its node, where it ends up, its own copies of its materials (so it can
  *  fade in, dim and its lamps blink apart from the others), their colours as built, its
  *  lamps, and the box it stands in where it ends up, with the front of that box. */
@@ -556,7 +1147,10 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const stage = document.createElement('div');
   stage.className = 'rack3d__stage';
   stage.setAttribute('role', 'img');
-  stage.setAttribute('aria-label', 'The rack as a 3D model: two white LACK tables stacked, the servers and the switch screwed in under them, the NAS with the Mac mini and a Surface on top that shows how each machine stands, a Raspberry Pi on the Dell and two HP towers beside it. The list beside it picks the same machines.');
+  stage.setAttribute('aria-label', 'The machines as 3D models. First the rack: two white LACK tables '
+    + 'stacked, the servers and the switch screwed in under them, the NAS with the Mac mini and a Surface on top '
+    + 'that shows how each machine stands, a Raspberry Pi on the Dell and two HP towers beside it. A machine off '
+    + 'the rack picked in the list beside it, a laptop, the tablet or the iMac, takes its place.');
   const canvas = document.createElement('canvas');
   const hint = document.createElement('span');
   hint.className = 'rack3d__hint';
@@ -590,9 +1184,11 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
 
   let renderer;
   try {
-    // a held moment keeps its picture, so it can be saved from the canvas
+    // a held moment keeps its picture, so it can be saved from the canvas. The stencil is
+    // asked for though nothing uses it: with it, phones give the depth buffer 24 bits, not 16
     renderer = new WebGLRenderer({
-      canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: Number.isFinite(HOLD),
+      canvas, antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance',
+      preserveDrawingBuffer: Number.isFinite(HOLD),
     });
   } catch (err) {
     stage.remove();
@@ -675,12 +1271,10 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
       asides.set(spec.model, (async () => {
         const view = ASIDE[spec.model];
         if (!view) throw new Error(`no model ${spec.model}`);
-        const { createGltfLaptop } = await import(LAPTOP_URL);
-        const laptop = await createGltfLaptop(laptopScreen(spec.lines || [], renderer.capabilities.getMaxAnisotropy()), env);
-        // the file is in metres, as the stack; the intro scales it to its centimetres
-        laptop.root.scale.setScalar(1);
+        // { root, setHinge, and where it has lights, setPower and setLeds }
+        const laptop = await view.open(spec, env, renderer.capabilities.getMaxAnisotropy());
         laptop.setHinge(view.hinge);
-        laptop.setPower(1);
+        laptop.setPower?.(1);
         laptop.root.traverse((o) => {
           const mat = o.material;
           if (mat?.isMeshStandardMaterial && !mat.envMap) {
@@ -800,10 +1394,17 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     cam.distance += (goal.distance - cam.distance) * k;
     cam.sway += (goal.sway - cam.sway) * k;
     const sway = reduced ? 0 : Math.sin((t / VIEW.swaySeconds) * Math.PI * 2) * VIEW.sway * cam.sway;
-    if (shown) shown.laptop.setLeds(t);
+    if (shown) shown.laptop.setLeds?.(t);
     orbit(back, VIEW.yaw + sway + userYaw, shown ? shown.view.pitch : VIEW.pitch);
     camera.position.copy(cam.target).addScaledVector(back, cam.distance);
     camera.lookAt(cam.target);
+    // the near plane goes out with the camera: the depth buffer spends its steps by it, and
+    // a label 0.1 mm on its lid must still come out in front from across the room
+    const near = Math.min(Math.max(cam.distance * 0.25, 0.05), 0.8);
+    if (Math.abs(near - camera.near) > 1e-4) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
+    }
     camera.updateMatrixWorld();
   }
 

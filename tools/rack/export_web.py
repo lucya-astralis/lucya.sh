@@ -5,6 +5,13 @@ machine, ready for concept/rack/rack3d.js to move them one at a time.
 
 Build stack.blend first (stack.py --save); this only reads it and never saves it back.
 
+The same goes for a machine the page shows on its own, in the stack's place. For aoi's
+MacBook Pro the lid stays a node of its own, so the page can open it:
+
+    blender -b tools/rack/a2141.blend -P tools/rack/export_web.py -- --name a2141 --apart lid
+
+gives a2141 (the base, a2141-mesh) and under it lid (lid-mesh), turning about x.
+
 What changes on the way out:
   - the floor, the lights and the cameras stay behind: the page lights its own scene;
   - every machine's parts are joined into one mesh under its root, so a machine costs
@@ -57,6 +64,9 @@ def args():
     ap = argparse.ArgumentParser(prog="export_web")
     ap.add_argument("--out", default=os.path.join(SITE, "concept", "rack"))
     ap.add_argument("--name", default="stack")
+    ap.add_argument("--apart", default="",
+                    help="nodes to keep apart from their machine, joined on their own, so the page "
+                         "can move them: lid for the A2141")
     return ap.parse_args(argv)
 
 
@@ -66,9 +76,16 @@ def strip_studio():
             bpy.data.objects.remove(ob)
 
 
-def join_machine(root):
-    """Joins every mesh under root into one, a child of root, named <root>-mesh."""
-    parts = [o for o in root.children_recursive if o.type == "MESH"]
+def join_machine(root, apart=()):
+    """Joins every mesh under root into one, a child of root, named <root>-mesh. A node
+    named in `apart` and what hangs from it are left out, to be joined on their own."""
+    def kept(ob):
+        while ob is not None and ob is not root:
+            if ob.name in apart:
+                return True
+            ob = ob.parent
+        return False
+    parts = [o for o in root.children_recursive if o.type == "MESH" and not kept(o)]
     if root.type == "MESH":
         parts.insert(0, root)
     if not parts:
@@ -83,9 +100,16 @@ def join_machine(root):
     with bpy.context.temp_override(active_object=keep, selected_editable_objects=parts,
                                    selected_objects=parts):
         bpy.ops.object.join()
+    # a node kept apart hangs from the root itself, where it is, so the empties it hung
+    # from can go: the lid of a base built tilted keeps the tilt in its own turn
+    for ob in list(root.children_recursive):
+        if ob.name in apart and ob.parent is not root:
+            world = ob.matrix_world.copy()
+            ob.parent = root
+            ob.matrix_world = world
     # whatever was parented in between (empties) has nothing left to carry
     for ob in list(root.children_recursive):
-        if ob.type == "EMPTY":
+        if ob.type == "EMPTY" and not kept(ob):
             bpy.data.objects.remove(ob)
     if keep is not root:
         world = keep.matrix_world.copy()
@@ -190,8 +214,11 @@ def quantize(path):
 
 def main():
     a = args()
+    apart = {n for n in a.apart.split(",") if n}
     strip_studio()
     C.plain()
+    for name in apart:
+        join_machine(bpy.data.objects[name])
     roots = [o for o in bpy.data.objects if o.parent is None]
     for root in roots:
         if root.type != "EMPTY":
@@ -204,7 +231,7 @@ def main():
             root.parent = holder
             root.matrix_world = world
             root = holder
-        join_machine(root)
+        join_machine(root, apart)
         root.name = RENAME.get(root.name, root.name)
     for ob in bpy.data.objects:
         ob.select_set(True)

@@ -92,7 +92,9 @@ def build_front(t, root):
     holes += [(x0, x1, z(v1), z(v0)) for v0, v1, _ in t.bays]
     holes += [(x0, x1, z(t.odd[1]), z(t.odd[0])), (-w2 + FINS[0], hx1, FEET + 8.0, z(t.fins_top))]
     ports = build_strip(t, root)
-    obj("bezel", slab(-w2, w2, FEET, H, 0.0, BZ, holes + C.holes(ports), 0), ["plastic_black"], root)
+    # a hair inside the body's sides and top, which it overlaps for 2 mm
+    obj("bezel", slab(-w2 + 0.2, w2 - 0.2, FEET, H - 0.2, 0.0, BZ, holes + C.holes(ports), 0), ["plastic_black"],
+        root)
     sockets("front-ports", ports, root, panel="plastic_black")
 
     # the handle: a deep dark slot, its grip the bezel over it
@@ -221,7 +223,7 @@ def build_back(t, root):
     # the rear fan behind its guard
     parts = [tint(disc_plate(fx, fz, sq, fr, yb - 1.0, yb, 64), 0),
              tint(cyl_y(fx, fz, fr - 1.0, yb - 16.0, yb - 15.0, 48), 1),
-             tint(cyl_y(fx, fz, 14.0, yb - 15.2, yb - 15.0, 32), 2)]
+             tint(cyl_y(fx, fz, 14.0, yb - 15.2, yb - 14.7, 32), 2)]
     for r0, r1 in ((fr - 0.5, fr - 1.8), (33.0, 31.8), (22.0, 20.8), (11.0, 9.8)):
         parts.append(tint(tube_y(fx, fz, r0, r1, yb - 0.6, yb + 0.4, 64), 0))
     for a in range(4):
