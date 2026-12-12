@@ -5,6 +5,7 @@ import { initSpotify } from '../js/spotify.js?v=20261102-classic';
 import { initShelves } from '../js/shelves.js?v=20261102-media';
 import { shelves } from '../js/media-data.js?v=20261102-media';
 import { createScrambler } from '../js/text-scramble.js';
+import { haptic, initHaptics } from '../js/haptics.js?v=c88ff05f68';
 import { buttons, concordia, friends } from './buttons.js?v=20261110-sc';
 import { seasons } from './seasons.js';
 
@@ -108,9 +109,13 @@ rackView.addEventListener('rack:filter', ({ detail }) => {
   rack3d?.mute(rackMuted);
 });
 const unitOf = (model) => racked.find((u) => u.model === model);
+// a tap that picks a machine in the stack: told from inside the stage's pointerup, still
+// the visitor's gesture, so it can be felt (js/haptics.js gives the buttons theirs)
 rackPhoto.addEventListener('rack3d:pick', ({ detail }) => {
   const unit = unitOf(detail.name);
-  if (unit) rackView.dispatchEvent(new CustomEvent('rack:pick', { detail: { id: unit.id } }));
+  if (!unit) return;
+  haptic();
+  rackView.dispatchEvent(new CustomEvent('rack:pick', { detail: { id: unit.id } }));
 });
 rackPhoto.addEventListener('rack3d:point', ({ detail }) => {
   rackView.dispatchEvent(new CustomEvent('rack:point', { detail: { id: unitOf(detail.name)?.id || null } }));
@@ -195,6 +200,7 @@ window.addEventListener('lucya:track', ({ detail: track }) => {
 });
 
 const scrambleTo = createScrambler(!!window.LUCYA_LITE);
+initHaptics();
 initSystems(statusFeed);
 initWeather();
 initSpotify(scrambleTo);

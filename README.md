@@ -16,6 +16,11 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
 - `lite.js`: synchronous, pre-paint device detection and saved Lite preference.
 - `js/utils.js`: text escaping and number formatting.
 - `js/text-scramble.js`: shared animated text renderer.
+- `js/haptics.js`: a light tap for every control the page answers (buttons, tabs, jumps
+  within the page, a machine picked in the 3D stack): the Vibration API where there is
+  one, and on iOS Safari a hidden `<input type="checkbox" switch>` clicked through its label,
+  whose toggle plays the system haptic. Only from the visitor's own taps, as WebKit allows;
+  `data-haptic="confirm"` gives a control two taps, `"off"` none.
 - `js/systems-data.js`: hardware snapshots and rack inventory; whitespace in
   snapshot templates is significant for ASCII art. `rackData` runs top to bottom as the
   stack stands: `table` ('top', 'upper' or 'lower' LACK), `at` (lowest unit) and `u`
