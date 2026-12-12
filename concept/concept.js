@@ -1,5 +1,5 @@
-import { rackData } from '../js/systems-data.js?v=20261102-fetch';
-import { initSystems } from '../js/systems.js?v=20261102-lamps';
+import { rackData } from '../js/systems-data.js?v=e6a3c8d49c';
+import { initSystems } from '../js/systems.js?v=f069c06083';
 import { initWeather } from '../js/weather.js?v=20261201-flags';
 import { initSpotify } from '../js/spotify.js?v=20261102-classic';
 import { initShelves } from '../js/shelves.js?v=20261102-media';
@@ -56,14 +56,85 @@ const arrived = new IntersectionObserver((entries) => {
     }
   }
 });
-document.querySelectorAll('.unitlist,.rackphoto,.who__pfp,.deck,.stamps,.walls__set,.strip').forEach((el) => arrived.observe(el));
+document.querySelectorAll('.hosts,.rackphoto,.who__pfp,.deck,.stamps,.walls__set,.strip').forEach((el) => arrived.observe(el));
 // the terminal prints for whoever reads it, so it waits until its screen is well up, not its top edge
 const reading = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
   entry.target.classList.add('is-here');
   reading.disconnect();
 }, { rootMargin: '0px 0px -30% 0px' });
-reading.observe(document.querySelector('.neobay'));
+reading.observe(document.querySelector('.rackside'));
+
+// ---- the rack in 3D ----------------------------------------------------------
+// The stack from tools/rack in place of the rack photo, loaded as the section comes
+// near: about 5 MB of model, so nobody pays for it who does not scroll there. Off with
+// RACK_3D or ?rack=photo, forced past the flag and Lite with ?rack=3d. Lite keeps the
+// photo, and so does any failure (no WebGL 2, the model missing).
+// The index beside it (js/systems.js) and the stack show the same machines, by
+// rackData's `model`: a machine picked in the index is turned to and its sheet shown,
+// one clicked in the stack is picked in the index, a machine outside the rack shows its
+// own model in the stack's place if it has one (kira, the laptop) and otherwise turns the
+// stack back to the whole, the legend's filter dims both, and every machine's lamps show
+// its state, live from /status.json where the probe reports it.
+const RACK_3D = true;
+const rackParam = new URLSearchParams(location.search).get('rack');
+const rackPhoto = document.querySelector('.rackphoto');
+const rackView = document.getElementById('rackView');
+const racked = rackData.filter((u) => u.model);
+let rack3d = null;
+let rackMuted = [];
+
+// a host the probe reports up is on, however the inventory lists it; one it reports
+// down is down if it should be up, and otherwise just as the inventory says
+function powerRack() {
+  if (!rack3d) return;
+  const fresh = fleet && Date.now() / 1000 - Number(fleet.ts || 0) <= 120;
+  for (const unit of racked) {
+    const h = fresh && (fleet.hosts || []).find((x) => x?.name === unit.id);
+    const up = h && String(h.state).toLowerCase() === 'up';
+    const state = !h ? unit.state : up ? 'on' : unit.state === 'on' ? 'down' : unit.state;
+    const cpu = up && h.cpu_pct != null ? Number(h.cpu_pct) / 100 : null;
+    rack3d.power(unit.model, state, Number.isFinite(cpu) ? cpu : null);
+  }
+}
+
+rackView.addEventListener('rack:select', ({ detail }) => {
+  if (detail.aside) rack3d?.aside(detail.aside);
+  else rack3d?.focus(detail.unit?.model || null);
+});
+rackView.addEventListener('rack:hover', ({ detail }) => rack3d?.hover(detail.unit?.model || null));
+rackView.addEventListener('rack:filter', ({ detail }) => {
+  rackMuted = racked.filter((u) => !detail.states.has(u.state)).map((u) => u.model);
+  rack3d?.mute(rackMuted);
+});
+const unitOf = (model) => racked.find((u) => u.model === model);
+rackPhoto.addEventListener('rack3d:pick', ({ detail }) => {
+  const unit = unitOf(detail.name);
+  if (unit) rackView.dispatchEvent(new CustomEvent('rack:pick', { detail: { id: unit.id } }));
+});
+rackPhoto.addEventListener('rack3d:point', ({ detail }) => {
+  rackView.dispatchEvent(new CustomEvent('rack:point', { detail: { id: unitOf(detail.name)?.id || null } }));
+});
+
+if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !window.LUCYA_LITE))) {
+  const units = new Map(racked.map((u) => [u.model, {
+    label: u.id,
+    sub: u.table === 'top' ? 'on top' : u.u > 1 ? `U${u.at}–${u.at + u.u - 1}` : `U${u.at}`,
+  }]));
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    import('./rack/rack3d.js?v=8792c6eac0')
+      .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
+      .then((rack) => {
+        rack3d = rack;
+        rack.mute(rackMuted);
+        powerRack();
+      })
+      .catch((err) => console.warn('[rack3d] keeping the photo:', err));
+  }, { rootMargin: '900px 0px' });
+  near.observe(rackPhoto);
+}
 
 // ---- live data, the same files and rules as the main page -----------------
 // /status.json is polled once and shared; null means no probe, and everything
@@ -112,7 +183,7 @@ window.addEventListener('lucya:track', ({ detail: track }) => {
 });
 
 const scrambleTo = createScrambler(!!window.LUCYA_LITE);
-initSystems(statusFeed, scrambleTo, { fullSheet: true });
+initSystems(statusFeed);
 initWeather();
 initSpotify(scrambleTo);
 initShelves(shelves, document.getElementById('shelfTabs'), document.getElementById('shelfPanels'));
@@ -183,10 +254,10 @@ function paintFleet() {
   $('fleetTag').textContent = stale ? 'Checkmk · stale' : 'Checkmk · live';
   $('fleetSummary').textContent = stale ? 'Telemetry outdated.' : healthy ? 'All systems operational.' : 'Systems require attention.';
   for (const h of fleet.hosts || []) {
-    document.querySelector(`.ru[data-unit="${h?.name}"]`)?.setAttribute('data-live', String(h.state).toLowerCase());
+    document.querySelector(`.host[data-host="${h?.name}"]`)?.setAttribute('data-live', String(h.state).toLowerCase());
   }
 }
-statusFeed.subscribe((data) => { fleet = data; paintFleet(); });
+statusFeed.subscribe((data) => { fleet = data; paintFleet(); powerRack(); });
 setInterval(paintFleet, 5000);
 
 fetch('data.json').then((r) => r.json()).then(({ kpis }) => {

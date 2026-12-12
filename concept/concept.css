@@ -455,76 +455,82 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 }
 
 .inventory__head{ margin-bottom:clamp(36px,6vh,72px); }
-.rackview{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(24px,4vw,72px); align-items:start; }
+.inventory__lede{ max-width:54ch; margin-top:clamp(16px,2.4vh,26px); color:var(--dim); font-size:clamp(16px,1.25vw,18px); line-height:1.5; }
+.rackview{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:clamp(24px,3vw,48px); align-items:start; }
 .rackphoto{ position:sticky; top:96px; margin:0; }
 .rackphoto img{ display:block; width:100%; height:auto; border-radius:18px; box-shadow:0 0 0 1px rgba(255,255,255,.1); }
-.rackphoto figcaption{ display:flex; justify-content:space-between; margin-top:10px; padding:0 4px; font:400 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.14em; color:var(--dim); }
+.rackphoto figcaption{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; margin-top:10px; padding:0 4px; font:400 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.14em; color:var(--dim); }
+/* the stack in 3D over the photo (rack/rack3d.js): upright as the stack is, as tall as the
+   screen leaves room for; the photo fills the same frame and is what shows until the
+   model is in */
+.rack3d{ position:relative; aspect-ratio:3 / 4; max-height:calc(100svh - 136px); }
+.rack3d > img{ position:absolute; inset:0; height:100%; object-fit:cover; transition:opacity .8s ease; }
+.rack3d.is-3d > img{ opacity:0; }
+.rack3d__stage{ position:absolute; inset:0; overflow:hidden; border-radius:18px; box-shadow:0 0 0 1px rgba(255,255,255,.1); background:radial-gradient(70% 55% at 50% 64%,rgba(124,96,230,.2),rgba(124,96,230,0) 70%),linear-gradient(#08070d,#110f1a 72%,#0b0a10); opacity:0; visibility:hidden; transition:opacity .8s ease,visibility 0s .8s; touch-action:pan-y; cursor:grab; }
+.rack3d.is-3d .rack3d__stage{ opacity:1; visibility:visible; transition:opacity .8s ease; }
+.rack3d__stage.is-dragging{ cursor:grabbing; }
+.rack3d__stage canvas{ display:block; width:100%; height:100%; transition:opacity .28s ease; }
+.rack3d__stage.is-swapping canvas{ opacity:0; }
+.rack3d__stage.is-over{ cursor:pointer; }
+.rack3d__hint{ position:absolute; top:16px; left:18px; font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); pointer-events:none; transition:opacity .4s ease; }
+.rack3d__stage.is-focus .rack3d__hint{ opacity:0; }
+/* the tag over the machine in question, on a stem down to the top of its front */
+.rack3d__pin{ position:absolute; top:0; left:0; display:flex; align-items:baseline; gap:8px; padding:7px 12px 7px 11px; border-radius:999px; background:rgba(8,7,13,.74); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.06em; color:var(--dim); white-space:nowrap; pointer-events:none; translate:-50% calc(-100% - 12px); opacity:0; transition:opacity .25s ease; }
+.rack3d__pin b{ font:500 13px/1 "Space Grotesk",sans-serif; letter-spacing:0; color:var(--ink); }
+.rack3d__pin::after{ content:""; position:absolute; top:100%; left:50%; width:1px; height:12px; background:linear-gradient(rgba(236,235,231,.55),rgba(236,235,231,0)); }
+.rack3d__pin.is-on{ opacity:1; }
+.rack3d__ctl{ position:absolute; right:12px; bottom:12px; display:flex; gap:6px; }
+.rack3d__ctl button{ padding:8px 12px; border:0; border-radius:999px; background:rgba(8,7,13,.6); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); color:var(--ink); font:400 11px/1 "JetBrains Mono",monospace; letter-spacing:.04em; cursor:pointer; transition:background .3s; }
+.rack3d__ctl button:hover{ background:rgba(40,34,62,.75); }
+.rack3d__ctl button[hidden],.rack3d:not(.is-3d) .rack3d__ctl :is([data-act="replay"],[data-act="all"]){ display:none; }
 
-.unitlist{ margin-top:14px; border-top:1px solid rgba(255,255,255,.08); }
-.ru{
-  display:flex; align-items:center; justify-content:space-between; gap:14px;
-  width:100%; min-height:36px; min-width:0;
-  padding:0 10px;
-  border:0; border-bottom:1px solid rgba(255,255,255,.08);
-  background:transparent;
+/* beside the stack: every machine by name, the neofetch of the one picked under them,
+   and under that where a rack machine sits and what it is for */
+.rackside{ display:grid; gap:clamp(14px,2.2vh,22px); min-width:0; }
+.rackside > .tray{ min-width:0; }
+.hosts{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 18px; align-items:start; }
+.hosts__grp{ padding-top:9px; font:400 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
+.hosts__set{ display:flex; flex-wrap:wrap; gap:4px; }
+.host{
+  display:inline-flex; align-items:center; gap:7px;
+  padding:7px 11px;
+  border:0; border-radius:999px;
+  background:rgba(255,255,255,.04);
   color:var(--dim);
-  font:400 11px/1.2 "JetBrains Mono",monospace;
-  text-align:left;
+  font:400 12px/1.2 "JetBrains Mono",monospace;
   cursor:pointer;
-  transition:background .3s var(--spring), color .3s var(--spring), opacity .3s var(--spring);
+  transition:background .3s var(--spring), color .3s var(--spring), opacity .3s var(--spring), box-shadow .3s var(--spring);
 }
-.ru:hover{ color:var(--ink); }
-.ru.is-active{ background:rgba(255,255,255,.09); color:var(--ink); }
-.ru.is-dim{ opacity:.25; }
-.ru__name{ display:flex; align-items:center; gap:10px; min-width:0; font:500 14px/1.2 "Space Grotesk",sans-serif; color:var(--ink); white-space:nowrap; }
-.ru__u{ flex:none; white-space:nowrap; }
+@media (pointer:coarse){ .host{ padding:9px 13px; } }
+.host.is-hover{ background:rgba(255,255,255,.08); color:var(--ink); }
+@media (hover:hover){ .host:hover{ background:rgba(255,255,255,.08); color:var(--ink); } }
+.host.is-active{ background:rgba(255,255,255,.15); box-shadow:inset 0 0 0 1px rgba(255,255,255,.24); color:var(--ink); }
+.host.is-dim{ opacity:.25; }
+/* the machines in daily use: brighter, with a mark after the name */
+.host--main{ color:var(--ink); }
+.host--main::after{ content:""; flex:none; width:5px; height:5px; border-radius:50%; background:var(--champagne); }
 /* a light pipe in the front panel: lit through, half lit asleep, dark in reserve. The
    shape carries the state, so it needs no traffic light; red is kept for a real failure */
-.ru__led,.rackchip__led{ flex:none; display:inline-block; width:3px; height:13px; border-radius:1.5px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
-.rackchip__led{ height:11px; }
-[data-state="on"] > .ru__name .ru__led,[data-state="on"] .rackinfo__badge .ru__led,.rackchip[data-state="on"] .rackchip__led{ background:var(--lamp); box-shadow:0 0 8px var(--lamp-glow); }
-[data-state="standby"] > .ru__name .ru__led,[data-state="standby"] .rackinfo__badge .ru__led,.rackchip[data-state="standby"] .rackchip__led{ background:linear-gradient(to top,var(--lamp) 45%,rgba(255,255,255,.1) 45%); box-shadow:none; }
-.ru[data-live="down"] .ru__led{ background:#e0524d; box-shadow:none; animation:none !important; }
+.host__led,.rackchip__led{ flex:none; display:inline-block; width:3px; height:11px; border-radius:1.5px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+[data-state="on"] :is(.host__led,.rackchip__led){ background:var(--lamp); box-shadow:0 0 8px var(--lamp-glow); }
+[data-state="standby"] :is(.host__led,.rackchip__led){ background:linear-gradient(to top,var(--lamp) 45%,rgba(255,255,255,.1) 45%); box-shadow:none; }
+.host[data-live="down"] .host__led{ background:#e0524d; box-shadow:none; animation:none !important; }
 
-.racklegend{ display:flex; flex-wrap:wrap; gap:6px; }
-.rackchip{ display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border:0; border-radius:999px; background:rgba(255,255,255,.06); color:var(--dim); font:400 11px/1 "JetBrains Mono",monospace; cursor:pointer; transition:color .3s, opacity .3s; }
+/* the legend under the stack doubles as a filter */
+.racklegend{ display:flex; flex-wrap:wrap; gap:2px; margin:-5px -8px; }
+.rackchip{ display:inline-flex; align-items:center; gap:7px; padding:5px 8px; border:0; border-radius:999px; background:none; color:var(--dim); font:inherit; letter-spacing:inherit; text-transform:uppercase; cursor:pointer; transition:color .3s, opacity .3s, background .3s; }
+@media (hover:hover){ .rackchip:hover{ background:rgba(255,255,255,.06); color:var(--ink); } }
 .rackchip b{ font-weight:400; color:var(--ink); }
-.rackchip.is-off{ opacity:.45; }
-.rackinfo{ min-height:280px; margin-top:clamp(20px,3vh,30px); }
-.rackinfo__head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
-.rackinfo__name{ font-size:clamp(26px,2.8vw,40px); line-height:1.04; font-weight:500; letter-spacing:-.02em; }
-.rackinfo__badge{ display:inline-flex; align-items:center; gap:8px; font:400 11px/1 "JetBrains Mono",monospace; color:var(--dim); }
-.rackinfo__role{ margin-top:12px; color:var(--dim); }
-.rackinfo__spec{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 22px; margin:20px 0 0; font:400 13px/1.45 "JetBrains Mono",monospace; }
-.rackinfo__spec dt,.rackinfo__spec dd{ margin:0; padding:9px 0; border-top:1px solid rgba(255,255,255,.08); }
-.rackinfo__spec dt{ color:var(--dim); }
-.rackinfo__note{ margin-top:16px; color:var(--dim); font-size:15px; line-height:1.5; }
-.rackinfo__more{ display:inline-block; margin-top:14px; font:400 12px/1.4 "JetBrains Mono",monospace; color:var(--champagne); }
+.rackchip.is-off{ opacity:.4; }
 
-.neofetch{ margin-top:clamp(56px,10vh,110px); scroll-margin-top:96px; }
-.neobay{ display:grid; grid-template-columns:clamp(140px,13vw,176px) minmax(0,1fr); gap:clamp(20px,3vw,44px); align-items:start; margin-top:22px; }
-.neobay > .tray{ position:sticky; top:96px; }
-.ntabs__grp{ display:block; margin:22px 0 6px; padding:0 12px; font:400 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.18em; color:var(--dim); white-space:nowrap; }
-.ntabs__grp:first-child{ margin-top:6px; }
-.ntabs__set{ display:flex; flex-direction:column; gap:1px; }
-.ntab{
-  width:100%; padding:7px 12px;
-  border:0; border-radius:8px;
-  background:transparent;
-  color:var(--dim);
-  font:400 13px/1.3 "JetBrains Mono",monospace;
-  text-align:left;
-  cursor:pointer;
-  transition:background .3s var(--spring), color .3s var(--spring);
-}
-.ntab:hover{ color:var(--ink); }
-.ntab.is-active{ background:rgba(255,255,255,.09); color:var(--ink); }
-/* the machines in daily use: brighter, with a mark after the name */
-.ntab--main{ background:rgba(255,255,255,.05); color:var(--ink); font-weight:500; }
-.ntab--main::after{ content:""; display:inline-block; width:5px; height:5px; margin-left:7px; border-radius:50%; background:var(--champagne); vertical-align:.14em; }
-.ntab--main:hover{ background:rgba(255,255,255,.08); }
-.ntab--main.is-active{ background:rgba(255,255,255,.14); }
+.hostnote{ max-width:64ch; margin:0; padding:0 4px; color:var(--dim); font-size:15px; line-height:1.5; }
+.hostnote:empty{ display:none; }
+.hostnote__meta{ display:flex; align-items:flex-start; gap:9px; margin-bottom:6px; font:400 11px/1.4 "JetBrains Mono",monospace; color:var(--dim); }
+.hostnote__meta .host__led{ margin-top:2px; }
 
+/* the type is set by the sheet's widest line (--cols, from js/systems.js) so it fills
+   the terminal's width, between a size still read on a phone and the desk's */
+.npanes{ container-type:inline-size; }
 .nterm{ display:none; }
 .nterm.is-active{ display:block; }
 .nterm__bar{ display:flex; align-items:center; gap:7px; padding:14px 20px; border-bottom:1px solid rgba(255,255,255,.07); font:400 11px/1.3 "JetBrains Mono",monospace; color:var(--dim); }
@@ -534,10 +540,23 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 .nterm__live[data-state="on"]{ color:var(--lamp); }
 .nterm__live[data-state="warn"]{ color:#e5c07b; }
 .nterm__live[data-state="crit"],.nterm__live[data-state="down"]{ color:#e0524d; }
+.nterm__key{ color:#8a8f98; }
+/* a split sheet: the logo and the info side by side, lined up as the dump had them */
+.nterm__body.is-split{ display:flex; }
+.nterm__logo{ flex:none; width:calc(var(--head) * 1ch); }
+/* too narrow for both: the logo over the info, the info sized to its own width and
+   wrapping where a line is still too long, and the lines that only lined them up gone */
+@container (max-width:600px){
+  .nterm__body.is-split{ flex-direction:column; gap:1.3em; font-size:clamp(9.5px,calc((100cqi - 40px) / (var(--info,60) * .62)),12px); white-space:normal; }
+  .nterm__body.is-split .nterm__logo{ width:auto; font-size:.8em; white-space:pre; }
+  .nterm__body.is-split .nterm__info{ white-space:pre-wrap; overflow-wrap:anywhere; }
+  .nterm__body.is-split .nterm__pad{ display:none; }
+}
 .nterm[data-live-state="on"] .nlive{ border-bottom:1px dotted rgba(236,235,231,.4); }
 .nterm__body{
-  margin:0; padding:20px 22px 30px;
-  font:400 clamp(10px,1vw,13px)/1.3 "Proto Nerd Font Regular",monospace;
+  margin:0; padding:18px 20px 24px;
+  font:400 11px/1.3 "Proto Nerd Font Regular",monospace;
+  font-size:clamp(9.5px,calc((100cqi - 40px) / (var(--cols,100) * .62)),13px);
   color:#dcdbd6;
   white-space:pre;
   overflow-x:auto;
@@ -925,13 +944,8 @@ html.lite .mstage__glow{ display:none; }
   .fleet{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   .fleet__stat:last-child{ grid-column:1 / -1; }
     #wxMetric{ grid-column:1 / -1; }
-  .neobay,.rackview{ grid-template-columns:minmax(0,1fr); }
+  .rackview{ grid-template-columns:minmax(0,1fr); }
   .rackphoto{ position:static; }
-  .ntabs__grp{ margin-top:13px; padding:0; }
-  .ntabs__set{ flex-direction:row; flex-wrap:wrap; gap:4px; }
-  .ntab{ width:auto; padding:9px 13px; border-radius:999px; background:rgba(255,255,255,.04); font-size:12px; }
-  .ntab--main{ background:rgba(255,255,255,.09); box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
-  .ntab--main.is-active{ background:rgba(255,255,255,.18); box-shadow:inset 0 0 0 1px rgba(255,255,255,.32); }
   .lid{ grid-template-columns:minmax(0,1fr); }
   .who{ grid-template-columns:minmax(0,1fr); }
   .who__id{ grid-template-columns:130px minmax(0,1fr); align-items:center; gap:22px; }
@@ -945,6 +959,9 @@ html.lite .mstage__glow{ display:none; }
   .house--flip img{ order:0; }
 }
 @media (max-width:560px){
+  .hosts{ grid-template-columns:minmax(0,1fr); gap:6px; }
+  .hosts__grp{ padding:8px 0 0; }
+  .hosts__grp:first-child{ padding-top:0; }
   .manifest{ padding:0; }
   .manifest__sheet{ --safe-top:env(safe-area-inset-top,0px); width:100%; height:100%; border-radius:0; padding-bottom:max(var(--pad),env(safe-area-inset-bottom)); }
   .manifest__row{ grid-template-columns:20px 42px minmax(0,1fr) 36px; gap:10px; padding-inline:4px; }
@@ -993,10 +1010,10 @@ html.lite .mstage__glow{ display:none; }
    top, the terminal prints, stickers land, seals are pressed on, prints develop. Keyed
    to .is-here, which waits for the thing itself, so nothing here runs on a scroll. */
 @media (prefers-reduced-motion:no-preference){
-  html:not(.lite) .unitlist.is-here .ru{ animation:ru-wake .7s linear calc(var(--i,0) * 80ms + .35s) backwards; }
+  html:not(.lite) .hosts.is-here .host[data-state]{ animation:ru-wake .7s linear calc(var(--i,0) * 80ms + .35s) backwards; }
   html:not(.lite) .rackphoto.is-here img{ animation:room-lights 1.6s ease-out .1s backwards; }
-  html:not(.lite) :is(.ru[data-state="standby"],.rackinfo[data-state="standby"]) .ru__led{ animation:sleep-light 5.4s ease-in-out calc(var(--i,0) * -1.3s) infinite; }
-  html:not(.lite) .neobay.is-here .nterm.is-active .nterm__body{ animation:print .8s steps(26) backwards; }
+  html:not(.lite) :is(.host,.hostnote)[data-state="standby"] .host__led{ animation:sleep-light 5.4s ease-in-out calc(var(--i,0) * -1.3s) infinite; }
+  html:not(.lite) .rackside.is-here .nterm.is-active .nterm__body{ animation:print .8s steps(26) backwards; }
   html:not(.lite) .who__pfp.is-here{ animation:press-on .9s var(--spring) .2s backwards; }
   html:not(.lite) .deck.is-here img{ animation:stick .55s var(--spring) calc(var(--i,0) * 65ms + .25s) backwards; }
   html:not(.lite) .deck img:nth-of-type(even){ --tip:-9deg; }
@@ -1033,7 +1050,7 @@ html.lite .mstage__glow{ display:none; }
     :is(.fleet__lead,.inventory__head,.lid__text,.walls__say,.who__text,.spotify > .rise:first-child,.work > .rise:first-child,.photos > .rise:first-child){ animation:drift-up linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
     .photos{ overflow-x:clip; }
     .strip{ animation:slide-in linear both; animation-timeline:view(); animation-range:entry 0% cover 45%; }
-    :is(.house,.realm,.deck,.neofetch,.rackphoto,.who__id){ animation:settle linear both; animation-timeline:view(); animation-range:entry 0% cover 38%; }
+    :is(.house,.realm,.deck,.rackphoto,.who__id){ animation:settle linear both; animation-timeline:view(); animation-range:entry 0% cover 38%; }
     @keyframes hero-sink{ to{ transform:translateY(16%) scale(1.05); } }
     @keyframes drift-up{ from{ translate:0 30px; } }
     @keyframes slide-in{ from{ transform:translateX(110px); } }

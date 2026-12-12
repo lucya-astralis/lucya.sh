@@ -260,6 +260,9 @@ export const neofetchData = [
       group: 'mobile',
       title: "kira.lucya.intra // panasonic let's note CF-QV9 / main laptop",
       width: 1100,
+      // a 3D model of its own: picked, it takes the rack's place on the stage
+      // (concept/rack/rack3d.js, ASIDE), the CF-QV9 the intro opens on
+      model: 'cf-qv9',
       // Silver-to-blue gradients echo the Let's note finish; same three blocks as aoi.
       content: `                                        <span style="color:#83AED5;">lucya</span><span style="color:#A5AFBA;">@</span><span style="color:#83AED5;">kira</span>
                                         <span style="color:#A5AFBA;">---------</span>
@@ -482,64 +485,71 @@ export const neofetchData = [
     },
   ];
 
+// The stack top to bottom, as it stands and as the 3D model has it: what stands on the
+// upper LACK (table 'top', lynx on vega), then each table's eight units from U8 down.
+// `at` is a racked machine's lowest unit and `u` its height; units nobody holds are
+// drawn as free. `model` is the machine's node in concept/rack/stack.gltf.
 export const rackData = [
     {
-      id: 'lynx', ext: true, u: 2, state: 'on',
+      id: 'lynx', table: 'top', model: 'macmini', state: 'on',
       role: 'core hypervisor', chassis: 'Apple Mac mini (Macmini6,2)',
       os: 'Proxmox VE 9.x', cpu: 'Intel Core i7-3615QM (8) @ 3.30 GHz',
       mem: '15.53 GiB', ip: '192.168.178.xxx/xx', neofetch: 'lynx',
-      note: 'Sits on top of the cabinet. Runs the always-on core services, which is why it is the one machine that never gets powered down.'
+      note: 'Sits on the NAS on top of the rack. Runs the always-on core services, which is why it is the one machine that never gets powered down.'
     },
     {
-      id: 'vega', ext: true, u: 3, state: 'on',
+      id: 'vega', table: 'top', model: 'ds918', state: 'on',
       role: 'nas', chassis: 'Synology DS918+',
       os: 'DSM 7.x.x-xxxx', cpu: 'Intel Celeron J3455 (4) @ 1.50 GHz',
       mem: '8.00 GiB', ip: '192.168.178.xxx/xx', neofetch: 'vega',
-      note: 'Sits on top of the cabinet next to lynx. Four bays in two RAID 1 pairs: SSD volume plus HDD volume, on a 2 Gbit/s bond. Always on.'
+      note: 'Stands on the upper table with lynx on its lid. Four bays in two RAID 1 pairs: SSD volume plus HDD volume, on a 2 Gbit/s bond. Always on.'
     },
     {
-      id: 'chimera', u: 1, state: 'on',
+      id: 'chimera', table: 'upper', at: 8, u: 1, model: 'sys5018d', state: 'on',
       role: 'hypervisor', chassis: 'Supermicro SYS-5018D-FN4T',
       os: 'Proxmox VE 9.x', cpu: 'Intel Xeon D-1541 (16) @ 2.70 GHz',
       mem: '62.69 GiB', ip: '192.168.178.xxx/xx', neofetch: 'chimera',
       note: 'Short-depth 1U board in a low-power SoC chassis, quiet enough to run around the clock.'
     },
     {
-      id: 'backup-01', u: 3, state: 'standby',
+      id: 'backup-01', table: 'upper', at: 5, u: 3, model: 'c20x', state: 'standby',
       role: 'cold backup', chassis: 'Lenovo ThinkStation C20x (4269A55)',
       os: 'Windows 7 Professional', cpu: 'Intel Xeon X5690 (12) @ 3.47 GHz',
       mem: '23.99 GiB', ip: '10.174.110.xxx/xx', neofetch: 'backup-01',
-      note: 'Cold backup: powered off between runs and woken only to take a copy, so the data sits offline the rest of the time.'
+      note: 'Cold backup: powered off between runs and woken only to take a copy, so the data sits offline the rest of the time. A tower on its side, so it takes three units without ears.'
     },
     {
-      id: 'reserve-01', u: 1, state: 'off',
-      role: 'reserve slot', note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.'
+      id: 'reserve-01', table: 'upper', at: 4, u: 1, model: 'rx1330m1', state: 'off',
+      role: 'reserve slot', chassis: 'Fujitsu PRIMERGY RX1330 M1',
+      note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.'
     },
     {
-      id: 'esxi-02', u: 2, state: 'standby',
+      id: 'esxi-02', table: 'upper', at: 2, u: 2, model: 'x3650m5', state: 'standby',
       role: 'virtualization host', chassis: 'IBM System x3650 M5',
       os: 'VMware ESXi 8.x', cpu: '2 x Intel Xeon E5-2640 v3 (16) @ 2.60 GHz',
       mem: '335.31 GiB', ip: '10.0.3.xxx/xx', neofetch: 'esx-02',
       note: 'Second vSphere host. Booted when the lab needs the capacity, idle otherwise: the power draw is not worth it.'
     },
     {
-      id: 'sw-01', u: 1, state: 'on',
-      role: 'switch', chassis: 'Ubiquiti EdgeSwitch 48 Lite', neofetch: 'sw-01', note: 'Rack switch: everything in the cabinet hangs off it, so it stays up with lynx.'
+      id: 'sw-01', table: 'upper', at: 1, u: 1, model: 'es48lite', state: 'on',
+      role: 'switch', chassis: 'Ubiquiti EdgeSwitch 48 Lite', neofetch: 'sw-01',
+      note: 'Rack switch: everything in the rack hangs off it, so it stays up with lynx.'
     },
     {
-      id: 'esxi-01', u: 2, state: 'standby',
+      id: 'esxi-01', table: 'lower', at: 6, u: 2, model: 'r720', state: 'standby',
       role: 'virtualization host', chassis: 'Dell PowerEdge R720',
       os: 'VMware ESXi 8.x', cpu: '2 x Intel Xeon E5-2670 (32) @ 3.60 GHz',
       mem: '863.94 GiB', ip: '10.0.3.xxx/xx', neofetch: 'esx-01',
       note: 'Booted on demand for lab work, then shut down again.'
     },
     {
-      id: 'reserve-02', u: 4, state: 'off',
-      role: 'reserve slot', note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.'
+      id: 'reserve-02', table: 'lower', at: 3, u: 3, model: 'case3u', state: 'off',
+      role: 'reserve slot', chassis: '3U ATX rackmount case, mesh front',
+      note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.'
     },
     {
-      id: 'esxi-03', u: 2, state: 'off',
-      role: 'virtualization host', note: 'Third vSphere host, held in reserve. Its data sheet follows when it joins the others.'
+      id: 'esxi-03', table: 'lower', at: 1, u: 2, model: 'x3650m3', state: 'off',
+      role: 'virtualization host', chassis: 'IBM System x3650 M3',
+      note: 'Third vSphere host, held in reserve. Its data sheet follows when it joins the others.'
     }
   ];
-

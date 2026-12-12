@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=2f813de22f" />
+<link rel="stylesheet" href="concept/concept.css?v=ab6873d1b0" />
 <script src="lite.js"></script>
 <script src="intro/gate.js?v=20261110-top"></script>
 
@@ -211,26 +211,17 @@
     <div class="inventory__head rise">
       <p class="tag">Hardware inventory</p>
       <h2>What hums in the rack.</h2>
+      <p class="inventory__lede">Two IKEA LACK tables, one on the other: eight rack units under each top, the NAS and the Mac mini on the upper one. Pick a machine in the list or in the model.</p>
     </div>
     <div class="rackview rise" id="rackView">
       <figure class="rackphoto">
         <img src="concept/projects/rack.webp" width="1400" height="1400" alt="The homelab rack under violet light, its servers covered in stickers and keychains" loading="lazy" />
-        <figcaption><span>RACK-01</span><span id="rackCount">-</span></figcaption>
+        <figcaption><span id="rackCount">RACK-01 · LACKRACK</span><span class="racklegend" id="rackLegend" role="group" aria-label="Filter the rack by power state"></span></figcaption>
       </figure>
-      <div class="rackside">
-        <div class="racklegend" id="rackLegend" role="group" aria-label="Filter by power state"></div>
-        <div class="unitlist">
-          <div id="rackExt"></div>
-          <div id="rackUnits" aria-label="Rack units"></div>
-        </div>
-        <aside class="rackinfo" id="rackInfo" aria-live="polite"></aside>
-      </div>
-    </div>
-    <div class="neofetch rise" id="neofetch">
-      <p class="tag">Neofetch · system info</p>
-      <div class="neobay">
-        <div class="ntabs" id="nTabs"></div>
+      <div class="rackside" id="neofetch">
+        <div class="hosts" id="hostIndex" role="group" aria-label="Machines: the rack top to bottom, then the desks and the bags"></div>
         <div class="tray"><div class="glass"><div class="npanes" id="nPanes"></div></div></div>
+        <p class="hostnote" id="hostNote" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -457,7 +448,7 @@
   <p class="foot__legal"><a href="legal.html">Impressum · Datenschutz</a> <span><a href="https://status.lucya.systems">Status</a></span></p>
 </footer>
 
-<script type="module" src="concept/concept.js?v=f4613b4889"></script>
-<script type="module" src="intro/loader.js?v=e8079a8387"></script>
+<script type="module" src="concept/concept.js?v=e301715c43"></script>
+<script type="module" src="intro/loader.js?v=14ea98aecb"></script>
 </body>
 </html>
