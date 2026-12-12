@@ -121,9 +121,12 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
     label: u.id,
     sub: u.table === 'top' ? 'on top' : u.u > 1 ? `U${u.at}–${u.at + u.u - 1}` : `U${u.at}`,
   }]));
-  const near = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
     near.disconnect();
+    ahead.disconnect();
     import('./rack/rack3d.js?v=5b7bc069b8')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
@@ -132,8 +135,17 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
         powerRack();
       })
       .catch((err) => console.warn('[rack3d] keeping the photo:', err));
-  }, { rootMargin: '900px 0px' });
+  };
+  const when = ([entry]) => entry.isIntersecting && start();
+  // It loads well ahead of the visitor, three screens before the stage comes up: some
+  // 6.5 MB, which a phone needs its time for. Not under the intro or the boot, though,
+  // which keep the line and the GPU to themselves; a stage already close (a link to
+  // #inventory) starts at once.
+  const near = new IntersectionObserver(when, { rootMargin: '900px 0px' });
+  const ahead = new IntersectionObserver(when, { rootMargin: '300% 0px' });
   near.observe(rackPhoto);
+  if (document.body.classList.contains('is-ready')) ahead.observe(rackPhoto);
+  else window.addEventListener('lucya:ready', () => started || ahead.observe(rackPhoto), { once: true });
 }
 
 // ---- live data, the same files and rules as the main page -----------------
