@@ -15,6 +15,7 @@ domain as drawings; the marks stay their owners' trademarks): logo() lays one on
 as print, and label() puts one at the head of a service label.
 """
 import argparse
+import json
 import math
 import os
 import sys
@@ -1005,6 +1006,36 @@ def sockets(name, socks, parent, panel="zinc", **roles):
     for f in bm.faces:
         f.material_index = remap[f.material_index]
     return obj(name, bm, [table[K.ROLES[i]] for i in used], parent)
+
+
+def ports(socks, names, parent):
+    """Names where a cable goes in: one empty for each port of the placed sockets, in the
+    order they made them (K.Socket.ports), under the parent their object hangs from.
+    names gives one name a port: what the machine prints beside it, without spaces ("1",
+    "SFP+1", "iDRAC", "LAN2"), or else a short lowercase word ("console", "power"),
+    numbered when there are several and with front- or rear- where the same kind is on
+    both; unique on the machine. None leaves that port out. Each empty is named
+    port:<name>, looks out of the port along its -Y (the frame as connectors.py builds a
+    socket), and keeps what the export needs as properties: port, kind, size and leds, in
+    metres. export_web.py writes them to <name>.ports.json and leaves them out of the
+    model."""
+    found = [p for s in socks for p in s.ports]
+    names = list(names)
+    if len(names) != len(found):
+        raise ValueError(f"{len(found)} ports and {len(names)} names under {parent.name}")
+    marks = []
+    for p, n in zip(found, names):
+        if n is None:
+            continue
+        ob = empty(f"port:{n}", parent, p["at"])
+        ob.rotation_euler = Matrix(p["rot"]).to_euler()
+        ob.empty_display_size = 0.004
+        ob["port"], ob["kind"] = str(n), p["kind"]
+        ob["size"] = [v * MM for v in p["size"]]
+        ob["leds"] = json.dumps([[role.removeprefix("led_"), [dx * MM, dz * MM], [w * MM, h * MM]]
+                                 for role, (dx, dz), (w, h) in p["leds"]])
+        marks.append(ob)
+    return marks
 
 
 def carve(ob, x0, x1, y0, y1, z0, z1):

@@ -15,7 +15,9 @@ on both sides. The ports come from tools/connectors.py.
 
 Origin under the middle of the footprint, the front facing -Y. Node names: ds918 (the
 root), tray-1 to tray-4 (left to right). Lamps: led_power (STATUS), led_drive (DISK 1 to
-4), led_button (the power button's ring), led_link, led_activity.
+4), led_button (the power button's ring), led_link, led_activity. Ports (common.ports):
+usb-front; behind, LAN1 and LAN2 (left to right seen from behind, an estimate like the
+rest of the back), eSATA, power and usb-rear.
 """
 import os
 import sys
@@ -90,6 +92,7 @@ def build_front(root, shell):
 
     # the USB port, and the power button with its lit ring, the model name under it
     sockets("front-usb", [usb], root, panel="plastic_black")
+    C.ports([usb], ["usb-front"], root)
     obj("power", rrect_y(COL - 6.0, COL + 6.0, 12.0, 24.0, 1.5, FRONT - 0.8, FRONT + 0.5, 3),
         ["plastic_gloss"], root)
     obj("power-ring", join(tube_y(COL, 18.0, 2.8, 2.2, FRONT - 0.85, FRONT - 0.8, 32),
@@ -114,6 +117,7 @@ def build_back(root, shell):
     plate = round_corners(slab(-W2, W2, FOOT, H, BACK - 3.0, BACK, cuts, 0), R, 6)
     obj("back-plate", plate, ["paint_black"], root)
     sockets("back-ports", ports, root, panel="paint_black")
+    C.ports(ports, ["LAN1", "LAN2", "eSATA", "power", "usb-rear"], root)     # the lock slot is no port
     for n, (cx, cz) in enumerate(FANS, 1):
         parts = [tint(disc_plate(cx, cz, 46.0, 44.0, BACK - 3.0, BACK, 64), 0),
                  tint(cyl_y(cx, cz, 44.5, BACK - 16.0, BACK - 15.0, 48), 1),

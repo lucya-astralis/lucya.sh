@@ -128,7 +128,9 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   down. `export_web.py` takes `stack.blend` to the page: `blender -b
   tools/rack/stack.blend -P tools/rack/export_web.py` writes `concept/rack/stack.gltf` +
   `.bin`, one node per machine (and one each for the cables and the trinkets with
-  `--decor`), quantized to about 6.5 MB, and prints the version for `MODEL_URL`. For
+  `--decor`), quantized to about 6.5 MB, and prints the version for `MODEL_URL`; beside
+  it `stack.ports.json`, where every port a model names sits (see `connectors.py` below).
+  The glTF is the same with the ports or without, so a new port list needs no new model. For
   aoi, `blender -b tools/rack/a2141.blend -P tools/rack/export_web.py -- --name a2141
   --apart lid` writes `concept/rack/a2141.gltf` + `.bin` (under 1 MB) with the lid a node
   of its own, and the version for its line in `ASIDE`; the same for each machine off the
@@ -165,7 +167,11 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   FireWire, eSATA, card and lock slots). Each socket is built facing the viewer and placed with
   `place(socket, at, facing, spin)`; its faces carry roles (metal, contacts, the
   insulator, the lights), which each model puts on its own materials, and it says which
-  rectangles the panel in front of it must leave open. The rack models and the laptop's
+  rectangles the panel in front of it must leave open. It also keeps where each opening is
+  (`s.ports`: kind, centre, frame, size, the lamps beside it), so a model can name its ports
+  with `common.ports()`, as printed on the machine; so far the EdgeSwitch, the R720, the
+  Supermicro and the DS918+ do. That list is what strata and Lucent will wire cables to,
+  port to port. The rack models and the laptop's
   side ports (`tools/laptop/ports.py`, kept shallow for its 3.4 mm cuts) both use it.
   A solid part behind a panel gets a pocket cut for the ports (`carve` in `common.py`),
   or it would hide their insides.

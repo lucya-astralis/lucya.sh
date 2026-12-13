@@ -22,9 +22,12 @@ low-profile slots, risers 2 and 3 with two full-height slots each, iDRAC, serial
 two USB, the four-port network daughter card, and two hot-plug 750 W supplies.
 
 Node names a page can use: r720 (the root), bay-<row><col> (row a on top, columns 1-4
-from the left), psu-1, psu-2. The lamps are materials named for what they show
-(lcd, led_power, led_drive, led_drive_status, led_link, led_activity, led_psu,
-led_status_rear, led_id); see common.LAMPS.
+from the left), psu-1, psu-2. Ports (common.ports): vga-front, usb-front-1 and -2 in
+front; iDRAC, serial, vga-rear, usb-rear-1 (the upper) and -2, the network daughter
+card's 1 to 4 (left to right from behind), and the supplies' inlets PSU1 and PSU2.
+The lamps are materials named for what they show (lcd, led_power, led_drive,
+led_drive_status, led_link, led_activity, led_psu, led_status_rear, led_id); see
+common.LAMPS.
 """
 import os
 import sys
@@ -142,6 +145,7 @@ def build_control_panel(root, lcd_text):
                       tint(box(x0, x1, y + 2.5, -6.0, z0, z1), 1)),
         ["plastic_gloss", "plastic_black"], root)
     sockets("panel-vga", [port], root, panel="plastic_gloss")
+    C.ports([port], ["vga-front"], root)
     obj("panel-vga-screws", join(cyl_y(vga[0] - 12.4, vga[1], 1.3, y - 0.05, y + 0.5, 16),
                                  cyl_y(vga[0] + 12.4, vga[1], 1.3, y - 0.05, y + 0.5, 16)), ["hole"], root)
     # power button with its lamp around it, the NMI pinhole, the blue ID button
@@ -183,6 +187,7 @@ def build_usb_module(root):
                            tint(slab(x0, x1, z0, z1, y + 2.5, -6.0, cuts, 1), 1)),
         ["plastic_gloss", "plastic_black"], root)
     sockets("usb-front", ports, root, panel="plastic_gloss")
+    C.ports(ports, ["usb-front-1", "usb-front-2"], root)       # the vFlash slot is no port
 
 
 def build_optical(root):
@@ -275,17 +280,21 @@ def build_back(root):
                              tint(cyl_y(199.8, 14.0, 1.3, y - 0.8, y + 0.95, 24), 1)),
         ["zinc", "hole"], root)
     sockets("idrac", [idrac], root)
+    C.ports([idrac], ["iDRAC"], root)
     text("idrac-label", "iDRAC", 2.6, root, (IDRAC[0], y + 0.02, 4.6), "print_dark", facing="+Y")
     # serial and VGA, each on its colour-coded field
     for name, port, area, colour in (("serial", serial, (136.2, 170.6), "port_cyan"),
                                      ("vga", vga, (101.5, 136.2), "port_blue")):
         obj(f"{name}-area", slab(area[0], area[1], 3.5, 23.5, y, y + 0.1, port.cut), [colour], root)
         sockets(name, [port], root, panel=colour)
+    C.ports([serial, vga], ["serial", "vga-rear"], root)
     sockets("usb-rear", usb, root)
+    C.ports(usb, ["usb-rear-1", "usb-rear-2"], root)
     # network daughter card: four gigabit jacks, their link and activity lamps in them
     x0, x1, z0, z1 = NDC
     obj("ndc", slab(x0, x1, z0, z1, y - 1.5, y + 0.6, holes(ndc)), ["zinc_dark"], root)
     sockets("ndc-jacks", ndc, root, panel="zinc_dark")
+    C.ports(ndc, ["1", "2", "3", "4"], root)                  # the NDC's, left to right from behind
     # the black bar over the NDC, and the two holes under the vents on the right
     obj("back-bar", rrect_y(-17.0, 113.0, 29.5, 35.5, 2.95, y, y + 2.5, 6), ["plastic_black"], root)
     obj("back-holes", join(cyl_y(-157.8, 50.5, 2.8, y - 0.6, y + 0.1, 24),
@@ -329,6 +338,9 @@ def build_psus(root):
     second = empty("psu-2", root, ((PSU_BAYS[1][0] + PSU_BAYS[1][1]) / 2, 0.0, cz))
     for p in parts:
         inst(p.name.replace("psu-", "psu2-"), p, second)
+    # a shared mesh is no second port: each supply marks its own inlet
+    C.ports([inlet], ["PSU1"], first)
+    C.ports([inlet], ["PSU2"], second)
 
 
 def _psu_label(y):

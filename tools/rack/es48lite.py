@@ -14,7 +14,8 @@ drawings, scaled to the 443 mm body (0.668 mm a pixel in front, 0.657 behind).
 
 Origin: the bottom of its unit, centred, on the plane where the ears meet the rack
 posts; the front faces -Y. Node names: es48lite (the root). Lamps: led_link (the jacks),
-led_system.
+led_system. Ports (common.ports): 1 to 48 and SFP+1, SFP+2, SFP1, SFP2 as the front
+prints them; console, dc and power behind.
 """
 import os
 import sys
@@ -24,8 +25,8 @@ from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
-from common import (K, bbox, box, cyl_y, empty, grid, holes, join, label, mirror_x, obj, slab,  # noqa: E402
-                    sockets, text, tint, tube_y)
+from common import (K, bbox, box, cyl_y, empty, grid, holes, join, label, mirror_x, obj, ports,  # noqa: E402
+                    slab, sockets, text, tint, tube_y)
 
 NAME = "es48lite"
 
@@ -120,6 +121,9 @@ def build_front(root):
     obj("front-panel", slab(-W2, W2, Z0, Z1, y0, y1, cuts, 0, 0, 1), ["paint_charcoal", "hole"], root)
     for b, block in enumerate(blocks, 1):
         sockets(f"jacks-{b}", [block], root, panel="paint_charcoal")
+        # a block's top row first: the odd numbers, then the even ones under them
+        first = (b - 1) * 12
+        ports([block], [first + 2 * c + 1 for c in range(6)] + [first + 2 * c + 2 for c in range(6)], root)
     # each jack's number: the odd ones over the top row, the even ones under the bottom
     nums = []
     for b, (x0, x1) in enumerate(BLOCKS):
@@ -130,6 +134,7 @@ def build_front(root):
     for cx, z, n in nums:
         text(f"port-{n}", str(n), 1.9, root, (cx, FRONT - 0.05, z), "print_white")
     sockets("cages", cages, root)
+    ports(cages, ["SFP+1", "SFP+2", "SFP1", "SFP2"], root)
     # the SFP+ pair sits in a white printed frame
     cx = CAGES[0][0]
     obj("sfp-plus-frame", slab(cx - 8.2, cx + 8.2, 4.7, 40.4, FRONT - 0.05, FRONT, cages[0].cut, 0),
@@ -159,6 +164,7 @@ def build_back(root):
     obj("back-panel", slab(-W2, W2, Z0, Z1, y0, BACK, holes([console, dc, inlet]), 0, 0, 0),
         ["paint_charcoal", "hole"], root)
     sockets("back-ports", [console, dc, inlet], root, panel="paint_charcoal")
+    ports([console, dc, inlet], ["console", "dc", "power"], root)
     # the console's surround is only a print: a darker square round the jack
     obj("console-print", slab(bx(118), bx(93), bz(110.5), bz(89), BACK, yb, console.cut, 0), ["panel_dark"], root)
 

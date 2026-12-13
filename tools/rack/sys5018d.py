@@ -21,7 +21,9 @@ across and 0.0799 up at the scale it was measured. The back is not drawn anywher
 
 Origin: the bottom of its unit, centred, on the plane where the ears meet the rack
 posts; the front faces -Y. Node names: sys5018d (the root). Lamps: led_info, led_link,
-led_activity, led_power, led_id.
+led_activity, led_power, led_id. Ports (common.ports): IPMI, usb-1 (the upper) and
+usb-2, LAN1 to LAN4 as the quick reference guide names them, vga, the Quadro's dp-1 to
+dp-4 from the left; power behind.
 """
 import os
 import sys
@@ -133,6 +135,7 @@ def build_front(root):
     cuts.append(uid)
     obj("io-shield", slab(*SHIELD[:2], *SHIELD[2:], sy0, sy1, cuts, 0), ["zinc"], root)
     sockets("io-ports", ports, root)
+    C.ports(ports, ["IPMI", "usb-1", "usb-2", "LAN2", "LAN1", "LAN4", "LAN3", "vga"], root)
     obj("uid-button", rrect_y(*UID, 0.6, sy0 - 0.5, sy1, 3), ["led_id"], root)
 
     # the slot: the Quadro M2000 on its riser, its bracket lying along the slot with the
@@ -147,6 +150,7 @@ def build_front(root):
             if not any(overlaps(h, k) for k in keep)]
     obj("gpu-bracket", slab(x0, x1, z0, z1, FRONT + 0.4, FRONT + 0.9, cut + perf, 0), ["zinc"], root)
     sockets("gpu-ports", gpu, root)
+    C.ports(gpu, ["dp-1", "dp-2", "dp-3", "dp-4"], root)
     obj("pci-bracket", join(tint(rrect_y(fx(4647), fx(4937), fz(350), fz(55), 3.0, FRONT - 0.6, FRONT + 0.2, 4), 0),
                             tint(cyl_y(fx(4875), fz(175), 3.3, FRONT - 3.0, FRONT - 0.6, 32), 1)),
         ["paint_black", "zinc"], root)
@@ -188,6 +192,7 @@ def build_back(root):
     inlet = K.place(K.iec_c14(housing=False), (x1 - 15.0, BACK - 1.1, z0 + 20.0), "+Y")
     obj("psu-face", slab(x0, x1, z0, z1, BACK - 1.6, BACK - 1.1, perf + inlet.cut, 0, 0, 0), ["psu"], root)
     sockets("power-inlet", [inlet], root, panel="psu")
+    C.ports([inlet], ["power"], root)
 
 
 # ------------------------------------------------------------------ build, look, keep

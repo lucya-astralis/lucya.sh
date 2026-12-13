@@ -35,11 +35,19 @@ z440, and cables and
 trinkets when the stack was built with --decor. Each holds one mesh, <name>-mesh; a
 sticker is in the mesh of what it is stuck to. Axes as glTF has them: +Y up, the fronts
 face +Z, metres.
+
+The ports a model named (common.ports) go beside it as <name>.ports.json, for whatever
+draws or wires the machines later (the rack on the page, strata, Lucent): per machine,
+one line a port, front first, with its name, kind (connectors.py's: rj45, sfp, usb-a,
+c14, …), side, at (the opening's centre), normal (out of it), up, size (w, h) and the
+lamps beside it (role, at, size), in the frame of the machine's node. The empties that
+carried them stay out of the glTF, so the model is the same with them or without.
 """
 import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 
 import bpy
@@ -68,6 +76,92 @@ def args():
                     help="nodes to keep apart from their machine, joined on their own, so the page "
                          "can move them: lid for the A2141")
     return ap.parse_args(argv)
+
+
+def mm(x):
+    """Metres to 0.01 mm, never -0.0."""
+    return round(x, 5) + 0.0
+
+
+def gl(v):
+    """Blender's axes to glTF's (+Y up, the front toward +Z)."""
+    return [mm(v.x), mm(v.z), mm(-v.y)]
+
+
+SIDES = ("front", "back", "left", "right", "top", "bottom")
+
+
+def side(n):
+    """Which face of its machine a port is on, from where it looks out (Blender's axes)."""
+    axis = max(range(3), key=lambda i: abs(n[i]))
+    return (("left", "right"), ("front", "back"), ("bottom", "top"))[axis][n[axis] > 0]
+
+
+def in_order(port):
+    """Front first, then back and the sides; on each, 2 before 10 and SFP+1 before SFP+2."""
+    parts = re.split(r"(\d+)", port["name"])
+    return SIDES.index(port["side"]), [int(p) if i % 2 else p for i, p in enumerate(parts)]
+
+
+def take_ports(roots, apart):
+    """Takes the ports common.ports() marked out of the scene, before anything is joined:
+    for each machine, where each port is, in the frame of the node it moves with (its
+    machine's, or a node kept apart, as the lid; then "node" names it)."""
+    machines = {}
+    for root in roots:
+        found = []
+        for ob in root.children_recursive:
+            if "port" not in ob.keys():
+                continue
+            frame, holder = root, None
+            up = ob.parent
+            while up is not None and up is not root:
+                if up.name in apart:
+                    frame, holder = up, up.name
+                    break
+                up = up.parent
+            m = frame.matrix_world.inverted() @ ob.matrix_world
+            r = m.to_3x3().normalized()
+            out = r @ Vector((0.0, -1.0, 0.0))
+            port = {"name": ob["port"], "kind": ob["kind"], "side": side(out), "at": gl(m.translation),
+                    "normal": gl(out), "up": gl(r @ Vector((0.0, 0.0, 1.0))),
+                    "size": [mm(v) for v in ob["size"]]}
+            if holder:
+                port["node"] = holder
+            leds = [{"role": role, "at": gl(m @ Vector((dx, 0.0, dz))), "size": [mm(v) for v in size]}
+                    for role, (dx, dz), size in json.loads(ob["leds"])]
+            if leds:
+                port["leds"] = leds
+            found.append((port, ob))
+        names = [p["name"] for p, _ in found]
+        twice = sorted({n for n in names if names.count(n) > 1})
+        if twice:
+            raise SystemExit(f"{root.name}: more than one port named {', '.join(twice)}")
+        for _, ob in found:
+            bpy.data.objects.remove(ob)
+        if found:
+            machines[RENAME.get(root.name, root.name)] = sorted((p for p, _ in found), key=in_order)
+    return machines
+
+
+def write_ports(machines, path):
+    """<name>.ports.json: one line a port, so a change to one reads as one line."""
+    names = sorted(machines)
+    lines = ['{"format": 1, "units": "m",',
+             ' "axes": "glTF: +Y up, the front toward +Z; at, normal (out of the port) and up in the frame'
+             ' of the machine\'s node, or of node where a port names one",',
+             ' "machines": {']
+    for i, name in enumerate(names):
+        ps = machines[name]
+        lines.append(f"  {json.dumps(name)}: [")
+        lines += [f"   {json.dumps(p, separators=(',', ':'))}{',' if j < len(ps) - 1 else ''}" for j, p in enumerate(ps)]
+        lines.append(f"  ]{',' if i < len(names) - 1 else ''}")
+    lines.append("}}")
+    text = "\n".join(lines) + "\n"
+    json.loads(text)
+    with open(path, "w", encoding="utf8", newline="\n") as f:
+        f.write(text)
+    return hashlib.sha256(text.encode("utf8")).hexdigest()[:10]
 
 
 def strip_studio():
@@ -215,6 +309,7 @@ def quantize(path):
 def main():
     a = args()
     apart = {n for n in a.apart.split(",") if n}
+    machines = take_ports([o for o in bpy.data.objects if o.parent is None], apart)
     strip_studio()
     C.plain()
     for name in apart:
@@ -249,6 +344,12 @@ def main():
     with open(path, "rb") as f:
         print(f"MODEL_URL version for concept/rack/rack3d.js: ?v={hashlib.sha256(f.read()).hexdigest()[:10]}",
               flush=True)
+    if machines:
+        ports_path = os.path.join(a.out, f"{a.name}.ports.json")
+        version = write_ports(machines, ports_path)
+        for name in sorted(machines):
+            print("ports", name, len(machines[name]), flush=True)
+        print(f"wrote {ports_path}, ?v={version}", flush=True)
 
 
 main()

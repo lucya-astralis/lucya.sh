@@ -5,6 +5,7 @@
     K.place(s, (x, y, z), facing="+Y")    # onto a panel, in place
     s.cut                                 # the rectangles the panel leaves open for it
     s.outline                             # the opening itself, for a boolean cut
+    s.ports                               # where a cable goes in, one entry per opening
 
 A socket is built in millimetres in its own frame: the panel's outer face is the plane
 y = 0, the opening faces -Y and is centred on x = z = 0, x runs to the right and z up as
@@ -22,7 +23,18 @@ USB-C 8.34 x 2.56, HDMI A 14 x 4.55, HDMI D 6.4 x 2.8, DisplayPort 16.1 x 4.76, 
 the D-sub E shell with its 24.99 mm screw pitch), the tongues, how many contacts and at
 what pitch, the HD-15 and DE-9 grids, the IEC 60320 C14 and C8 inlets. Depths and what
 sits further in are typical, not exact.
+
+s.ports lists the openings a cable or a module goes into, for whatever lists or draws
+them later (common.ports() names them on a model, export_web.py writes them beside the
+glTF). One entry per opening, in the order the socket built them (a block row by row
+from the top, each row from the left as seen looking in): kind ("rj45", "sfp",
+"usb-a", "vga", "c14", …), at (the opening's centre on the panel's face), rot (the
+port's own frame as the rows of a 3 x 3: x across, y into the panel, z up as seen
+looking in), size (the opening's w, h) and leds (role, (dx, dz) from the centre, (w, h))
+for the light windows beside it. place() moves at and turns rot with the socket; size
+and leds stay in the port's frame. Card slots and lock slots are not ports.
 """
+import functools
 import math
 
 import bmesh
@@ -147,6 +159,7 @@ class Socket:
         self.bm = bmesh.new()
         self.cut = []
         self.outline = []
+        self.ports = []
 
     def _f(self, vs, role):
         f = self.bm.faces.new(vs)
@@ -273,7 +286,8 @@ class Socket:
 
 def place(s, at=(0.0, 0.0, 0.0), facing="-Y", spin=0.0):
     """Spins the socket about its axis, turns it to face -Y, +Y, -X or +X and moves it
-    to at, in place; its cut and outline follow, in the panel's (across, z)."""
+    to at, in place; its cut and outline follow, in the panel's (across, z), and its
+    ports with it."""
     a, t = math.radians(spin), math.radians({"-Y": 0, "+X": 90, "+Y": 180, "-X": -90}[facing])
     ca, sa, ct, st = math.cos(a), math.sin(a), math.cos(t), math.sin(t)
     ox, oy, oz = at
@@ -292,7 +306,45 @@ def place(s, at=(0.0, 0.0, 0.0), facing="-Y", spin=0.0):
 
     s.cut = [_bounds([panel(x, z) for x in (h[0], h[1]) for z in (h[2], h[3])]) for h in s.cut]
     s.outline = [panel(x, z) for x, z in s.outline]
+    # the same turn as move(), as a matrix: the spin about y, then the facing about z
+    turn = ((ct * ca, -st, -ct * sa), (st * ca, ct, -st * sa), (sa, 0.0, ca))
+    for p in s.ports:
+        p["at"] = move(*p["at"])
+        p["rot"] = _mul3(turn, p["rot"])
     return s
+
+
+# ------------------------------------------------------------------ ports
+_I3 = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+
+
+def _mul3(m, n):
+    return tuple(tuple(sum(m[i][k] * n[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def _port(s, kind, cx, cz, w, h, leds=()):
+    """One opening of s, centred on (cx, cz) in the socket's frame; leds are the light
+    windows beside it as ((x0, x1, z0, z1), role), in the same frame."""
+    s.ports.append({"kind": kind, "at": (cx, 0.0, cz), "rot": _I3, "size": (w, h),
+                    "leds": [(role, ((x0 + x1) / 2 - cx, (z0 + z1) / 2 - cz), (x1 - x0, z1 - z0))
+                             for (x0, x1, z0, z1), role in leds]})
+
+
+def _single(kind):
+    """For a socket of one opening: unless it marked its ports itself, it is one port of
+    kind (or of kind(*args, **kwargs), when that depends on the call), the size and the
+    centre of its outline."""
+    def wrap(make):
+        @functools.wraps(make)
+        def made(*args, **kwargs):
+            s = make(*args, **kwargs)
+            if not s.ports:
+                x0, x1, z0, z1 = _bounds(s.outline)
+                k = kind(*args, **kwargs) if callable(kind) else kind
+                _port(s, k, (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0)
+            return s
+        return made
+    return wrap
 
 
 def merge(socks):
@@ -307,6 +359,7 @@ def merge(socks):
 
 
 # ------------------------------------------------------------------ USB, HDMI, DisplayPort
+@_single("usb-a")
 def usb_a(gen=3, tongue=None, depth=12.0, flip=False, collar=True):
     """USB Type-A: the shell 12.5 x 5.12 inside, the tongue 11 x 1.84 lying toward one
     side (flip puts it down), four contacts on its open face and, from USB 3.0, five
@@ -335,6 +388,7 @@ def usb_a(gen=3, tongue=None, depth=12.0, flip=False, collar=True):
     return s.finish(outer, collar=collar)
 
 
+@_single("usb-c")
 def usb_c(depth=6.5, collar=True):
     """USB Type-C: the shell 8.34 x 2.56 inside, rounded end to end, the tongue
     6.69 x 0.7 with twelve contacts a side at 0.5 mm."""
@@ -350,6 +404,7 @@ def usb_c(depth=6.5, collar=True):
     return s.finish(outer, collar=collar)
 
 
+@_single("hdmi")
 def hdmi(depth=11.0, collar=True):
     """HDMI type A: 14 x 4.55 with the lower corners cut, the tongue above the middle,
     ten contacts on top and nine under it, staggered at 1 mm; two springs in the roof."""
@@ -370,6 +425,7 @@ def hdmi(depth=11.0, collar=True):
     return s.finish(outer, collar=collar)
 
 
+@_single("micro-hdmi")
 def micro_hdmi(depth=6.5, collar=True):
     """HDMI type D: 6.4 x 2.8 outside with the lower corners cut, the tongue in the
     middle, its 19 contacts at 0.4 mm, ten on top and nine under it."""
@@ -388,6 +444,7 @@ def micro_hdmi(depth=6.5, collar=True):
     return s.finish(outer, collar=collar)
 
 
+@_single("mini-dp")
 def mini_dp(depth=8.0, collar=True):
     """Mini DisplayPort, and Thunderbolt 1 and 2 in the same shell: 7.5 x 4.6 with the
     lower corners cut, the tongue with ten contacts a side at 0.5 mm."""
@@ -404,6 +461,7 @@ def mini_dp(depth=8.0, collar=True):
     return s.finish(outer, collar=collar)
 
 
+@_single("dp")
 def displayport(depth=9.0, collar=True):
     """DisplayPort, full size: 16.1 x 4.76 with one lower corner cut, the tongue near the
     top with twenty contacts under it at 0.5 mm."""
@@ -502,6 +560,8 @@ def rj45_block(cols=1, rows=1, pitch=(15.88, 13.4), latch="down", lights=True, f
         for c in range(cols):
             jacks.append((c * px - (cols - 1) / 2 * px, cz, lt))
     holes = [h for cx, cz, lt in jacks for h in rj45_opening(lt, cx, cz)]
+    for cx, cz, lt in jacks:
+        _port(s, "rj45", cx, cz, RJ45_W, RJ45_BODY + RJ45_NOTCH[1], _rj45_windows(lt, cx, cz, lights) if face else ())
     if face:
         fw, fh = size or ((cols - 1) * px + RJ45_FACE[0], (rows - 1) * pz + RJ45_FACE[1])
         wins = [w for cx, cz, lt in jacks for w in _rj45_windows(lt, cx, cz, lights)]
@@ -541,6 +601,7 @@ def sfp_block(cols=1, rows=1, pitch=(15.5, 11.4), depth=40.0, collar=True):
     for r in range(rows):
         for c in range(cols):
             cx, cz = c * px - (cols - 1) / 2 * px, (rows - 1) / 2 * pz - r * pz
+            _port(s, "sfp", cx, cz, iw, ih)
             s.tube(rect(ow, oh, cx, cz), rect(iw, ih, cx, cz), -0.3, depth, "metal", c=(cx, cz))
             s.plate(rect(iw, ih, cx, cz), depth, "plastic")
             s.box(cx - 4.8, cx + 4.8, depth - 0.3, depth - 0.25, cz - 0.5, cz + 0.5, "dark")
@@ -569,6 +630,7 @@ def _dshell(top, h, r=1.2):
     return fillet([(-b / 2, -h / 2), (b / 2, -h / 2), (top / 2, h / 2), (-top / 2, h / 2)], r, 3)
 
 
+@_single(lambda kind="vga", *_, **__: kind)
 def dsub(kind="vga", insulator=None, proud=5.0, screws=True, depth=2.0, collar=True):
     """A D-subminiature E shell. kind "vga" is the HD-15 socket (three rows of five
     holes, 2.29 mm apart, rows 1.98 apart, the middle one half a pitch over), its
@@ -606,6 +668,7 @@ def dsub(kind="vga", insulator=None, proud=5.0, screws=True, depth=2.0, collar=T
 
 
 # ------------------------------------------------------------------ round ones
+@_single("audio")
 def audio(ring="plastic", depth=8.0, proud=0.3, collar=True):
     """A 3.5 mm jack: its bezel (ring names the colour role), the bore, the contacts
     deep inside."""
@@ -619,6 +682,7 @@ def audio(ring="plastic", depth=8.0, proud=0.3, collar=True):
     return s.finish(circle(3.1, 32), collar=collar)
 
 
+@_single("dc")
 def dc_barrel(od=5.5, pin=2.0, depth=10.0, collar=True):
     """A barrel jack for a plug od across: the bore, the centre pin pin across, the
     sleeve's spring along the floor."""
@@ -631,6 +695,7 @@ def dc_barrel(od=5.5, pin=2.0, depth=10.0, collar=True):
     return s.finish(circle(r + 0.9, 40), collar=collar)
 
 
+@_single("din")
 def din(pins=4, depth=6.0, collar=True):
     """A round power socket of the DIN kind: a metal ring with its key, the insulator
     and its pins (four on a 3.6 mm square)."""
@@ -647,6 +712,7 @@ def din(pins=4, depth=6.0, collar=True):
 
 
 # ------------------------------------------------------------------ mains inlets
+@_single("c14")
 def iec_c14(housing=True, depth=12.0, collar=True):
     """IEC 60320 C14: the recess 24.2 x 15.6 with its upper corners cut, the earth blade
     high in the middle, line and neutral 14 mm apart below; a moulded surround in front
@@ -677,6 +743,7 @@ def _eight(r=2.95, d=2.5, n=20):
     return _clean(pts)
 
 
+@_single("c8")
 def iec_c8(depth=8.0, housing=None, collar=True):
     """IEC 60320 C8, the figure-eight inlet: its two pins in the lobes. housing, if
     given, is the outline of the recess round it (a round one on a Mac mini)."""
@@ -696,6 +763,7 @@ def iec_c8(depth=8.0, housing=None, collar=True):
 
 
 # ------------------------------------------------------------------ the rest
+@_single("fw800")
 def firewire800(depth=9.0, collar=True):
     """FireWire 800 (1394b, nine pins): the shell with its key in the roof, the tongue
     with five contacts on top and four under it."""
@@ -712,6 +780,7 @@ def firewire800(depth=9.0, collar=True):
     return s.finish(outer, collar=collar)
 
 
+@_single("fw400")
 def firewire400(depth=9.0, collar=True):
     """FireWire 400 (1394, six pins): square at one end, rounded at the other, the
     tongue with three contacts a side."""
@@ -735,6 +804,7 @@ def firewire400(depth=9.0, collar=True):
     return s.finish(outer, collar=collar)
 
 
+@_single("esata")
 def esata(tongue="plastic", depth=10.0, collar=True):
     """eSATA: the shell 14 x 4.5, the tongue low in it with seven contacts at 1.27 mm."""
     s = Socket()
