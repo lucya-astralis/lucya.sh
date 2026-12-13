@@ -67,7 +67,7 @@ const reading = new IntersectionObserver(([entry]) => {
 reading.observe(document.querySelector('.rackside'));
 
 // ---- the rack in 3D ----------------------------------------------------------
-// The stack from tools/rack in place of the rack photo, loaded as the section comes
+// The stack from forma in place of the rack photo, loaded as the section comes
 // near: about 5 MB of model, so nobody pays for it who does not scroll there. Off with
 // RACK_3D or ?rack=photo, forced past the flag and Lite with ?rack=3d. Lite keeps the
 // photo, and so does any failure (no WebGL 2, the model missing).

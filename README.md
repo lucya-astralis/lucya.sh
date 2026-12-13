@@ -71,70 +71,12 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
 - `worker/`: Cloudflare Worker serving the terminal card for curl clients.
 - `server/`: server-side pullers that write JSON into the web root.
 - `tools/`: asset generation scripts.
-- `tools/rack/`: the rack's hardware, modelled from scratch in Blender to the makers' own
-  drawings and dimensions, one script per machine. `common.py` holds what they share:
-  millimetres, the axes (fronts face -Y), the origin at the bottom of the lowest U on the
-  rack flange (under the middle of the footprint for what stands on top of the cabinet),
-  the palette with the lamps as their own materials; the surface each colour is on in the
-  renders (`FINISHES`: powder coat, moulded plastic, zinc-plated sheet, blasted aluminium,
-  the LACK's foil, glass and gloss under a clear coat, with rounded edges, handling marks,
-  a little dust and dirt in the seams, all procedural), which `plain()` takes off again so
-  a glTF keeps the plain values; the studio, its floor and the small photo studio the
-  glossy parts reflect; the finishing parts (sheet steel bent round its edges, service
-  labels with the maker's mark, model, ratings and the CE, FCC and WEEE signs, screw
-  heads, rail pins); `logo()`, which lays a maker's mark from `logos/` on a face as print
-  (the makers' own drawings as SVG from Wikimedia Commons, public domain as drawings,
-  trademarks of their owners); and the command line. So far `r720.py`, the Dell PowerEdge
-  R720 with eight 3.5-inch bays (esxi-01), `macmini.py` (the Late 2012 Mac mini, lynx),
-  `es48lite.py` (the EdgeSwitch 48 Lite, sw-01), `sys5018d.py` (the Supermicro SuperServer
-  5018D-FN4T, chimera), `x3650m5.py` (the IBM System x3650 M5 with eight 2.5-inch bays,
-  esxi-02), `c20x.py` (the Lenovo ThinkStation C20x, backup-01, built upright; the rack
-  lays it on its side), `ds918.py` (the Synology DS918+, vega), `x3650m3.py` (the IBM
-  System x3650 M3 with 2.5-inch bays, eight of its sixteen filled), `rx1330m1.py` (the
-  Fujitsu PRIMERGY RX1330 M1 with ten 2.5-inch bays, its control panel on the right rack
-  ear) and `case3u.py` (reserve-02: a plain 3U ATX case with a honeycomb mesh front, bar
-  handles on its ears, a board's I/O, five slots and an ATX supply behind). Around them: `lack.py`, the white IKEA LACK side table the rack is built from (450
-  mm between the legs, eight units under the top, the ears screwed to the front legs),
-  `surfacepro5.py`, the Surface Pro standing on its kickstand, `rpi4.py`, a Raspberry Pi 4
-  in its red and white case lying on the R720, and the two HP towers standing beside the
-  rack, `z230.py` and `z440.py`, both built by `hpz.py` from the face the Z towers of
-  their day share (the fins, the bays, the strip with the name on end and the front
-  ports; the supply, the I/O on end, the fan and the slots behind), each with its own
-  sizes and ports. Off the rack, `a2141.py` is aoi, the 16-inch MacBook Pro of 2019, open
-  on the desk: the German keys with Apple's print, the Touch Bar, Touch ID, the trackpad,
-  the grilles and the ports (`--finish silver` for the other colour, `--hinge` for how far
-  the lid stands open; its node `lid` turns about x to open it). The other machines off
-  the rack follow it, their keyboards and lids from `clamshell.py`: `a1534.py` is ceres,
-  the 12-inch MacBook of 2017 in Space Grey (`--finish` for silver, gold, rose gold), its
-  base a wedge; `a1502.py` is rubicon, the 13-inch MacBook Pro of 2014 with MagSafe 2 and
-  the glowing apple; `elitebook2570p.py` is delta, HP's EliteBook 2570p with the optical
-  drive, the pointing stick and its ports all round; `yogabook.py` is motte, Lenovo's
-  Yoga Book in Carbon Black, the Halo keyboard drawn in light, the watchband hinge;
-  `surfacepro7.py` is kolibri, the Surface Pro 7 in Platinum on its kickstand (the
-  Pro 5's body from `surfacepro5.py` with the Pro 7's ports), the Type Cover lying before
-  it (`--cover platinum` for the other one); `a1311.py` is orcus, the 21.5-inch iMac of
-  2011 on its stand, the ports in a bay at the back, SD and the SuperDrive at the side.
-  What their makers do not state is estimated from photos, each script's docstring says
-  what. `stack.py` puts it all
-  together as a test: two tables, one on the other, the towers to their right, each
-  machine built by its own script and moved into place (the order is in its docstring); with `--decor`, `decor.py` dresses
-  it as on the photo in #inventory (`concept/projects/rack.webp`): the patch cables in the
-  switch and the Supermicro, the stickers, the keychains, the figures standing in front of
-  the ThinkStation, each a die-cut shape in its colours rather than the character itself.
-  Its `photo` shot looks at the upper table from where the photo was taken, to hold the
-  two side by side. Each runs the same way: `blender -b --factory-startup -P
-  tools/rack/r720.py -- --render hero --save` renders to `tools/rack/renders/` and writes
-  `r720.blend`; `--gltf <dir>` exports .gltf + .bin, `--off` draws the machine powered
-  down. `export_web.py` takes `stack.blend` to the page: `blender -b
-  tools/rack/stack.blend -P tools/rack/export_web.py` writes `concept/rack/stack.gltf` +
-  `.bin`, one node per machine (and one each for the cables and the trinkets with
-  `--decor`), quantized to about 6.5 MB, and prints the version for `MODEL_URL`; beside
-  it `stack.ports.json`, where every port a model names sits (see `connectors.py` below).
-  The glTF is the same with the ports or without, so a new port list needs no new model. For
-  aoi, `blender -b tools/rack/a2141.blend -P tools/rack/export_web.py -- --name a2141
-  --apart lid` writes `concept/rack/a2141.gltf` + `.bin` (under 1 MB) with the lid a node
-  of its own, and the version for its line in `ASIDE`; the same for each machine off the
-  rack, by its own name (`--apart lid` where a lid opens; not for kolibri and orcus).
+- The rack's hardware and the machines off the rack are modelled in forma
+  (`projects/ls/forma`, a repository of its own; it was `tools/rack/` here): one Blender
+  script per machine, to the makers' own drawings. Its `npm run vendor` copies the exports
+  into `concept/rack/` (`stack.gltf` + `.bin` with `stack.ports.json`, and a model per
+  machine off the rack), byte for byte; they are committed here and served as they are.
+  How to build and export a model is in forma's README.
 - `concept/rack/rack3d.js`: the stack in 3D in place of the rack photo in #inventory. It
   loads when the section comes near, builds the stack from the bottom up (the towers
   beside it after the upper table's machines), powers it on
@@ -144,7 +86,7 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   outside the rack turns it back to the whole), one clicked in the stack is picked in the
   index, a machine outside the rack with a model of its own takes the stack's place (kira:
   the intro's CF-QV9 from `intro/laptop`, lid open, a terminal with its sheet on the
-  display; the others their models from `tools/rack`, each display the desktop of the
+  display; the others their models from forma, each display the desktop of the
   system its sheet names with the whole sheet in a terminal in its own colours: macOS
   for aoi, ceres and orcus (Terminal, or Ghostty where the sheet says so), KDE Plasma in
   Breeze Dark with Konsole for rubicon and delta, Windows 11 with Windows Terminal for
@@ -161,20 +103,9 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   build at that second while tuning. Its timing, lamps, light, camera and screen are in
   `STEPS`, `POWER`, `LAMPS`, `VIEW` and `SCREEN`. Reduced motion gets the finished stack
   without the build, and cuts where it would move.
-- `tools/connectors.py`: the ports every model takes, built once to the standards' sizes
-  (USB-A and -C, HDMI and micro-HDMI, DisplayPort and Mini DisplayPort, RJ45 single or ganged with their
-  lights, SFP cages, VGA and serial, audio, barrel and DIN power, C14 and C8 inlets,
-  FireWire, eSATA, card and lock slots). Each socket is built facing the viewer and placed with
-  `place(socket, at, facing, spin)`; its faces carry roles (metal, contacts, the
-  insulator, the lights), which each model puts on its own materials, and it says which
-  rectangles the panel in front of it must leave open. It also keeps where each opening is
-  (`s.ports`: kind, centre, frame, size, the lamps beside it), so a model can name its ports
-  with `common.ports()`, as printed on the machine; so far the EdgeSwitch, the R720, the
-  Supermicro and the DS918+ do. That list is what strata and Lucent will wire cables to,
-  port to port. The rack models and the laptop's
-  side ports (`tools/laptop/ports.py`, kept shallow for its 3.4 mm cuts) both use it.
-  A solid part behind a panel gets a pocket cut for the ports (`carve` in `common.py`),
-  or it would hide their insides.
+- `tools/connectors.py`: the ports the laptop's sides take (`tools/laptop/ports.py`), built
+  to the standards' sizes. The original moved to forma with the rack's models; this copy
+  stays until the laptop follows, and a change to one goes to the other.
 
 Feature modules expose initialization functions. `concept/concept.js` calls
 them in order and passes the shared status feed and text renderer explicitly.

@@ -1,4 +1,6 @@
 """Connectors, built once to their standards and shared by every model under tools/.
+The rack's models moved to forma, with the original of this file; this copy stays for
+tools/laptop until the laptop follows, and a change to one goes to the other.
 
     import connectors as K
     s = K.usb_a(gen=3)                    # one socket, in its own frame

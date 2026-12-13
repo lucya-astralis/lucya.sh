@@ -1,4 +1,4 @@
-/* The stack from tools/rack in place of the rack photo in #inventory: the two LACK
+/* The stack from forma (models/ there) in place of the rack photo in #inventory: the two LACK
    tables, everything under and on them and the two towers beside them come together
    from the bottom up, power on, and then sway slowly; a sideways drag turns them. The photo stays underneath: it is
    what shows until the model is in, and one press brings it back.
@@ -13,8 +13,8 @@
    the stack's place on the stage while it is picked (aside(), ASIDE): the laptops, the
    tablet and the iMac.
 
-   The model is stack.gltf beside this file, written by tools/rack/export_web.py from
-   tools/rack/stack.blend: one node per machine, by name, fronts facing +z, metres.
+   The model is stack.gltf beside this file, written by forma's models/export_web.py from
+   models/stack.blend there and copied here by its npm run vendor: one node per machine, by name, fronts facing +z, metres.
    Everything tunable is in STEPS, POWER, LAMPS, VIEW and SCREEN. */
 import {
   AgXToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Float32BufferAttribute, GLTFLoader, Matrix4,
@@ -111,7 +111,7 @@ const WORD = { on: 'ONLINE', standby: 'ON DEMAND', off: 'RESERVE', down: 'DOWN' 
 // stack's sway, and how it is opened. Each display shows the sheet in a terminal on the
 // desktop its system has.
 //   cf-qv9: kira, the intro's laptop (intro/laptop), over the desktop in its theme;
-//   the rest from tools/rack, one script each (a2141.py and so on), exported by
+//   the rest from forma's models/, one script each (a2141.py and so on), exported by
 //   export_web.py, with --apart lid where the lid turns; the version after each file is
 //   the one export_web.py prints:
 //   a2141: aoi, the 16-inch MacBook Pro of 2019, on a Mac's desktop, Terminal in Dracula;
@@ -489,7 +489,7 @@ function laptopScreen(lines, anisotropy) {
   return map;
 }
 
-// the apple in the menu bar, as tools/rack/logos/apple.svg has it (814 x 1000)
+// the apple in the menu bar, as forma's models/logos/apple.svg has it (814 x 1000)
 const APPLE = 'M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z';
 
 /** What the sheet says after `key:` on one of its lines, or ''. */
@@ -1015,7 +1015,7 @@ async function letsnote(spec, env, anisotropy) {
   return laptop;
 }
 
-/** A model of tools/rack's beside this file, written by export_web.py (with --apart lid
+/** A model of forma's beside this file, written by export_web.py (with --apart lid
  *  where a lid opens): its display painted by paint(runs, aspect, anisotropy) from the
  *  sheet, in the display's own proportions. A lid turns about x at its hinge, upright at
  *  0 as the model has it, so open d degrees is 90 - d from shut, and `tilt` more where

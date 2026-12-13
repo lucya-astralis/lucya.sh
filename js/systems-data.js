@@ -229,7 +229,7 @@ export const neofetchData = [
       group: 'desktop',
       title: 'orcus.lucya.intra // imac mid 2011 21.5 inch',
       width: 730,
-      // a 3D model of its own, as kira: the A1311 from tools/rack/a1311.py
+      // a 3D model of its own, as kira: the A1311 from forma's models/a1311.py
       model: 'a1311',
       content: `<span style="color:#61BB46;">                     ..'</span>          <span style="color: #33cc33;">lucya@Orcus</span>
 <span style="color:#61BB46;">                 ,xNMM.</span>           <span style="color: #33cc33;">-----------</span>
@@ -298,7 +298,7 @@ export const neofetchData = [
       group: 'mobile',
       title: 'aoi.lucya.intra // mobile workstation',
       width: 890,
-      // a 3D model of its own, as kira: the A2141 from tools/rack/a2141.py
+      // a 3D model of its own, as kira: the A2141 from forma's models/a2141.py
       model: 'a2141',
       content: `<span style="color: #50FA7B;">                                  lucya</span><span style="color: #BFBFBF;">@</span><span style="color: #50FA7B;">aoi</span>
 <span style="color: #BFBFBF;">                                  ---------</span>
@@ -335,7 +335,7 @@ export const neofetchData = [
       group: 'mobile',
       title: 'ceres.lucya.intra // macbook 12-inch 2017',
       width: 1000,
-      // a 3D model of its own, as kira: the A1534 from tools/rack/a1534.py
+      // a 3D model of its own, as kira: the A1534 from forma's models/a1534.py
       model: 'a1534',
       content: `<span style="color:#61BB46;">                     ..'</span>          <span style="color: #33cc33;">lucya@Ceres</span>
 <span style="color:#61BB46;">                 ,xNMM.</span>           <span style="color: #33cc33;">-----------</span>
@@ -370,7 +370,7 @@ export const neofetchData = [
       group: 'mobile',
       title: 'kolibri.lucya.intra // laptop / tablet',
       width: 1000,
-      // a 3D model of its own, as kira: the Surface Pro 7 from tools/rack/surfacepro7.py
+      // a 3D model of its own, as kira: the Surface Pro 7 from forma's models/surfacepro7.py
       model: 'surfacepro7',
       content: `<span style="color:#08a1f7;">/////////////////</span>  <span style="color:#09e0fe;">/////////////////</span>    <span style="color:#56b6c2;">lucya@kolibri</span>
 <span style="color:#08a1f7;">/////////////////</span>  <span style="color:#09e0fe;">/////////////////</span>    <span style="color:#56b6c2;">--------------</span>
@@ -406,7 +406,7 @@ export const neofetchData = [
       group: 'mobile',
       title: 'rubicon.lucya.intra // linux macbook',
       width: 820,
-      // a 3D model of its own, as kira: the A1502 from tools/rack/a1502.py
+      // a 3D model of its own, as kira: the A1502 from forma's models/a1502.py
       model: 'a1502',
       content: `<span style="color: #EDAECA;">                                           </span><span style="color: #D26BA4;">lucya</span><span style="color: #EDAECA;">@</span><span style="color: #D26BA4;">Rubicon</span>
 <span style="color: #D26BA4;">           ..:/ossyyyysso/:.</span>               <span style="color: #EDAECA;">-------------</span>
@@ -436,7 +436,7 @@ export const neofetchData = [
       group: 'mobile',
       title: 'delta.lucya.intra // main system',
       width: 680,
-      // a 3D model of its own, as kira: the EliteBook 2570p from tools/rack/elitebook2570p.py
+      // a 3D model of its own, as kira: the EliteBook 2570p from forma's models/elitebook2570p.py
       model: 'elitebook2570p',
       content: `<span style="color: #61FFCA;">                  -'                     </span><span style="color: #EDECEE;">lucya</span><span style="color: #A277FF;">@</span><span style="color: #EDECEE;">delta</span>
 <span style="color: #61FFCA;">                 .o+'                    </span><span style="color: #A277FF;">-------------</span>
@@ -470,7 +470,7 @@ export const neofetchData = [
       group: 'mobile',
       title: 'motte.lucya.intra // garbage 1st gen lenovo yogabook',
       width: 950,
-      // a 3D model of its own, as kira: the Yoga Book from tools/rack/yogabook.py
+      // a 3D model of its own, as kira: the Yoga Book from forma's models/yogabook.py
       model: 'yogabook',
       content: `<span style="color:#E2232A;"> lllllllllllllll</span>   <span style="color:#E2232A;">lllllllllllllll</span>  <span style="color:#F9F1A5;">lucya@motte</span>
 <span style="color:#E2232A;"> lllllllllllllll</span>   <span style="color:#E2232A;">lllllllllllllll</span>  <span style="color:#767676;">--------------</span>
