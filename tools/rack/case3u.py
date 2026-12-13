@@ -17,8 +17,10 @@ tools/connectors.py. Every size not given here is the usual one for its part: th
 shield 158.75 x 44.45, the slots on a 20.32 pitch, the supply 150 x 86.
 
 Origin: the bottom of its three units, centred, on the plane where the ears meet the
-rack posts; the front faces -Y. Node names: case3u (the root). Lamps: led_power (the
-ring and the light), led_drive.
+rack posts; the front faces -Y. Node names: case3u (the root). Ports (common.ports):
+usb-front-1 (the upper) and -2; on the board's shield usb-rear-1 and -2, vga, hdmi, lan,
+usb-rear-3 and -4 (USB 3.0, under the lan jack), audio-1 to -3 (bottom up); the
+supply's inlet, power. Lamps: led_power (the ring and the light), led_drive.
 """
 import os
 import sys
@@ -76,6 +78,7 @@ def build_bezel(root):
     usb = [K.place(K.usb_a(gen=3), (CX, BEZEL, z)) for z in (36.0, 21.0)]
     obj("bezel", slab(-SIDE, SIDE, Z0, Z1, BEZEL, -FLANGE, [WINDOW] + holes(usb), 0), ["paint_black"], root)
     sockets("front-usb", usb, root, panel="paint_black")
+    C.ports(usb, ["usb-front-1", "usb-front-2"], root)
     # the mesh: a sheet set into the window, its honeycomb punched through
     x0, x1, z0, z1 = WINDOW
     obj("mesh", box(x0, x1, SHEET, SHEET + 1.0, z0, z1), ["paint_charcoal"], root)
@@ -128,6 +131,8 @@ def build_shield(root):
     ports += [K.place(K.audio(ring="plastic"), (SHIELD[0] + 14.0, y, z), **back) for z in (19.0, 31.0, 43.0)]
     obj("shield", slab(SHIELD[0], SHIELD[1], SHIELD[2], SHIELD[3], y, y + 0.5, holes(ports), 0), ["zinc"], root)
     sockets("shield-ports", ports, root)
+    C.ports(ports, ["usb-rear-1", "usb-rear-2", "vga", "hdmi", "lan", "usb-rear-3", "usb-rear-4",
+                    "audio-1", "audio-2", "audio-3"], root)
 
 
 def build_slots(root):
@@ -166,6 +171,7 @@ def build_psu(root):
               tint(box(sw[0] - 5.5, sw[0] + 5.5, y + 1.5, y + 2.2, sw[1] + 1.0, sw[1] + 7.5), 4)]
     obj("psu", join(*parts), ["psu", "fan", "print_white", "zinc", "plastic_black"], root)
     sockets("psu-inlet", [inlet], root, panel="psu")
+    C.ports([inlet], ["power"], root)
     C.screw_heads("psu-screws", [(x, y, z) for x in (x0 + 6.0, x1 - 6.0) for z in (z0 + 6.0, z1 - 6.0)], root,
                   facing="+Y", r=2.6, h=0.8)
 

@@ -19,7 +19,10 @@ under it, a fan, five slot covers.
 
 Built standing up, as Lenovo sells it: origin under the middle of the footprint, the
 front facing -Y. In the rack it lies on its right side, top to the right, filling three
-units; the rack scene turns it. Node names: c20x (the root). Lamp: led_power.
+units; the rack scene turns it. Node names: c20x (the root). Ports (common.ports):
+fw400, usb-front-1 (the lower) and -2, audio-front-1 (the lower) and -2 in front;
+usb-rear-1 to -4 (bottom up), LAN1 (the lower) and LAN2, audio-rear-1 to -6 and power
+behind. Lamp: led_power.
 """
 import os
 import sys
@@ -106,6 +109,7 @@ def build_io(root):
              tint(cyl_y(COL, 378.5 - DROP, 8.0, y - 0.5, y, 48), 2)]
     obj("front-io", join(*parts), ["plastic_dark", "zinc_dark", "plastic_black"], root)
     sockets("front-ports", ports, root, panel="plastic_dark", metal="zinc_dark")
+    C.ports(ports, ["fw400", "usb-front-1", "audio-front-1", "audio-front-2", "usb-front-2"], root)
     obj("power-light", box(COL - 2.0, COL + 2.0, y - 0.3, y, 400.0 - DROP, 404.0 - DROP), ["led_power"], root)
     # over each port as read: 1394, and the USB trident
     text("io-1394", "1394", 2.2, root, (COL - 6.6, y - 0.02, 281.1 - DROP), "print_white", spin=90)
@@ -170,6 +174,9 @@ def build_back(root, case):
                 material="zinc_dark")
     sockets("back-ports", ports, root)
     sockets("power-inlet", [inlet], root, panel="psu")
+    C.ports(ports, ["usb-rear-1", "usb-rear-2", "usb-rear-3", "usb-rear-4", "LAN1", "LAN2"]
+            + [f"audio-rear-{k}" for k in range(1, 7)], root)
+    C.ports([inlet], ["power"], root)
 
 
 # ------------------------------------------------------------------ build, look, keep

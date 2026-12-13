@@ -17,7 +17,10 @@ handles, is not given: 28 mm and 765 + 35 mm here.
 
 Origin: the bottom of its two units, centred, on the plane where the ears meet the rack
 posts; the front faces -Y. Node names: x3650m5 (the root), bay-0 to bay-7 (left to
-right), psu-1 (top), psu-2. Lamps: led_drive, led_power, led_id, led_info, led_link,
+right), psu-1 (top), psu-2. Ports (common.ports): vga-front and usb-front-1 (USB 3.0) to
+-3 in front; IMM, vga-rear, usb-rear-1 and -2 (USB 3.0), -3 and -4, the four gigabit
+jacks 1 to 4 (left to right from behind, as fig. 3 shows them), and the supplies'
+inlets PSU1 and PSU2. Lamps: led_drive, led_power, led_id, led_info, led_link,
 led_activity, led_psu.
 """
 import os
@@ -111,6 +114,7 @@ def build_ears(root):
                  tint(box(*plate, -FLANGE, 0.0, Z0, Z1), 2)]
         obj(name, join(*parts), ["plastic_dark", "port_blue", "zinc"], root)
     sockets("front-vga", [vga], root, panel="plastic_dark")
+    C.ports([vga], ["vga-front"], root)
     text("ear-label", "System x", 3.0, root, (fx(90), FRONT - 0.06, fz(225)), "print_white")
     C.logo("ear-badge", "ibm.svg", root, (-fx(90), FRONT - 0.06, fz(258) + 2.2), "print_white", height=4.6,
            drop=(37,))
@@ -163,6 +167,7 @@ def build_front(root):
              tint(rrect_y(fx(720), fx(800), fz(160), fz(125), 1.0, y - 0.4, y, 2), 3)]
     obj("media-bay", join(*parts), ["plastic_dark", "hole", "plastic_gloss", "plastic_black"], root)
     sockets("media-usb", usb, root, panel="plastic_dark")
+    C.ports(usb, ["usb-front-1", "usb-front-2", "usb-front-3"], root)
     # over the ports: SuperSpeed's mark, and one trident over the two USB 2.0 ports
     C.logo("media-usb3-mark", "usb-superspeed.svg", root, (fx(879), y - 0.02, fz(146) + 2.4), "print_white",
            height=2.3)
@@ -194,6 +199,8 @@ def build_back(root):
     # inside the cover's walls: its dark edges must not lie in the cover's sides
     obj("back-panel", slab(-W2 + 0.5, W2 - 0.5, Z0 + 0.5, Z1 - 0.5, y0, BACK, cuts, 0, 0, 1), ["zinc", "hole"], root)
     sockets("back-ports", ports, root)
+    C.ports(ports, ["IMM", "vga-rear", "usb-rear-1", "usb-rear-2", "usb-rear-3", "usb-rear-4", "1", "2", "3", "4"],
+            root)
 
     yb = BACK + 0.03
     perf = [hexprints(bx(555), bx(205), z0 + 2.5, z1 - 2.5, yb, 0.9, 2.4, 1)
@@ -235,6 +242,7 @@ def build_psus(root):
         root_psu = empty(f"psu-{n}", root)
         obj(f"psu-{n}-body", join(*parts), ["psu", "hole", "zinc", "orange", "plastic_black"], root_psu)
         sockets(f"psu-{n}-inlet", [inlet], root_psu, panel="psu")
+        C.ports([inlet], [f"PSU{n}"], root_psu)
         obj(f"psu-{n}-lights", join(*[box(x0 + 0.6, x0 + 2.0, y - 0.2, y + 0.65, cz + dz - 0.7, cz + dz + 0.7)
                                       for dz in (8.0, 4.0, 0.0)]), ["led_psu"], root_psu)
 

@@ -16,8 +16,10 @@ panel (DRIVES). The back's supply handles are taken to stand 8 mm proud.
 
 Origin: the bottom of its two units, centred, on the plane where the ears meet the rack
 posts; the front faces -Y. Node names: x3650m3 (the root), bay-0 to bay-7 (left to
-right), psu-1 (left, seen from the front), psu-2. Lamps: led_drive, led_fault,
-led_power, led_link, led_id, led_info, led_psu.
+right), psu-1 (left, seen from the front), psu-2. Ports (common.ports): vga-front,
+usb-front-1 and -2 in front; IMM, the gigabit jacks 1 to 4 (left to right from behind),
+vga-rear, serial, usb-rear-1 and -2, and the supplies' inlets PSU1 and PSU2. Lamps:
+led_drive, led_fault, led_power, led_link, led_id, led_info, led_psu.
 """
 import os
 import sys
@@ -162,6 +164,7 @@ def build_front(root):
     obj("vga-plate", round_corners(slab(fx(2238), fx(2456), fz(294), fz(218), y - 0.4, y, vga.cut), 1.8, 3),
         ["zinc_dark"], root)
     sockets("front-ports", [vga] + usb, root, panel="paint_black")
+    C.ports([vga] + usb, ["vga-front", "usb-front-1", "usb-front-2"], root)
 
     proto = obj("bay-0", carrier(), ["plastic_black", "hole", "plastic_dark", "led_drive", "led_fault",
                                      "print_white", "orange"], root,
@@ -237,6 +240,7 @@ def build_back(root):
     # inside the cover's walls: its dark edges must not lie in the cover's sides
     obj("back-panel", slab(-W2 + 0.5, W2 - 0.5, Z0 + 0.5, Z1 - 0.5, y0, BACK, cuts, 0, 0, 1), ["zinc", "hole"], root)
     sockets("back-ports", ports, root)
+    C.ports(ports, ["IMM", "1", "2", "3", "4", "vga-rear", "serial", "usb-rear-1", "usb-rear-2"], root)
 
     yb = BACK + 0.03
     perf = [hexprints(bx(x1), bx(x0), bz(z1), bz(z0), yb, 0.9, 2.4, 1)
@@ -290,6 +294,7 @@ def build_psus(root):
         root_psu = empty(f"psu-{n}", root)
         obj(f"psu-{n}-body", join(*parts), ["psu", "hole", "plastic_black", "orange", "print_white"], root_psu)
         sockets(f"psu-{n}-inlet", [inlet], root_psu, panel="psu")
+        C.ports([inlet], [f"PSU{n}"], root_psu)
         obj(f"psu-{n}-lights", join(*[tint(cyl_y(x, z, 1.5, y - 0.1, y + 0.8, 16), k)
                                       for k, (x, z) in enumerate(led)]),
             ["led_psu", "led_psu", "led_fault"], root_psu)

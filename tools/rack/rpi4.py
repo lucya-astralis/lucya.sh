@@ -13,8 +13,10 @@ slot under the near end. The two lights, red for power and green for the card, b
 card end at the header's side, show through two small windows there.
 
 Origin: under the middle, on the surface; the card end faces -Y, the USB and network end
-+Y, the long side with USB-C and HDMI +X. Node names: rpi4 (the root). Lamps: led_red
-(power), led_drive (the card's activity).
++Y, the long side with USB-C and HDMI +X. Node names: rpi4 (the root). Ports
+(common.ports): power (the USB-C), hdmi0 and hdmi1 as the board prints them, audio;
+usb2-1 (the lower) and -2, usb3-1 (the lower) and -2, and eth0. Lamps: led_red (power),
+led_drive (the card's activity).
 """
 import math
 import os
@@ -149,6 +151,8 @@ def build(args):
         plates.append(slab(x - 7.25, x + 7.25, BZ1, BZ1 + 16.4, L2 - 1.4, L2 - 1.0, holes(pair), 0))
     obj("usb-shields", join(*plates), ["silver"], root)
     sockets("ports", side + end + net, root, panel="silver")
+    C.ports(side + end + net, ["power", "hdmi0", "hdmi1", "audio", "usb2-1", "usb2-2", "usb3-1", "usb3-2", "eth0"],
+            root)
     for x, lamp in lights:
         obj(f"light-{lamp}", cyl_y(x, 7.2, 1.1, -L2 + 0.25, -L2 + T, 20), [lamp], root)
     # four soft feet under the base

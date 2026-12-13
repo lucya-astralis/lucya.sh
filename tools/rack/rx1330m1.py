@@ -21,8 +21,10 @@ estimated.
 
 Origin: the bottom of its unit, centred, on the plane where the ears meet the rack posts;
 the front faces -Y. Node names: rx1330m1 (the root), bay-0 to bay-9 (top row left to
-right, then the bottom row), psu-1. Lamps: led_drive, led_fault, led_power, led_id,
-led_link, led_activity, led_psu.
+right, then the bottom row), psu-1. Ports (common.ports): usb-front; usb-rear-1 and -2
+(USB 3.0), -3 and -4, serial, vga, iRMC, LAN1 and LAN2 (left to right from behind; which
+jack is the iRMC's is an estimate), and the supply's inlet, power. Lamps: led_drive,
+led_fault, led_power, led_id, led_link, led_activity, led_psu.
 """
 import os
 import sys
@@ -120,6 +122,7 @@ def build_ears(root):
     c = usb.cut[0]
     carve(block, c[0], c[1], EAR_Y - 1.0, EAR_Y + 14.0, c[2], c[3])
     sockets("front-usb", [usb], root, panel="plastic_black")
+    C.ports([usb], ["usb-front"], root)
     y = EAR_Y
     parts = [tint(rrect_y(u(0.51), u(0.86), v(0.34), v(0.11), 1.2, y - 1.0, y + 0.2, 3), 0),
              tint(rrect_y(u(0.51), u(0.86), v(0.60), v(0.38), 1.2, y - 1.0, y + 0.2, 3), 0),
@@ -194,6 +197,8 @@ def build_back(root):
     # inside the cover's walls: its dark edges must not lie in the cover's sides
     obj("back-panel", slab(-W2 + 0.5, W2 - 0.5, Z0 + 0.5, Z1 - 0.5, BACK - 1.0, BACK, cuts, 0, 0, 1), ["zinc", "hole"], root)
     sockets("back-ports", ports, root)
+    C.ports(ports, ["usb-rear-1", "usb-rear-2", "usb-rear-3", "usb-rear-4", "serial", "vga", "iRMC", "LAN1", "LAN2"],
+            root)
 
     yb = BACK + 0.03
     perf = [hexprints(bx(121), bx(116), Z0 + 2.0, Z1 - 3.0, yb, 0.9, 2.3, 1),
@@ -249,6 +254,7 @@ def build_psu(root):
     root_psu = empty("psu-1", root)
     obj("psu-1-body", join(*parts), ["paint_black", "fan", "print_white", "green_touch"], root_psu)
     sockets("psu-1-inlet", [inlet], root_psu, panel="paint_black")
+    C.ports([inlet], ["power"], root_psu)
     obj("psu-1-light", cyl_y(bx(61.5), z1 - 4.0, 1.0, y - 0.1, y + 0.6, 16), ["led_psu"], root_psu)
 
 
