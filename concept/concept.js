@@ -415,6 +415,19 @@ const planet = import('./hero-planet.js?v=06b1935773')
   });
 window.addEventListener('lucya:sky', ({ detail }) => planet.then((p) => p?.sky(detail)));
 
+// the footer's street corner, once it comes within two screens
+const street = $('footer');
+if (street) {
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    import('./street/street.js?v=f37c9b9e21')
+      .then(({ startStreet }) => startStreet(street, { reduced: REDUCED, lite: !!window.LUCYA_LITE }))
+      .catch((err) => console.warn('[street] keeping the sky:', err));
+  }, { rootMargin: '200% 0px' });
+  near.observe(street);
+}
+
 function ready() {
   document.body.classList.add('is-ready');
   window.dispatchEvent(new CustomEvent('lucya:ready'));

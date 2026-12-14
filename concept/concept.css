@@ -871,6 +871,57 @@ html.lite .mstage__glow{ display:none; }
 .strip a:hover img{ transform:scale(1.02); }
 
 .foot{ padding:clamp(70px,12vh,140px) var(--gutter) 36px; }
+
+/* the street corner the footer stands on (concept/street/street.js): a utility pole under the
+   sky of the visitor's hour. The sky and its stars are CSS, so the still (Lite, reduced motion,
+   no WebGL 2) and the live scene share them; street.js sets the three variables. */
+.street{
+  --street-top:#08071c; --street-low:#35285e; --street-stars:.55;
+  position:relative; isolation:isolate; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:space-between; gap:clamp(48px,10vh,120px);
+  min-height:max(100svh,640px);
+}
+.street__scene{
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,var(--street-top) 0%,var(--street-low) 78%,var(--street-low) 100%);
+  transition:background 2s linear;
+}
+.street__scene::before{
+  content:""; position:absolute; inset:0 0 30% 0;
+  background:url("stars.webp") center top / cover no-repeat;
+  opacity:calc(var(--street-stars) * .9); mix-blend-mode:screen;
+}
+.street__still,.street__stage{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.street__still{ object-fit:cover; object-position:72% 100%; opacity:0; transition:opacity 1.2s var(--calm); }
+.street__stage{ opacity:0; transition:opacity 1.6s var(--calm); }
+.street.is-live .street__stage,.street.is-still .street__still{ opacity:1; }
+/* the page's black runs into the sky at the top; the copy keeps a dark ground on the left and at the foot */
+.street__scene::after{
+  content:""; position:absolute; inset:0;
+  background:
+    linear-gradient(180deg,var(--black) 0%,rgba(0,0,0,0) 22%),
+    linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.42) 34%,rgba(0,0,0,0) 58%),
+    linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.55) 150px,rgba(0,0,0,0) 300px);
+}
+.street .foot__mail a{ text-shadow:0 2px 30px rgba(0,0,0,.35); }
+.street .socials a{ background:rgba(0,0,0,.28); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.street .socials a:hover{ background:rgba(255,255,255,.14); }
+.street__where{ font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+.street__where [lang="ja"]{ font-family:"Noto Sans JP",system-ui,sans-serif; letter-spacing:.2em; color:var(--champagne); }
+.street__where time{ color:var(--ink); font-variant-numeric:tabular-nums; }
+.street__where:has(time:empty){ visibility:hidden; }
+.street .foot__note{ margin-top:14px; }
+@media (max-width:767px){
+  /* the copy above, the pole below it: the scene runs under the copy and shows below it */
+  .street{ justify-content:flex-start; min-height:auto; }
+  .foot__base{ margin-top:min(112vw,520px); }
+  .street__scene::after{
+    background:
+      linear-gradient(180deg,var(--black) 0%,rgba(0,0,0,.6) 30%,rgba(0,0,0,0) 48%),
+      linear-gradient(0deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.7) 200px,rgba(0,0,0,0) 330px);
+  }
+}
+@media (forced-colors:active){ .street__scene{ display:none; } }
 .foot__mail{ font-size:clamp(38px,8.6vw,136px); line-height:1; font-weight:500; letter-spacing:-.035em; }
 .foot__mail a{ transition:color .5s var(--spring); }
 .foot__mail a:hover{ color:var(--champagne); }

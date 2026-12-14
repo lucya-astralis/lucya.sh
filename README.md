@@ -59,6 +59,19 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   They are marked as flight hardware is: the Shinsei Concordia flag (`tools/satellites/concordia-flag.png`,
   from the sc branding) and the wordmark printed on a black blanket, and a small data plate on a unit
   out on the deck, set in the site's fonts; its fields are `PLATES` in `scene.py`.
+- `concept/street/`: the footer's street corner, a Japanese utility pole (電柱) under the sky of
+  the visitor's own hour (their clock, read in the browser; nothing is sent anywhere): day, dusk
+  with the street lamp coming on, night with stars. `street.js` loads when the footer is two
+  screens away and draws only while it is on screen. The pole is `mast.gltf` + `.bin`; its lines
+  come as data (`mast.lines.json`) and are hung and swung in the wind in `street.js`. The sky and
+  its stars (`stars.webp`, the hero's) are CSS, shared with `still.webp`, the Blender still that
+  Lite, reduced motion and browsers without WebGL 2 get. It uses only what the intro's three
+  bundle already exports, so the bundle needs no rebuild for it; the sky's light is a
+  directional light flagged as a hemisphere light (`skyLight()`), to check when three is bumped.
+  `?street-hour=18.5` shows another hour. Modelled in Blender by `tools/mast/scene.py`;
+  `python tools/mast/build.py` exports the model and lines, renders the still and writes the WebP
+  (`--draft` for a quick look, `--skip-render` to only convert `tools/mast/renders/still.png`).
+  After an export, set the `?v=` of `mast.gltf` and `mast.lines.json` in `street.js`.
 - `index.html` / `concept/`: the site. It opens with the laptop intro
   and reuses `js/systems.js`, `js/weather.js` and the same live JSON files.
 - `concept/buttons.js`: the 88 × 31 walls. `concordia` is the group of the Shinsei Concordia
