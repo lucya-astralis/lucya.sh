@@ -1,0 +1,13 @@
+{
+  "source": "test",
+  "place": "Tokyo",
+  "tz": "Asia/Tokyo",
+  "is_day": true,
+  "code": 2,
+  "text": "partly cloudy",
+  "temp_c": 9.4,
+  "feels_c": 7.1,
+  "humidity_pct": 58,
+  "wind_kmh": 11,
+  "today": { "min_c": 4.2, "max_c": 11.8, "sunrise": "06:41", "sunset": "16:29" }
+}

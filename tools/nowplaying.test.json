@@ -1,0 +1,8 @@
+{
+  "playing": true,
+  "tracks": [
+    { "title": "WannaCry", "artist": "Ninajirachi, Porter Robinson", "cover": "images/spotify_widget/songs/wannacry.jpg", "url": "https://open.spotify.com/track/7JW8FRWVCOQDs40IjEXdPi" },
+    { "title": "Rebirth", "artist": "Forza Horizon, SHIMA", "cover": "images/spotify_widget/songs/rebirth.jpeg", "url": "https://open.spotify.com/track/2LUkkxYU5xhKpt4kU2o3XL" },
+    { "title": "Slide", "artist": "MRJay", "cover": "images/spotify_widget/songs/slide.jpeg", "url": "https://open.spotify.com/track/0ovb94vsCrDhyWeDhmM8lZ" }
+  ]
+}

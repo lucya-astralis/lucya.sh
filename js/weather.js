@@ -73,6 +73,10 @@ export function initWeather() {
   };
 
   const render = () => {
+    // the island shows it too while no music plays (concept.js)
+    window.dispatchEvent(new CustomEvent('lucya:weather', {
+      detail: wx && wx.tz ? { place: wx.place, tz: wx.tz, temp: Math.round(wx.temp_c), glyph: glyph(wx.code, wx.is_day), text: wx.text } : null
+    }));
     if (!wx) {
       $('wxPlace').textContent = "I'M IN · -";
       $('wxNow').textContent = 'AWAITING WEATHER';

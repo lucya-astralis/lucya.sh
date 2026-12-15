@@ -1,7 +1,7 @@
 import { rackData } from '../js/systems-data.js?v=6064f53d5d';
 import { initSystems } from '../js/systems.js?v=d2c408a419';
-import { initWeather } from '../js/weather.js?v=20261201-flags';
-import { initSpotify } from '../js/spotify.js?v=20261102-classic';
+import { initWeather } from '../js/weather.js?v=20261215-island';
+import { initSpotify } from '../js/spotify.js?v=20261215-island';
 import { initShelves } from '../js/shelves.js?v=20261102-media';
 import { shelves } from '../js/media-data.js?v=20261102-media';
 import { createScrambler } from '../js/text-scramble.js';
@@ -175,11 +175,29 @@ const statusFeed = (() => {
   return { every, subscribe(fn) { subs.push(fn); fn(last); } };
 })();
 
-// the pill under the nav follows the same track as the card
-const nowPill = document.getElementById('nowPill');
 const spotifyOpen = document.getElementById('spotifyOpen');
 // the card opens the library on any click or key; this link is the one exception
 for (const type of ['click', 'keydown']) spotifyOpen.addEventListener(type, (e) => e.stopPropagation());
+
+// ---- the island: the nav, and what is playing in it ------------------------
+// After iOS's Dynamic Island. While a track plays the nav holds its cover and a
+// waveform; a tap on either opens it into the track, and a new track opens it by
+// itself for a moment. It follows the same track as the card (spotify.js).
+const island = document.querySelector('.island');
+const byId = (id) => document.getElementById(id);
+const islandSheet = byId('islandLive');
+const islandToggles = [...island.querySelectorAll('[data-island]')];
+const islandProgress = byId('islandProgress');
+const islandOpenLink = byId('islandOpen');
+let clock = null;      // { start, total }: performance.now() at 0:00, and the length in s
+let peeking = false;   // opened by a new track, not by the visitor: it closes itself
+let peekTimer = 0;
+let tickTimer = 0;
+let openedAt = 0;      // scrollY when it opened; scrolling well away closes it
+let peekWaiting = false;
+
+const isOpen = () => island.classList.contains('is-open');
+const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const readAlong = (el) => {
   el.classList.remove('is-long');
   const over = el.offsetWidth - el.parentElement.clientWidth;
@@ -188,16 +206,184 @@ const readAlong = (el) => {
   el.style.setProperty('--secs', `${(over / 26 + 2.5).toFixed(1)}s`);
   el.classList.add('is-long');
 };
-window.addEventListener('lucya:track', ({ detail: track }) => {
-  nowPill.classList.toggle('is-on', !!track);
-  if (!track) return;
-  nowPill.hidden = false;
-  nowPill.title = `${track.title} · ${track.artist || ''}`;
-  document.getElementById('nowPillCover').src = track.cover || 'images/profile/sociallinks/spotify_color.svg';
-  document.getElementById('nowPillTitle').textContent = track.title;
-  document.getElementById('nowPillArtist').textContent = track.artist || '';
-  requestAnimationFrame(() => ['nowPillTitle', 'nowPillArtist'].forEach((id) => readAlong(document.getElementById(id))));
+const tick = () => {
+  if (!clock) return;
+  const e = Math.min(clock.total, Math.max(0, (performance.now() - clock.start) / 1000));
+  byId('islandElapsed').textContent = fmtClock(e);
+  byId('islandLeft').textContent = `-${fmtClock(clock.total - e)}`;
+};
+const runProgress = () => {
+  if (!clock) return;
+  islandProgress.style.setProperty('--dur', `${clock.total}s`);
+  islandProgress.style.setProperty('--delay', `${-(performance.now() - clock.start) / 1000}s`);
+  islandProgress.classList.remove('is-run');
+  void islandProgress.offsetWidth;
+  islandProgress.classList.add('is-run');
+};
+
+function setIsland(open, peek = false) {
+  open = open && island.classList.contains('is-live');
+  const was = isOpen();
+  clearTimeout(peekTimer);
+  // the visitor opened it: a new track leaves it to them
+  if (open && peek && was && !peeking) return;
+  peeking = open && peek;
+  if (peeking) peekTimer = setTimeout(() => setIsland(false), 4500);
+  if (open === was) return;
+  island.classList.toggle('is-open', open);
+  islandSheet.inert = !open;
+  islandToggles.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+  clearInterval(tickTimer);
+  if (!open) return;
+  openedAt = scrollY;
+  tick();
+  runProgress();
+  tickTimer = setInterval(tick, 1000);
+  requestAnimationFrame(() => ['islandTitle', 'islandArtist'].forEach((id) => readAlong(byId(id))));
+}
+
+// a new track shows itself, once the page is up and someone is looking
+const peekIsland = () => {
+  if (document.hidden) return;
+  if (!document.body.classList.contains('is-ready')) { peekWaiting = true; return; }
+  setIsland(true, true);
+};
+// after the island itself has come in (concept.css: 2.8s + 1.2s)
+window.addEventListener('lucya:ready', () => {
+  if (peekWaiting) setTimeout(peekIsland, REDUCED ? 600 : 4300);
+  peekWaiting = false;
 });
+
+// the waveform and the progress take the cover's most vivid colour, lifted for the dark
+const rgbToHsl = (r, g, b) => {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+};
+const tintIsland = (src) => {
+  island.style.removeProperty('--art');
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 12;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, 12, 12);
+      const px = g.getImageData(0, 0, 12, 12).data;
+      let best = null, score = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        const max = Math.max(px[i], px[i + 1], px[i + 2]), min = Math.min(px[i], px[i + 1], px[i + 2]);
+        const sc = max ? ((max - min) / max) * (max / 255) : 0;
+        if (sc > score) { score = sc; best = [px[i], px[i + 1], px[i + 2]]; }
+      }
+      // a grey cover keeps the white waveform, as on iOS
+      if (!best || score < 0.18) return;
+      const [h, s, l] = rgbToHsl(...best);
+      island.style.setProperty('--art', `hsl(${h.toFixed(0)} ${(Math.min(s, 0.85) * 100).toFixed(0)}% ${(Math.min(0.78, Math.max(0.62, l)) * 100).toFixed(0)}%)`);
+    } catch { /* a cover without CORS stays white */ }
+  };
+  img.src = src;
+};
+
+// the chip hangs at a fixed depth under the bar, so the opening island grows over it
+const islandBar = island.querySelector('.island__bar');
+new ResizeObserver(() => island.style.setProperty('--below', `${islandBar.offsetHeight + 10 + 8}px`)).observe(islandBar);
+
+// While nothing plays the chip shows the time and the weather where lucya is
+// (weather.js); music takes it over again, as the first activity does on iOS.
+let here = null;  // { place, tz, temp, glyph, text }
+let hereTimer = 0;
+const chip = island.querySelector('.island__chip');
+const swapChip = () => {
+  chip.classList.remove('is-swap');
+  void chip.offsetWidth;
+  chip.classList.add('is-swap');
+};
+const hereTime = (tz) => {
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  } catch { return null; }
+};
+function showHere() {
+  clearInterval(hereTimer);
+  const on = !!here && !island.classList.contains('is-live');
+  island.classList.toggle('is-here', on);
+  if (island.classList.contains('is-live')) return;
+  islandToggles.forEach((b) => { b.disabled = !on; b.removeAttribute('aria-expanded'); });
+  if (!on) return;
+  const draw = () => {
+    const time = hereTime(here.tz);
+    byId('islandGlyph').textContent = here.glyph;
+    byId('islandChipTitle').textContent = `${time ?? '--:--'} · ${here.temp}°`;
+    byId('islandChipArtist').textContent = here.place || '';
+    requestAnimationFrame(() => ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id))));
+    const say = `lucya's time and weather: ${time ?? ''}, ${here.temp}°C, ${here.text || ''}${here.place ? `, in ${here.place}` : ''}`;
+    islandToggles.forEach((b) => { b.setAttribute('aria-label', say); b.title = say; });
+  };
+  draw();
+  hereTimer = setInterval(draw, 10000);
+}
+window.addEventListener('lucya:weather', ({ detail }) => {
+  const first = !here && detail && !island.classList.contains('is-live');
+  here = detail;
+  if (first) swapChip();
+  showHere();
+});
+
+window.addEventListener('lucya:track', ({ detail: track }) => {
+  const was = island.classList.contains('is-live');
+  island.classList.toggle('is-live', !!track);
+  if (was !== !!track) swapChip();
+  if (!track) {
+    clock = null;
+    setIsland(false);
+    island.style.removeProperty('--art');
+    showHere();
+    return;
+  }
+  showHere();
+  islandToggles.forEach((b) => { b.disabled = false; b.setAttribute('aria-expanded', String(isOpen())); });
+  const cover = track.cover || 'images/profile/sociallinks/spotify_color.svg';
+  const name = `${track.title}${track.artist ? ` · ${track.artist}` : ''}`;
+  byId('islandCover').src = byId('islandBig').src = cover;
+  byId('islandTitle').textContent = track.title;
+  byId('islandArtist').textContent = track.artist || '';
+  byId('islandChipTitle').textContent = track.title;
+  byId('islandChipArtist').textContent = track.artist || '';
+  requestAnimationFrame(() => ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id))));
+  islandToggles.forEach((b) => { b.setAttribute('aria-label', `Now playing: ${name}`); b.title = name; });
+  islandOpenLink.hidden = !track.url;
+  if (track.url) islandOpenLink.href = track.url;
+  tintIsland(cover);
+  if (isOpen()) requestAnimationFrame(() => ['islandTitle', 'islandArtist'].forEach((id) => readAlong(byId(id))));
+  peekIsland();
+});
+window.addEventListener('lucya:clock', ({ detail }) => {
+  clock = detail;
+  if (isOpen()) { tick(); runProgress(); }
+});
+
+// a tap opens the track; without one it goes to the weather's own card
+islandToggles.forEach((b) => b.addEventListener('click', () => {
+  if (island.classList.contains('is-live')) setIsland(!isOpen());
+  else byId('wxMetric')?.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
+}));
+// the chip measures its title again once it has grown into its room
+island.querySelector('.island__chip').addEventListener('transitionend', (e) => {
+  if (e.propertyName === 'max-width') ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id)));
+});
+// a hand on it holds a peek open; it goes a little after the hand does
+island.addEventListener('pointerenter', () => clearTimeout(peekTimer));
+island.addEventListener('pointerleave', () => { if (peeking) peekTimer = setTimeout(() => setIsland(false), 1800); });
+island.addEventListener('focusin', () => clearTimeout(peekTimer));
+document.addEventListener('pointerdown', (e) => { if (isOpen() && !island.contains(e.target)) setIsland(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) setIsland(false); });
+addEventListener('scroll', () => { if (isOpen() && Math.abs(scrollY - openedAt) > 140) setIsland(false); }, { passive: true });
+byId('islandLive').querySelector('.island__media').addEventListener('click', () => setIsland(false));
 
 const scrambleTo = createScrambler(!!window.LUCYA_LITE);
 initHaptics();
@@ -387,9 +573,8 @@ fetch(`${GALLERY}/api/album/japan_2026`, { mode: 'cors' })
 // ---- nav: follows the page -------------------------------------------------
 // On a phone the bar is wider than the screen; it brings the current section
 // into view by itself instead of leaving that to a sideways swipe.
-const island = document.querySelector('.island');
 const islandLinks = island.querySelector('.island__links');
-const navLinks = new Map([...island.querySelectorAll('a[href^="#"]:not(.island__home)')]
+const navLinks = new Map([...islandLinks.querySelectorAll('a[href^="#"]')]
   .map((a) => [document.querySelector(a.getAttribute('href')), a]).filter(([el]) => el));
 
 function markCurrent(link) {

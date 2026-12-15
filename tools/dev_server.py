@@ -5,8 +5,13 @@ refuses connections on a cold load, when the page asks for dozens of files at on
 
 /status.json is written by the CheckMK puller in production. Here it comes from
 tools/status.test.json, stamped with the current time so the page reads it as live.
+/nowplaying.json is written by the Spotify puller; here it plays the tracks of
+tools/nowplaying.test.json in turn, TRACK_S each, so the island shows a track change.
+/weather.json, from server/weather.py, comes from tools/weather.test.json. Set
+NOWPLAYING_OFF=1 to see the island without music, with the time and weather.
 """
 import json
+import os
 import sys
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -14,6 +19,34 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 STATUS = Path(__file__).with_name("status.test.json")
+NOWPLAYING = Path(__file__).with_name("nowplaying.test.json")
+WEATHER = Path(__file__).with_name("weather.test.json")
+TRACK_S = 75
+
+
+def stamped(path):
+    def feed():
+        data = json.loads(path.read_text("utf8"))
+        data["ts"] = int(time.time())
+        return data
+    return feed
+
+
+def nowplaying_feed():
+    feed = json.loads(NOWPLAYING.read_text("utf8"))
+    if os.environ.get("NOWPLAYING_OFF"):
+        feed["playing"] = False
+    now = time.time()
+    tracks = feed.pop("tracks")
+    track = dict(tracks[int(now // TRACK_S) % len(tracks)])
+    track["duration_ms"] = TRACK_S * 1000
+    track["progress_ms"] = int(now % TRACK_S * 1000)
+    feed["track"] = track
+    feed["ts"] = int(now)
+    return feed
+
+
+FEEDS = {"/status.json": stamped(STATUS), "/weather.json": stamped(WEATHER), "/nowplaying.json": nowplaying_feed}
 
 
 class Server(ThreadingHTTPServer):
@@ -22,11 +55,10 @@ class Server(ThreadingHTTPServer):
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        if urlsplit(self.path).path != "/status.json":
+        feed = FEEDS.get(urlsplit(self.path).path)
+        if not feed:
             return super().do_GET()
-        feed = json.loads(STATUS.read_text("utf8"))
-        feed["ts"] = int(time.time())
-        body = json.dumps(feed).encode()
+        body = json.dumps(feed()).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))

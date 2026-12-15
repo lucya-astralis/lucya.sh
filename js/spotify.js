@@ -522,6 +522,8 @@ export function initSpotify(scrambleTo) {
         counterEl.textContent = 'LIVE';
       }
       const apply = () => {
+        // the island's progress runs on the same clock as the card's
+        window.dispatchEvent(new CustomEvent('lucya:clock', { detail: { start: liveBase, total: liveTotal } }));
         if (totalEl) totalEl.textContent = fmtTime(liveTotal);
         syncProgress((performance.now() - liveBase) / 1000);
         if (cardInView && !document.hidden) startLiveElapsed();

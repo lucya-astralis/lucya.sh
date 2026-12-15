@@ -36,7 +36,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=ca83f6e912" />
+<link rel="stylesheet" href="concept/concept.css?v=36caa7bd8e" />
 <script src="lite.js"></script>
 <script src="intro/gate.js?v=20261110-top"></script>
 
@@ -73,7 +73,7 @@
 </script>
 
 <!-- without scripts nothing lifts the boot screen or reveals the sections -->
-<noscript><style>.boot{ display:none; } .rise{ opacity:1; transform:none; } body:not(.is-ready) :is(.hero__word,.hero__foot,.island,.nowpill){ opacity:1; } .hero__planet,.hero__sat{ opacity:1; translate:none; transform:none; } .fleet > *,.metrics > *{ opacity:1; translate:none; }</style></noscript>
+<noscript><style>.boot{ display:none; } .rise{ opacity:1; transform:none; } body:not(.is-ready) :is(.hero__word,.hero__foot,.island){ opacity:1; } .hero__planet,.hero__sat{ opacity:1; translate:none; transform:none; } .fleet > *,.metrics > *{ opacity:1; translate:none; }</style></noscript>
 </head>
 <body>
 
@@ -82,24 +82,41 @@
   <div class="boot__spin"><i></i><i></i><i></i><i></i><i></i></div>
 </div>
 
+<!-- The nav is the island, after iOS's Dynamic Island. Its chip shows what plays, with the
+     cover and a waveform, and opens the island downward into the track; while nothing plays
+     it shows the time and the weather where lucya is. It hangs under the bar. -->
 <nav class="island" aria-label="Sections">
-  <a class="island__home" href="#top" aria-label="Top"><span></span></a>
-  <div class="island__links">
-    <a href="#about">About</a>
-    <a href="#telemetry">Live</a>
-    <a href="#inventory">Inventory</a>
-    <a href="#lid">Lid</a>
-    <a href="#spotify">Media</a>
-    <a href="#work">Links</a>
-    <a href="#buttons">Buttons</a>
-    <a href="#photos">Photos</a>
+  <div class="island__bar">
+    <a class="island__home" href="#top" aria-label="Top"><span></span></a>
+    <div class="island__links">
+      <a href="#about">About</a>
+      <a href="#telemetry">Live</a>
+      <a href="#inventory">Inventory</a>
+      <a href="#lid">Lid</a>
+      <a href="#spotify">Media</a>
+      <a href="#work">Links</a>
+      <a href="#buttons">Buttons</a>
+      <a href="#photos">Photos</a>
+    </div>
+    <button class="island__chip" type="button" data-island aria-expanded="false" aria-controls="islandLive" aria-label="Now playing" disabled><img id="islandCover" src="data:," alt="" /><span class="island__glyph" id="islandGlyph" aria-hidden="true"></span><span class="island__chiptext"><b><i id="islandChipTitle"></i></b><span><i id="islandChipArtist"></i></span></span><span class="island__wave"><i></i><i></i><i></i><i></i></span></button>
+  </div>
+  <div class="island__live" id="islandLive" inert>
+    <div class="island__sheet">
+      <div class="island__now">
+        <a class="island__media" href="#spotify" aria-label="Go to media">
+          <img id="islandBig" src="data:," alt="" />
+          <span class="island__meta"><b><i id="islandTitle"></i></b><span><i id="islandArtist"></i></span></span>
+        </a>
+        <a class="island__open" id="islandOpen" target="_blank" rel="noopener" aria-label="Open on Spotify" hidden><img src="images/profile/sociallinks/spotify.svg" alt="" width="18" height="18" /></a>
+      </div>
+      <div class="island__time">
+        <span id="islandElapsed">0:00</span>
+        <span class="island__progress" id="islandProgress"><i></i></span>
+        <span id="islandLeft">-0:00</span>
+      </div>
+    </div>
   </div>
 </nav>
-
-<a class="nowpill" id="nowPill" href="#spotify" hidden>
-  <img id="nowPillCover" src="data:," alt="" />
-  <span class="nowpill__text"><b><i id="nowPillTitle"></i></b><span><i id="nowPillArtist"></i></span></span>
-</a>
 
 <main id="top">
 
@@ -457,7 +474,7 @@
   </div>
 </footer>
 
-<script type="module" src="concept/concept.js?v=3a8dd1ad42"></script>
+<script type="module" src="concept/concept.js?v=734cea7379"></script>
 <script type="module" src="intro/loader.js?v=14ea98aecb"></script>
 </body>
 </html>

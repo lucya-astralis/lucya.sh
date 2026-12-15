@@ -97,20 +97,28 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
 .boot.is-fade .boot__panasonic,
 .boot.is-fade .boot__spin{ opacity:0; transition:opacity 1s ease; }
 
-/* ---- floating nav -------------------------------------------------------- */
+/* ---- floating nav: the island ------------------------------------------- */
+/* After iOS's Dynamic Island. Compact it is the nav; while something plays it grows a
+   cover on its left and a waveform on its right; open, it drops into what is playing.
+   It grows by its grid row (0fr to 1fr), so the height eases to whatever the sheet needs. */
 .island{
-  position:fixed; z-index:30; top:calc(18px + env(safe-area-inset-top)); left:50%;
-  transform:translateX(-50%);
-  display:flex; align-items:center; gap:2px;
+  --morph:.62s var(--spring);
+  /* centred by its margins, not by left:50%, which would leave it half the screen to grow in */
+  position:fixed; z-index:30; top:calc(18px + env(safe-area-inset-top)); inset-inline:0;
+  width:fit-content; margin-inline:auto;
+  display:grid; grid-template-rows:auto 0fr;
   max-width:calc(100vw - 24px);
   padding:5px;
-  border-radius:999px;
+  border-radius:24px;
   background:rgba(14,14,14,.72);
   box-shadow:inset 0 0 0 1px var(--faint);
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
   font-size:13px;
+  transition:grid-template-rows var(--morph), border-radius var(--morph), background .4s ease;
 }
+.island.is-open{ grid-template-rows:auto 1fr; border-radius:30px; background:rgba(8,8,8,.9); }
+.island__bar{ display:flex; align-items:center; gap:2px; min-width:0; }
 /* only the links scroll: the logo sits outside them, so neither a swipe nor Safari's
    bounce can move it, and they fade out before they reach it */
 .island__links{
@@ -149,35 +157,100 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
           mask:url("../images/logo/lucya_logo.svg") center / contain no-repeat;
 }
 
-/* what is playing right now, hanging under the nav; only while something does */
-.nowpill{
-  position:fixed; z-index:30; top:calc(68px + env(safe-area-inset-top)); left:50%;
-  display:flex; align-items:center; gap:9px;
-  max-width:min(250px,calc(100vw - 24px));
-  padding:4px 14px 4px 4px;
-  border-radius:999px;
-  background:rgba(14,14,14,.72);
+/* The chip hangs under the bar, as the pill did: the cover, the title and a waveform, or
+   without music the time and weather where lucya is. It sits at a fixed depth (--below,
+   set by concept.js from the bar), so when the island opens it grows down over the chip,
+   and the chip melts into it; closing, it comes back out as the island draws up.
+   The island's backdrop filter is the only one that reaches the page, so the chip is
+   darker instead of blurred. */
+.island__chip{
+  position:absolute; top:var(--below,calc(100% + 8px)); left:50%;
+  display:flex; align-items:center; gap:8px;
+  max-width:0; height:38px; padding:0; border:0; margin:0;
+  border-radius:999px; overflow:hidden;
+  background:rgba(14,14,14,.9);
   box-shadow:inset 0 0 0 1px var(--faint);
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-  font-size:12px; line-height:1.25;
-  opacity:0; transform:translate(-50%,-6px);
-  transition:opacity .5s var(--spring), transform .5s var(--spring);
+  color:inherit; cursor:pointer;
+  opacity:0; scale:.6; translate:-50% -10px; filter:blur(6px);
+  transition:max-width var(--morph), padding var(--morph), opacity .3s ease, scale var(--morph), translate var(--morph), filter .3s ease, background .4s var(--spring);
 }
-/* the bar is taller on a phone (above), so the pill hangs lower there */
-@media (max-width:560px){ .nowpill{ top:calc(78px + env(safe-area-inset-top)); } }
-.nowpill[hidden]{ display:none; }
-.nowpill:not(.is-on){ pointer-events:none; }
-.nowpill.is-on{ opacity:1; transform:translate(-50%,0); }
-.nowpill img{ flex:none; width:30px; height:30px; border-radius:50%; object-fit:cover; background:#111; }
-.nowpill__text{ display:flex; flex-direction:column; min-width:0; }
-.nowpill__text b,.nowpill__text span{ display:block; overflow:hidden; white-space:nowrap; }
-.nowpill__text i{ display:inline-block; font-style:normal; }
-/* too long for the pill: it reads along, rests at each end, and comes back */
-.nowpill__text i.is-long{ animation:nowpill-read var(--secs) ease-in-out infinite alternate; }
-@keyframes nowpill-read{ 0%,18%{ transform:none; } 82%,100%{ transform:translateX(var(--shift)); } }
-.nowpill__text b{ font-weight:500; }
-.nowpill__text span{ color:var(--dim); font-size:11px; }
+.island__chip:hover{ background:rgba(28,28,28,.92); }
+.island:is(.is-live,.is-here) .island__chip{
+  max-width:min(280px,calc(100vw - 24px)); padding:4px 12px 4px 4px;
+  opacity:1; scale:1; translate:-50% 0; filter:none;
+  transition-delay:0s,0s,.16s,0s,0s,.16s,0s;
+}
+/* open: the island has come down over it; it goes into the sheet, up and soft */
+.island.is-open .island__chip{
+  opacity:0; scale:.92; translate:-50% -14px; filter:blur(8px); pointer-events:none;
+  transition-delay:0s,0s,.12s,0s,0s,.1s,0s;
+}
+.island__chip img{ flex:none; width:30px; height:30px; border-radius:50%; object-fit:cover; background:#111; }
+/* the title beside the cover; it reads along when long */
+.island__chiptext{ display:flex; flex-direction:column; min-width:0; max-width:190px; text-align:left; font-size:12px; line-height:1.2; }
+.island__chiptext b,.island__chiptext span{ display:block; overflow:hidden; white-space:nowrap; }
+.island__chiptext b{ font-weight:500; color:var(--ink); }
+.island__chiptext span{ font-size:11px; color:var(--dim); }
+.island__chiptext i{ display:inline-block; font-style:normal; }
+.island__chiptext i.is-long{ animation:island-read var(--secs) ease-in-out infinite alternate; }
+/* without music: the weather's glyph where the cover was, and no waveform */
+.island__glyph{ flex:none; display:none; place-items:center; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.08); font-size:14px; line-height:1; color:var(--ink); }
+.island:not(.is-live) .island__chip img,.island:not(.is-live) .island__wave{ display:none; }
+.island:not(.is-live) .island__glyph{ display:grid; }
+.island__chip.is-swap .island__chiptext,.island__chip.is-swap :is(img,.island__glyph){ animation:island-swap .45s ease; }
+@keyframes island-swap{ from{ opacity:0; filter:blur(4px); } }
+.island__wave{ flex:none; display:flex; align-items:center; gap:2.5px; height:100%; }
+/* the waveform takes the cover's colour, as iOS's does (concept.js sets --art) */
+.island__wave i{
+  width:3px; height:16px; border-radius:2px; flex:none;
+  background:var(--art,var(--ink));
+  transform:scaleY(.3);
+  transition:background .6s ease;
+}
+.island.is-live .island__wave i{ animation:island-wave .9s ease-in-out infinite alternate; }
+.island.is-live .island__wave i:nth-child(2){ animation-duration:.62s; animation-delay:-.3s; }
+.island.is-live .island__wave i:nth-child(3){ animation-duration:.78s; animation-delay:-.55s; }
+.island.is-live .island__wave i:nth-child(4){ animation-duration:.55s; animation-delay:-.15s; }
+@keyframes island-wave{ from{ transform:scaleY(.25); } to{ transform:scaleY(1); } }
+
+/* open: the sheet. contain keeps it from widening the island: the bar sets the width */
+.island__live{ min-height:0; overflow:hidden; contain:inline-size; }
+.island__sheet{
+  padding:12px 6px 6px;
+  opacity:0; scale:.94; filter:blur(8px);
+  transform-origin:50% 0;
+  transition:opacity .25s ease, scale var(--morph), filter .3s ease;
+}
+.island.is-open .island__sheet{ opacity:1; scale:1; filter:none; transition-delay:.08s; }
+.island__now{ display:flex; align-items:center; gap:10px; }
+.island a.island__media{
+  flex:1; min-width:0; display:flex; align-items:center; gap:12px;
+  padding:0; border-radius:12px; color:var(--ink); background:none;
+}
+.island__media img{ flex:none; width:54px; height:54px; border-radius:12px; object-fit:cover; background:#111; }
+.island__meta{ display:flex; flex-direction:column; gap:2px; min-width:0; line-height:1.3; }
+.island__meta b,.island__meta span{ display:block; overflow:hidden; white-space:nowrap; }
+.island__meta b{ font-size:15px; font-weight:500; }
+.island__meta span{ font-size:13px; color:var(--dim); }
+.island__meta i{ display:inline-block; font-style:normal; }
+/* too long for the sheet: it reads along, rests at each end, and comes back */
+.island__meta i.is-long{ animation:island-read var(--secs) ease-in-out infinite alternate; }
+@keyframes island-read{ 0%,18%{ transform:none; } 82%,100%{ transform:translateX(var(--shift)); } }
+.island a.island__open{ flex:none; display:grid; place-items:center; width:36px; height:36px; padding:0; background:rgba(255,255,255,.07); }
+.island a.island__open:hover{ background:rgba(255,255,255,.14); }
+.island__open[hidden]{ display:none; }
+.island__time{
+  display:grid; grid-template-columns:4ch 1fr 5ch; align-items:center; gap:10px;
+  margin-top:14px; padding-inline:2px;
+  font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums;
+}
+.island__time span:last-child{ text-align:right; }
+/* progress is a CSS animation started mid-way (negative delay), not a per-frame write:
+   the island is backdrop-filtered, and every write would repaint it */
+.island__progress{ height:5px; border-radius:3px; background:rgba(255,255,255,.14); overflow:hidden; }
+.island__progress i{ display:block; height:100%; background:var(--art,var(--ink)); transform-origin:left; transform:scaleX(0); transition:background .6s ease; }
+.island__progress.is-run i{ animation:island-progress var(--dur) linear var(--delay) forwards; }
+@keyframes island-progress{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
 
 /* ---- hero ---------------------------------------------------------------- */
 .hero{
@@ -215,10 +288,10 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
 .hero__planet{ opacity:0; translate:0 9%; transition:opacity 1.3s ease, translate 3.4s var(--calm); }
 /* The hero comes up in order once the boot has gone: the planet first, the name from
    behind it once it is solid, then what is said about it. */
-body:not(.is-ready) :is(.hero__word,.hero__foot,.island,.nowpill){ opacity:0; }
+body:not(.is-ready) :is(.hero__word,.hero__foot,.island){ opacity:0; }
 body.is-ready .hero__word{ --from:34%; animation:hero-up 1.8s var(--calm) 1.35s backwards; }
 body.is-ready .hero__foot{ animation:hero-up 1.4s var(--calm) 2.3s backwards; }
-body.is-ready :is(.island,.nowpill){ --from:0; animation:hero-up 1.2s ease 2.8s backwards; }
+body.is-ready .island{ --from:0; animation:hero-up 1.2s ease 2.8s backwards; }
 @keyframes hero-up{ from{ opacity:0; translate:0 var(--from,18px); } }
 .hero__planet.is-risen{ opacity:1; translate:0 0; }
 .hero.is-still .hero__planet{ display:none; }
@@ -1115,8 +1188,10 @@ html.lite .mstage__glow{ display:none; }
   .hero__planet{ translate:none; transition:none; }
   .hero__sat{ translate:none; transform:none; transition:none; }
   .hero__craft{ animation:none; }
-  .nowpill__text b,.nowpill__text span{ text-overflow:ellipsis; }
-  .nowpill__text i{ display:inline; animation:none !important; }
+  .island__meta b,.island__meta span,.island__chiptext b,.island__chiptext span{ text-overflow:ellipsis; }
+  .island__meta i,.island__chiptext i{ display:inline; animation:none !important; }
+  .island,.island *{ transition-duration:.01s !important; }
+  .island__wave i{ animation:none !important; transform:scaleY(.6); }
   .boot,.boot *{ transition:none !important; }
-  body.is-ready :is(.hero__word,.hero__foot,.island,.nowpill){ animation:none; }
+  body.is-ready :is(.hero__word,.hero__foot,.island){ animation:none; }
 }
