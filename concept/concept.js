@@ -456,8 +456,6 @@ function paintFleet() {
   $('fleetSvc').textContent = `${ok} / ${services}`;
   $('fleetHostsBar').style.transform = `scaleX(${percent(up, hosts) / 100})`;
   $('fleetSvcBar').style.transform = `scaleX(${percent(ok, services) / 100})`;
-  $('fleetAlerts').textContent = warn || crit ? `${crit} crit · ${warn} warn` : '0';
-  $('fleetAge').textContent = age < 60 ? `${age}s ago` : age < 3600 ? `${Math.floor(age / 60)}m ago` : `${Math.floor(age / 3600)}h ago`;
   $('fleetTag').textContent = stale ? 'Checkmk · stale' : 'Checkmk · live';
   $('fleetSummary').textContent = stale ? 'Telemetry outdated.' : healthy ? 'All systems operational.' : 'Systems require attention.';
   for (const h of fleet.hosts || []) {

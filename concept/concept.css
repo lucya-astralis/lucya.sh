@@ -424,11 +424,11 @@ section{ padding:clamp(88px,15vh,190px) var(--gutter); }
 .telemetry{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:clamp(24px,4vw,72px); align-items:end; padding-block:clamp(56px,10vh,110px); }
 .telemetry h2{ font-size:clamp(26px,3vw,44px); }
 .fleet__more{ display:inline-block; margin-top:12px; font:400 12px/1.4 "JetBrains Mono",monospace; color:var(--champagne); }
-.fleet{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2.4vw,36px); }
+.fleet{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(16px,2.4vw,36px); }
 .fleet__stat{ display:flex; flex-direction:column; gap:6px; min-width:0; }
 .fleet__stat span,.metric > span{ font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
 .fleet__stat b{ font-size:clamp(24px,2.6vw,38px); line-height:1.05; font-weight:500; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-.fleet__stat em,.metric em{ font:400 11px/1.5 "JetBrains Mono",monospace; font-style:normal; color:var(--dim); }
+.metric em{ font:400 11px/1.5 "JetBrains Mono",monospace; font-style:normal; color:var(--dim); }
 
 .metrics{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:clamp(16px,2.4vw,36px); padding-top:clamp(18px,2.4vh,26px); border-top:1px solid rgba(255,255,255,.09); }
 .metric{ display:flex; flex-direction:column; gap:6px; min-width:0; }
@@ -1035,11 +1035,11 @@ html.lite .mstage__glow{ display:none; }
     background:linear-gradient(170deg,#0d0d0e 0%,#050505 60%);
     box-shadow:0 0 0 1px rgba(255,255,255,.1);
   }
-  /* three rows, label against value: the same height as the card beside it, with nothing to pad */
-  .fleet{ grid-template-columns:minmax(0,1fr); align-content:space-between; }
+  /* two rows, label against value, spread over the height of the card beside it */
+  .fleet{ grid-template-columns:minmax(0,1fr); align-content:space-evenly; }
   .fleet__stat{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:6px 16px; }
   .metrics{ grid-template-columns:minmax(0,1fr); align-content:center; }
-  .fleet__stat .meter,.fleet__stat em{ grid-column:1 / -1; margin-top:0; }
+  .fleet__stat .meter{ grid-column:1 / -1; margin-top:0; }
 }
 @media (max-width:1100px){
   .manifest__row{ grid-template-columns:22px 42px minmax(0,1fr) 38px 34px; }
@@ -1074,7 +1074,6 @@ html.lite .mstage__glow{ display:none; }
   .telemetry{ grid-template-columns:minmax(0,1fr); }
   .metrics{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   .fleet{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .fleet__stat:last-child{ grid-column:1 / -1; }
     #wxMetric{ grid-column:1 / -1; }
   .rackview{ grid-template-columns:minmax(0,1fr); }
   .rackphoto{ position:static; }
@@ -1121,7 +1120,7 @@ html.lite .mstage__glow{ display:none; }
     padding:16px; border:0; border-radius:18px;
     background:rgba(255,255,255,.035); box-shadow:inset 0 0 0 1px var(--faint);
   }
-  .fleet__stat:last-child{ grid-column:auto; }
+  .fleet{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   .metrics > *{ grid-column:1 / -1; }
   .fleet__stat span,.metric > span{ font-size:10px; letter-spacing:.06em; }
   .fleet__stat b,.metric b{ font-size:21px; }
