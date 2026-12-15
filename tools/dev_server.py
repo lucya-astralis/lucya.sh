@@ -9,11 +9,14 @@ tools/status.test.json, stamped with the current time so the page reads it as li
 tools/nowplaying.test.json in turn, TRACK_S each, so the island shows a track change.
 /weather.json, from server/weather.py, comes from tools/weather.test.json. Set
 NOWPLAYING_OFF=1 to see the island without music, with the time and weather.
+TEST_DATE=2027-01-02 moves the clock to that day at the current time of day: the
+pages get a Date that runs that far ahead, and the feeds are stamped to match.
 """
 import json
 import os
 import sys
 import time
+from datetime import date, datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -24,10 +27,33 @@ WEATHER = Path(__file__).with_name("weather.test.json")
 TRACK_S = 75
 
 
+def clock_offset():
+    """Seconds from now to the same time of day on TEST_DATE, or 0."""
+    day = os.environ.get("TEST_DATE", "").strip()
+    if not day:
+        return 0
+    now = datetime.now()
+    target = datetime.combine(date.fromisoformat(day), now.time())
+    return (target - now).total_seconds()
+
+
+OFFSET = clock_offset()
+# runs before anything else on the page, so every Date and Date.now() sees the moved clock
+CLOCK_SHIM = (
+    "<script>(()=>{const off=%d,R=Date;"
+    "class D extends R{constructor(...a){super(...(a.length?a:[R.now()+off]));}static now(){return R.now()+off;}}"
+    "window.Date=D;})();</script>" % round(OFFSET * 1000)
+).encode()
+
+
+def clock():
+    return time.time() + OFFSET
+
+
 def stamped(path):
     def feed():
         data = json.loads(path.read_text("utf8"))
-        data["ts"] = int(time.time())
+        data["ts"] = int(clock())
         return data
     return feed
 
@@ -36,7 +62,7 @@ def nowplaying_feed():
     feed = json.loads(NOWPLAYING.read_text("utf8"))
     if os.environ.get("NOWPLAYING_OFF"):
         feed["playing"] = False
-    now = time.time()
+    now = clock()
     tracks = feed.pop("tracks")
     track = dict(tracks[int(now // TRACK_S) % len(tracks)])
     track["duration_ms"] = TRACK_S * 1000
@@ -55,7 +81,10 @@ class Server(ThreadingHTTPServer):
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        feed = FEEDS.get(urlsplit(self.path).path)
+        path = urlsplit(self.path).path
+        feed = FEEDS.get(path)
+        if OFFSET and (path.endswith("/") or path.endswith(".html")):
+            return self.send_html(path)
         if not feed:
             return super().do_GET()
         body = json.dumps(feed()).encode()
@@ -67,6 +96,23 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 
+    def send_html(self, path):
+        file = Path(self.translate_path(path))
+        if file.is_dir():
+            file = file / "index.html"
+        if not file.is_file():
+            return super().do_GET()
+        body = file.read_bytes().replace(b"<head>", b"<head>" + CLOCK_SHIM, 1)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+
+if OFFSET:
+    print(f"clock moved to {os.environ['TEST_DATE']} ({OFFSET / 86400:+.2f} days)", flush=True)
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8069
 bind = sys.argv[2] if len(sys.argv) > 2 else "0.0.0.0"
 Server((bind, port), Handler).serve_forever()

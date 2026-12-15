@@ -1,9 +1,9 @@
 import { rackData } from '../js/systems-data.js?v=6064f53d5d';
 import { initSystems } from '../js/systems.js?v=d2c408a419';
-import { initWeather } from '../js/weather.js?v=20261215-island';
+import { initWeather, skyIcon } from '../js/weather.js?v=20261216-sky2';
 import { initSpotify } from '../js/spotify.js?v=20261215-island';
 import { initShelves } from '../js/shelves.js?v=20261102-media';
-import { shelves } from '../js/media-data.js?v=20261102-media';
+import { shelves } from '../js/media-data.js?v=20261216-media';
 import { createScrambler } from '../js/text-scramble.js';
 import { haptic, initHaptics } from '../js/haptics.js?v=c88ff05f68';
 import { buttons, concordia, friends } from './buttons.js?v=20261110-sc';
@@ -291,11 +291,14 @@ const tintIsland = (src) => {
 
 // the chip hangs at a fixed depth under the bar, so the opening island grows over it
 const islandBar = island.querySelector('.island__bar');
-new ResizeObserver(() => island.style.setProperty('--below', `${islandBar.offsetHeight + 10 + 8}px`)).observe(islandBar);
+new ResizeObserver(() => {
+  island.style.setProperty('--below', `${islandBar.offsetHeight + 10 + 8}px`);
+  island.style.setProperty('--bar-h', `${islandBar.offsetHeight}px`);
+}).observe(islandBar);
 
 // While nothing plays the chip shows the time and the weather where lucya is
 // (weather.js); music takes it over again, as the first activity does on iOS.
-let here = null;  // { place, tz, temp, glyph, text }
+let here = null;  // { place, tz, temp, code, day, text }
 let hereTimer = 0;
 const chip = island.querySelector('.island__chip');
 const swapChip = () => {
@@ -317,7 +320,7 @@ function showHere() {
   if (!on) return;
   const draw = () => {
     const time = hereTime(here.tz);
-    byId('islandGlyph').textContent = here.glyph;
+    byId('islandGlyph').innerHTML = skyIcon(here.code, here.day);
     byId('islandChipTitle').textContent = `${time ?? '--:--'} · ${here.temp}°`;
     byId('islandChipArtist').textContent = here.place || '';
     requestAnimationFrame(() => ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id))));
@@ -453,8 +456,6 @@ function paintFleet() {
   $('fleetSvc').textContent = `${ok} / ${services}`;
   $('fleetHostsBar').style.transform = `scaleX(${percent(up, hosts) / 100})`;
   $('fleetSvcBar').style.transform = `scaleX(${percent(ok, services) / 100})`;
-  $('fleetAlerts').textContent = warn || crit ? `${crit} crit · ${warn} warn` : '0';
-  $('fleetAge').textContent = age < 60 ? `${age}s ago` : age < 3600 ? `${Math.floor(age / 60)}m ago` : `${Math.floor(age / 3600)}h ago`;
   $('fleetTag').textContent = stale ? 'Checkmk · stale' : 'Checkmk · live';
   $('fleetSummary').textContent = stale ? 'Telemetry outdated.' : healthy ? 'All systems operational.' : 'Systems require attention.';
   for (const h of fleet.hosts || []) {
