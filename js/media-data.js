@@ -25,6 +25,7 @@ export const shelves = [
     id: 'shows',
     label: 'TV shows',
     items: [
+      { title: 'The Orbital Children', cover: SHOW_DIR + 'orbitalchildren.jpg' },
       { title: 'Frieren', cover: SHOW_DIR + 'frieren.jpg' },
       { title: 'Foundation', cover: SHOW_DIR + 'foundation.jpg' },
       { title: 'Dr. Stone', cover: SHOW_DIR + 'drstone.jpg' },
