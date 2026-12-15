@@ -1,5 +1,26 @@
 import { pad2 } from './utils.js';
 
+// the weather as one drawn icon, not a text glyph: those come from whatever font has them,
+// each its own size and height, so none sits where it should beside the text or in a circle
+const SKY = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+  moon: '<path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1Z"/>',
+  cloud: '<path d="M7.2 18.5h9.6a4.2 4.2 0 0 0 .5-8.37 5.8 5.8 0 0 0-11.1 1.6A3.4 3.4 0 0 0 7.2 18.5Z"/>',
+  fog: '<path d="M4 8h16M3 12h18M5 16h14"/>',
+  snow: '<path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5"/>',
+  storm: '<path d="M13.5 2.5 6 13.2h5.2L10.4 21.5 18 10.8h-5.2l.7-8.3Z"/>',
+  rain: '<path d="M7.2 14.5h9.6a4.2 4.2 0 0 0 .5-8.37 5.8 5.8 0 0 0-11.1 1.6A3.4 3.4 0 0 0 7.2 14.5Z"/><path d="M8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/>',
+  calm: '<circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+};
+const skyOf = (code, day) => (code === 0 || code === 1 ? (day ? 'sun' : 'moon')
+  : code === 2 || code === 3 ? 'cloud'
+  : code === 45 || code === 48 ? 'fog'
+  : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow'
+  : code >= 95 ? 'storm'
+  : code >= 51 ? 'rain'
+  : 'calm');
+export const skyIcon = (code, day) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SKY[skyOf(code, day)]}</svg>`;
+
 export function initWeather() {
   // ---------- WEATHER : /weather.json from server/weather.py ------
   // One KPI card says where I am right now (WEATHER_PLACE on the server)
@@ -12,17 +33,6 @@ export function initWeather() {
   const WX_POLL_MS = 10 * 60 * 1000;
   const WX_STALE_S = 3 * 3600;
 
-  // U+FE0E keeps these as text glyphs instead of colour emoji
-  const glyph = (code, day) => {
-    const g = code === 0 || code === 1 ? (day ? '☀' : '☾')
-      : code === 2 || code === 3 ? '☁'
-      : code === 45 || code === 48 ? '≋'
-      : (code >= 71 && code <= 77) || code === 85 || code === 86 ? '❄'
-      : code >= 95 ? 'ϟ'
-      : code >= 51 ? '☂'
-      : '·';
-    return g + '︎';
-  };
   const num = v => typeof v === 'number' && Number.isFinite(v);
   const deg = v => `${Math.round(v)}°`;
 
@@ -75,7 +85,7 @@ export function initWeather() {
   const render = () => {
     // the island shows it too while no music plays (concept.js)
     window.dispatchEvent(new CustomEvent('lucya:weather', {
-      detail: wx && wx.tz ? { place: wx.place, tz: wx.tz, temp: Math.round(wx.temp_c), glyph: glyph(wx.code, wx.is_day), text: wx.text } : null
+      detail: wx && wx.tz ? { place: wx.place, tz: wx.tz, temp: Math.round(wx.temp_c), code: wx.code, day: !!wx.is_day, text: wx.text } : null
     }));
     if (!wx) {
       $('wxPlace').textContent = "I'M IN · -";
@@ -90,7 +100,8 @@ export function initWeather() {
     }
     const t = wx.today || {};
     $('wxPlace').textContent = `I'M IN · ${String(wx.place || '-').toUpperCase()}`;
-    $('wxNow').textContent = `${glyph(wx.code, wx.is_day)} ${Math.round(wx.temp_c)}°C ${String(wx.text || '').toUpperCase()}`;
+    $('wxNow').innerHTML = `${skyIcon(wx.code, wx.is_day)}<span></span>`;
+    $('wxNow').lastChild.textContent = `${Math.round(wx.temp_c)}°C ${String(wx.text || '').toUpperCase()}`;
     $('wxRange').textContent = num(t.min_c) && num(t.max_c) ? `L ${deg(t.min_c)} / H ${deg(t.max_c)}` : '- / -';
     $('wxSun').textContent = t.sunrise && t.sunset ? `SUN ${t.sunrise}–${t.sunset}` : 'SUN -';
     $('wxSky').style.background = sky(t.sunrise, t.sunset);

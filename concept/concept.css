@@ -109,7 +109,9 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
   display:grid; grid-template-rows:auto 0fr;
   max-width:calc(100vw - 24px);
   padding:5px;
-  border-radius:24px;
+  /* round about the logo's pill, 5px in: half the bar's height (--bar-h, from concept.js) and the padding */
+  --top-r:calc(var(--bar-h,35px) / 2 + 5px);
+  border-radius:var(--top-r);
   background:rgba(14,14,14,.72);
   box-shadow:inset 0 0 0 1px var(--faint);
   backdrop-filter:blur(18px);
@@ -117,7 +119,8 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
   font-size:13px;
   transition:grid-template-rows var(--morph), border-radius var(--morph), background .4s ease;
 }
-.island.is-open{ grid-template-rows:auto 1fr; border-radius:30px; background:rgba(8,8,8,.9); }
+/* open, only the new bottom corners grow; the top ones stay with the pill they hold */
+.island.is-open{ grid-template-rows:auto 1fr; border-radius:var(--top-r) var(--top-r) 30px 30px; background:rgba(8,8,8,.9); }
 .island__bar{ display:flex; align-items:center; gap:2px; min-width:0; }
 /* only the links scroll: the logo sits outside them, so neither a swipe nor Safari's
    bounce can move it, and they fade out before they reach it */
@@ -194,7 +197,10 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
 .island__chiptext i{ display:inline-block; font-style:normal; }
 .island__chiptext i.is-long{ animation:island-read var(--secs) ease-in-out infinite alternate; }
 /* without music: the weather's glyph where the cover was, and no waveform */
-.island__glyph{ flex:none; display:none; place-items:center; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.08); font-size:14px; line-height:1; color:var(--ink); }
+.island__glyph{ flex:none; display:none; place-items:center; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.08); color:var(--ink); }
+#wxNow{ display:flex; align-items:center; gap:7px; }
+#wxNow svg{ flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.island__glyph svg{ display:block; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .island:not(.is-live) .island__chip img,.island:not(.is-live) .island__wave{ display:none; }
 .island:not(.is-live) .island__glyph{ display:grid; }
 .island__chip.is-swap .island__chiptext,.island__chip.is-swap :is(img,.island__glyph){ animation:island-swap .45s ease; }
@@ -215,8 +221,10 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
 
 /* open: the sheet. contain keeps it from widening the island: the bar sets the width */
 .island__live{ min-height:0; overflow:hidden; contain:inline-size; }
+/* the island is 5px in and 30px round open; 13px more puts the content 18px in, where the
+   cover's 12px corners run parallel to the island's and nothing reaches into a corner */
 .island__sheet{
-  padding:12px 6px 6px;
+  padding:14px 13px 13px;
   opacity:0; scale:.94; filter:blur(8px);
   transform-origin:50% 0;
   transition:opacity .25s ease, scale var(--morph), filter .3s ease;
