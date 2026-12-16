@@ -132,7 +132,7 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
     started = true;
     near.disconnect();
     ahead.disconnect();
-    import('./rack/rack3d.js?v=1c36103a4e')
+    import('./rack/rack3d.js?v=23fa35747d')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
         rack3d = rack;

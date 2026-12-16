@@ -75,7 +75,9 @@ const LAMPS = {
 const VIEW = {
   fov: 30,
   yaw: 24,          // from the front, positive to the right
-  pitch: 26,        // above the middle of what it frames
+  pitch: 9,         // above the middle of a machine in question
+  wholePitch: 26,   // and above the middle of the whole stack, from higher up
+  turn: 30,         // how far either way the whole stack turns, sway and drag together
   // the whole stack is framed from the top of this one up: the dark 3U case and the
   // x3650 M3 under it, both in reserve, may drop under the frame's edge
   above: 'case3u',
@@ -108,7 +110,7 @@ const INTRO = INTRO_PARAM || 'pullback';
 // lamp, the biggest lamp that gets one; how hot the lamps run in the dark; how much of the
 // violet rim the dark keeps, so the stack is a shape in it and not nothing; how long a
 // lamp takes to catch
-const HALO = { dark: 1, lit: 0.35, size: [0.011, 0.045], grow: 4, biggest: 0.03, gap: 0.0015, most: 160, hot: 1.4, edge: 0.1, ramp: 0.5 };
+const HALO = { dark: 1, lit: 0, size: [0.011, 0.045], grow: 4, biggest: 0.03, gap: 0.0015, most: 160, hot: 1.4, edge: 0.1, ramp: 0.5 };
 // The switch's power-on self test, which the pullback opens on: its power light comes on,
 // then a run of amber goes once across every port light from the left, green right
 // behind it, each light holding a moment (trail) after the run has passed; then all dark
@@ -1345,7 +1347,9 @@ function spots(m, dark = []) {
     if (boxes.length > HALO.most) return;
     for (const box of boxes) {
       box.getSize(size);
-      if (Math.max(size.x, size.y) <= HALO.biggest) out.push({ lamp, box });
+      // only lamps on the front half: a halo stands in front of its lamp along +z
+      const front = box.max.z > (m.box.min.z + m.box.max.z) / 2;
+      if (front && Math.max(size.x, size.y) <= HALO.biggest) out.push({ lamp, box });
     }
   });
   return out;
@@ -1423,21 +1427,22 @@ function selfTest(m, list, glows, scene) {
     return t < at ? 0 : clamp01(1 - (t - at) / POST.trail) ** 1.5;
   };
   let done = false;
-  return (t) => {
+  // seen: whether the stack is on stage (not a machine aside in its place)
+  return (t, seen) => {
     const over = t >= m.powerAt + HALO.ramp;
     if (over && done) return;
     done = over;
     for (const s of link) {
       const a = over ? 0 : run(t, POST.amber, s.u);
       const g = over ? 0 : run(t, POST.green, s.u);
-      s.cap.visible = a + g > 0.01;
+      s.cap.visible = seen && a + g > 0.01;
       s.cap.material.color.copy(amber).multiplyScalar(a).add(mix.copy(green).multiplyScalar(g));
       s.amberGlow.level = a;
       s.glow.level = over ? (s.unlit ? 0 : null) : g;
     }
     for (const s of others) {
       const on = !over && t >= POST.power ? 1 : 0;
-      s.cap.visible = on > 0;
+      s.cap.visible = seen && on > 0;
       s.cap.material.color.copy(white).multiplyScalar(on);
       s.glow.level = over ? null : on;
     }
@@ -1687,13 +1692,14 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
 
   // the camera eases from where it is to where it is meant to be
   let wholeDistance = 4;
-  const cam = { target: middle.clone(), distance: 4, sway: 1 };
-  const goal = { target: middle.clone(), distance: 4, sway: 1 };
+  const cam = { target: middle.clone(), distance: 4, sway: 1, pitch: VIEW.wholePitch };
+  const goal = { target: middle.clone(), distance: 4, sway: 1, pitch: VIEW.wholePitch };
   const aim = () => {
     if (shown) {
       goal.target.copy(shown.target);
       goal.distance = shown.distance;
       goal.sway = shown.view.sway;
+      goal.pitch = shown.view.pitch;
       allBtn.hidden = false;
       stage.classList.add('is-focus');
       return;
@@ -1705,10 +1711,12 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
       goal.distance = Math.max(VIEW.focusNear, fitDistance(m.front, front, camera.aspect, VIEW.focusMargin,
         VIEW.yaw - VIEW.sway, VIEW.yaw + VIEW.sway));
       goal.sway = VIEW.focusSway;
+      goal.pitch = VIEW.pitch;
     } else {
       goal.target.copy(middle);
       goal.distance = wholeDistance;
       goal.sway = 1;
+      goal.pitch = VIEW.wholePitch;
     }
     allBtn.hidden = !m;
     stage.classList.toggle('is-focus', !!m);
@@ -1732,6 +1740,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     cam.target.copy(goal.target);
     cam.distance = goal.distance;
     cam.sway = goal.sway;
+    cam.pitch = goal.pitch;
   };
   const swap = () => {
     if (swapping || wanted === shown) return;
@@ -1757,8 +1766,8 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     const lit = hover || focus;
     // the room's light: the violet rim first, then the key, the fill, the reflections
     // and the stage's own glow behind the canvas
-    const up = intro ? inOut(span(t, intro.light)) : 1;
-    const edge = intro ? HALO.edge + (1 - HALO.edge) * inOut(span(t, [intro.light[0] - 0.6, intro.light[0] + 1.2])) : 1;
+    const up = intro && !shown ? inOut(span(t, intro.light)) : 1;
+    const edge = intro && !shown ? HALO.edge + (1 - HALO.edge) * inOut(span(t, [intro.light[0] - 0.6, intro.light[0] + 1.2])) : 1;
     if (up !== room || intro) {
       lights[0][0].intensity = lights[0][1] * up;
       lights[1][0].intensity = lights[1][1] * edge;
@@ -1795,10 +1804,13 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     cam.target.lerp(goal.target, k);
     cam.distance += (goal.distance - cam.distance) * k;
     cam.sway += (goal.sway - cam.sway) * k;
+    cam.pitch += (goal.pitch - cam.pitch) * k;
     const sway = reduced ? 0 : Math.sin((t / VIEW.swaySeconds) * Math.PI * 2) * VIEW.sway * cam.sway;
     if (shown) shown.laptop.setLeds?.(t);
     let yaw = VIEW.yaw + sway + userYaw;
-    let pitch = shown ? shown.view.pitch : VIEW.pitch;
+    // the whole stack turns no further than it was fitted for (VIEW.turn)
+    if (!shown && !focus) yaw = Math.min(VIEW.yaw + VIEW.turn, Math.max(VIEW.yaw - VIEW.turn, yaw));
+    let pitch = cam.pitch;
     let distance = cam.distance;
     shotTarget.copy(cam.target);
     // the opening's close shot, eased into the whole: the distance by its ratio, so the
@@ -1815,7 +1827,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     camera.position.copy(shotTarget).addScaledVector(back, distance);
     camera.lookAt(shotTarget);
     // the halos: full in the dark, faint once the room is lit, each as bright as its lamp
-    post?.(t);
+    post?.(t, model.visible);
     if (glows.length) {
       const strength = HALO.dark + (HALO.lit - HALO.dark) * room;
       for (const { halo, lamp, level: own } of glows) {
@@ -1865,7 +1877,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   }
 
   // The whole view: as near as the framed box fits across the sway (VIEW.fit), looking
-  // down at VIEW.pitch, its top just under the frame's upper edge (VIEW.top): on a stage
+  // down at VIEW.wholePitch, its top just under the frame's upper edge (VIEW.top): on a stage
   // taller than the stack is wide, what is left over goes to the foot, and the low
   // machines drop out of the picture before there is empty room overhead. Worked out on a camera
   // of its own, the frame's height being what perspective makes of it.
@@ -1876,7 +1888,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   function placed(y, d) {
     probe.aspect = camera.aspect;
     probe.updateProjectionMatrix();
-    orbit(lift, VIEW.yaw, VIEW.pitch);
+    orbit(lift, VIEW.yaw, VIEW.wholePitch);
     probe.position.set(middle.x, y, middle.z).addScaledVector(lift, d);
     probe.lookAt(middle.x, y, middle.z);
     probe.updateMatrixWorld();
@@ -1890,7 +1902,8 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   }
   function frameWhole() {
     middle.y = centre;
-    const d = fitDistance(framed, middle, camera.aspect, VIEW.fit, VIEW.yaw - VIEW.sway, VIEW.yaw + VIEW.sway);
+    const d = fitDistance(framed, middle, camera.aspect, VIEW.fit, VIEW.yaw - VIEW.turn, VIEW.yaw + VIEW.turn,
+      VIEW.wholePitch);
     // the height that puts the top of the stack at VIEW.top: it sinks in the frame as the
     // camera goes up; whatever stage is left under it shows the stack's foot, as far as
     // it reaches
@@ -2014,6 +2027,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     }
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
     userYaw = drag.yaw + (e.clientX - drag.x) * VIEW.drag;
+    if (!shown && !focus) userYaw = Math.min(VIEW.turn + VIEW.sway, Math.max(-VIEW.turn - VIEW.sway, userYaw));
     if (!frameId) draw();
   });
   const drop = () => {
