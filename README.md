@@ -91,9 +91,17 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   machine off the rack), byte for byte; they are committed here and served as they are.
   How to build and export a model is in forma's README.
 - `concept/rack/rack3d.js`: the stack in 3D in place of the rack photo in #inventory. It
-  loads when the section comes near, builds the stack from the bottom up (the towers
-  beside it after the upper table's machines), powers it on
-  and then sways; a sideways drag turns it, and one press brings the photo back. It shows
+  loads when the section comes near and opens in the dark, close on the switch: its power
+  light, then its power-on self test, a run of amber and green right behind it once across
+  every jack's light (the ES-48-Lite's lights are one per jack in two colours, `led_link`
+  for 1000 Mbps, `led_link-100` for 100, `led_link-off` dark, as forma's `--speed` builds
+  them); then the rest of the stack's lamps and the towers' come on from the switch out,
+  the Surface boots verbosely (the kernel's lines, systemd's, a probe of each machine with
+  its state; `BOOT`) into the status screen, the camera pulls back to the whole while it is
+  still dark, and then the room's light comes up (`INTROS`, `POST`, `HALO`; halos glow
+  round the lamps in the dark). The whole view looks down from higher up, fitted to the
+  stack from the top of the 3U case up (`VIEW.above`), its top under the frame's edge. `?rackintro=crane` or `cascade` shows the other openings,
+  `?rackintro=build` the old build from the bottom up. Then it sways; a sideways drag turns it, and one press brings the photo back. It shows
   what the index beside it says, wired in `concept/concept.js` through events on
   #rackView: a machine picked in the index is turned to and lit while the rest dim (one
   outside the rack turns it back to the whole), one clicked in the stack is picked in the
@@ -114,7 +122,7 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   question marked, drawn on a canvas its display shows. `RACK_3D` in `concept/concept.js`
   or `?rack=photo` turns it off, `?rack=3d` forces it past Lite; `?rackt=4.5` holds the
   build at that second while tuning. Its timing, lamps, light, camera and screen are in
-  `STEPS`, `POWER`, `LAMPS`, `VIEW` and `SCREEN`. Reduced motion gets the finished stack
+  `STEPS`, `POWER`, `LAMPS`, `VIEW`, `SCREEN` and, for the openings, `INTROS`, `POST`, `HALO` and `BOOT`. Reduced motion gets the finished stack
   without the build, and cuts where it would move.
 - `tools/connectors.py`: the ports the laptop's sides take (`tools/laptop/ports.py`), built
   to the standards' sizes. The original moved to forma with the rack's models; this copy

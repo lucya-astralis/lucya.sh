@@ -1,6 +1,8 @@
 /* The stack from forma (models/ there) in place of the rack photo in #inventory: the two LACK
-   tables, everything under and on them and the two towers beside them come together
-   from the bottom up, power on, and then sway slowly; a sideways drag turns them. The photo stays underneath: it is
+   tables, everything under and on them and the two towers beside them, opened in the dark
+   close on the switch as it runs its self test, then lit and pulled back from (INTROS,
+   POST; ?rackintro=build has them come together from the bottom up instead), and then
+   swaying slowly; a sideways drag turns them. The photo stays underneath: it is
    what shows until the model is in, and one press brings it back.
 
    It shows what the elevation beside it says (concept.js wires the two): every machine's
@@ -15,15 +17,15 @@
 
    The model is stack.gltf beside this file, written by forma's models/export_web.py from
    models/stack.blend there and copied here by its npm run vendor: one node per machine, by name, fronts facing +z, metres.
-   Everything tunable is in STEPS, POWER, LAMPS, VIEW and SCREEN. */
+   Everything tunable is in STEPS, POWER, LAMPS, VIEW, SCREEN, INTROS, POST, HALO and BOOT. */
 import {
-  AgXToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Float32BufferAttribute, GLTFLoader, Matrix4,
+  AdditiveBlending, AgXToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Float32BufferAttribute, GLTFLoader, Matrix4,
   Mesh, MeshBasicMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, RoomEnvironment, SRGBColorSpace, Scene,
   Vector3, WebGLRenderer,
 } from '../../intro/vendor/three.bundle.min.js?v=3500c89a37';
 
 // the version belongs to the model: export_web.py prints it after every export
-const MODEL_URL = new URL('stack.gltf?v=9222e212d1', import.meta.url).href;
+const MODEL_URL = new URL('stack.gltf?v=2c1a9edaf2', import.meta.url).href;
 const DEG = Math.PI / 180;
 const ENV = 0.62;   // how strongly the room's reflection shows
 // ?rackt=2.5 holds the build at that second, to look at one moment of it while tuning
@@ -59,7 +61,7 @@ const FADE = 0.3;                 // of a step's length, spent coming out of not
 // then the lamps, one machine after the other from the bottom, each warming up over `ramp`
 const POWER = { at: 8.8, apart: 0.12, ramp: 0.35 };
 // lamps that come and go with traffic; the others just stay lit
-const BUSY = new Set(['led_drive', 'led_drive_status', 'led_link', 'led_activity']);
+const BUSY = new Set(['led_drive', 'led_drive_status', 'led_link', 'led_link-100', 'led_activity']);
 // What a machine shows in each power state (power()). On, everything as built; plugged in
 // but off, it keeps its supplies and its management panel lit and its power light
 // breathes, as the elevation's sleeping lights do; down when it should be up, only the
@@ -73,7 +75,14 @@ const LAMPS = {
 const VIEW = {
   fov: 30,
   yaw: 24,          // from the front, positive to the right
-  pitch: 9,         // above the middle of the stack
+  pitch: 9,         // above the middle of a machine in question
+  wholePitch: 26,   // and above the middle of the whole stack, from higher up
+  turn: 30,         // how far either way the whole stack turns, sway and drag together
+  // the whole stack is framed from the top of this one up: the dark 3U case and the
+  // x3650 M3 under it, both in reserve, may drop under the frame's edge
+  above: 'case3u',
+  top: 0.84,        // where the top of the stack lands, of the frame's half height
+  fit: 1.0,         // room round the framed box at its widest turn in the sway
   margin: 1.06,     // room around the stack at its widest turn
   sway: 16,         // how far it turns either way while idle, degrees
   swaySeconds: 28,  // one full sway
@@ -85,6 +94,110 @@ const VIEW = {
   focusSway: 0.5,
   settle: 3.2,      // how quickly the camera and the dimming follow, per second
   dim: 0.22,        // what the others keep of their colour and shine while one is in question
+};
+
+// The cinematic openings, in place of the build (INTRO, or ?rackintro=pullback|crane|cascade
+// to see another; ?rackintro=build is the build above). The stack stands from the first frame, in
+// the dark, the camera close on its front; its lamps come on, then the room's light, and
+// the camera pulls back to the whole (VIEW). Each is made for the stack once it is in:
+// powerAt(m, i) when machine m's lamps come on (i its place bottom up), shot(t, ctx) the
+// close camera at t ({ target, distance, yaw, pitch }), pull [from, to] the seconds the
+// camera takes from the shot to the whole, light [from, to] those the room's light takes
+// to come up (the violet rim first). Halos glow round the lamps, strongest in the dark.
+const INTRO_PARAM = new URLSearchParams(location.search).get('rackintro');
+const INTRO = INTRO_PARAM || 'pullback';
+// halos: how strong in the dark and once lit, their size (m) and how much bigger than the
+// lamp, the biggest lamp that gets one; how hot the lamps run in the dark; how much of the
+// violet rim the dark keeps, so the stack is a shape in it and not nothing; how long a
+// lamp takes to catch
+const HALO = { dark: 1, lit: 0, size: [0.011, 0.045], grow: 4, biggest: 0.03, gap: 0.0015, most: 160, hot: 1.4, edge: 0.1, ramp: 0.5 };
+// The switch's power-on self test, which the pullback opens on: its power light comes on,
+// then a run of amber goes once across every port light from the left, green right
+// behind it, each light holding a moment (trail) after the run has passed; then all dark
+// a moment before the links come up as they are. In seconds of the opening.
+const POST = {
+  node: 'es48lite',
+  power: 0.5,
+  amber: [1.0, 2.3],   // the run's start at the first port and the last
+  green: [1.4, 2.7],
+  trail: 0.3,
+  dark: 0.4,
+  colors: { amber: '#ffae2a', system: '#ffffff' },   // amber as the palette's led_link-100
+};
+const inOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+const span = (t, [a, b]) => clamp01((t - a) / (b - a));
+// a fixed shuffle, so the cascade comes on the same way every time
+const shuffled = (n, seed) => {
+  const order = [...Array(n).keys()];
+  let s = seed;
+  for (let i = n - 1; i > 0; i--) {
+    s = (s * 16807) % 2147483647;
+    const j = s % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+};
+const INTROS = {
+  // close on the middle of the stack, dead ahead; the lamps run up from the bottom, then
+  // the camera pulls straight back and swings round to the whole
+  // dead ahead on the switch, all of it in frame, drifting back a little while it runs its
+  // self test (POST); then the rest of the stack and the towers come on from the switch
+  // out, and the camera pulls straight back and swings round to the whole, still in the
+  // dark, before the room's light comes up
+  pullback: ({ byName, machines, camera }) => {
+    const sw = byName.get(POST.node);
+    const front = sw.front.getCenter(new Vector3());
+    const up = POST.green[1] + POST.trail + POST.dark;
+    const away = (m) => m.front.getCenter(new Vector3()).distanceTo(front);
+    const near = machines.filter((m) => m !== sw).sort((a, b) => away(a) - away(b));
+    const halfWidth = ((sw.front.max.x - sw.front.min.x) / 2) * 1.14;
+    return {
+      post: sw,
+      powerAt: (m) => (m === sw ? up : up - 0.2 + near.indexOf(m) * 0.1),
+      shot: (t) => {
+        const fit = halfWidth / (Math.tan((VIEW.fov / 2) * DEG) * Math.min(camera.aspect, 1.6));
+        return { target: front, distance: Math.max(0.75, fit) * (1 + 0.08 * inOut(span(t, [0, up]))), yaw: 0, pitch: 0 };
+      },
+      // the pull starts in the dark, so the whole stack and the towers beside it show as
+      // their lamps first; the room's light only comes up once it is all in frame
+      pull: [up + 0.4, up + 4.0],
+      light: [up + 4.6, up + 7.2],
+    };
+  },
+  // close on the Dell low in the stack, its power light breathing, looking a little up;
+  // the camera rises with the lamps as they come on up the stack, to the status screen
+  // on top, and there pulls back
+  crane: ({ target, box, byName }) => {
+    const low = byName.get('r720').front.getCenter(new Vector3());
+    const high = byName.get('ds918').front.getCenter(new Vector3());
+    const at = new Vector3();
+    const near = 0.5;
+    return {
+      powerAt: (m, i) => 0.6 + i * 0.24,
+      shot: (t) => {
+        const p = inOut(span(t, [0.5, 4.4]));
+        at.lerpVectors(low, high, p);
+        at.x = target.x;
+        at.z = target.z;
+        return { target: at, distance: box.max.z - target.z + near, yaw: 6 - 6 * p, pitch: -6 + 10 * p };
+      },
+      pull: [4.2, 8.4],
+      light: [4.4, 7.4],
+    };
+  },
+  // a macro of the switch's ports; its links wake first, then the rest of the stack comes
+  // on at random round it, flickering, and the camera drifts out and round
+  cascade: ({ box, byName, machines }) => {
+    const hero = byName.get('es48lite');
+    const front = hero.front.getCenter(new Vector3());
+    const order = shuffled(machines.length, 720);
+    return {
+      powerAt: (m) => (m === hero ? 0.7 : 1.9 + order.indexOf(machines.indexOf(m)) * 0.11),
+      shot: (t) => ({ target: front, distance: 0.26 + 0.08 * span(t, [0, 3.4]), yaw: -14, pitch: 4 }),
+      pull: [3.4, 8.8],
+      light: [3.9, 7.6],
+    };
+  },
 };
 
 // The Surface on the upper table is the rack's status screen: every machine the list
@@ -104,6 +217,44 @@ const SCREEN = {
   mono: '"JetBrains Mono", ui-monospace, monospace',
 };
 const WORD = { on: 'ONLINE', standby: 'ON DEMAND', off: 'RESERVE', down: 'DOWN' };
+// In an opening the status screen boots first, verbosely, from when the Surface gets power:
+// the kernel's lines, then systemd's, a probe of each machine in the rack with its state,
+// then the status screen. seconds: how long it takes, size the type, line its leading.
+const BOOT = {
+  seconds: 3.2,
+  size: 15,
+  line: 19,
+  ok: '#5fd77a',
+  wait: '#f2c14e',
+  fail: '#e0524d',
+  kernel: [
+    [0.0, 'Linux version 6.12.6-surface (build@rack-01) (gcc 14.2.0) #1 SMP PREEMPT_DYNAMIC'],
+    [0.0, 'Command line: BOOT_IMAGE=/vmlinuz root=/dev/nvme0n1p2 ro console=tty1 loglevel=7'],
+    [0.0, 'DMI: Microsoft Corporation Surface Pro/Surface Pro'],
+    [0.0142, 'ACPI: Core revision 20240827'],
+    [0.0623, 'smpboot: CPU0: Intel(R) Core(TM) i5-7300U CPU @ 2.60GHz (family: 0x6, model: 0x8e)'],
+    [0.1188, 'smp: Brought up 1 node, 4 CPUs'],
+    [0.3025, 'PCI: Using configuration type 1 for base access'],
+    [0.4410, 'usbcore: registered new interface driver usbhid'],
+    [0.5119, 'nvme nvme0: 4/0/0 default/read/poll queues'],
+    [0.5233, ' nvme0n1: p1 p2'],
+    [0.7348, 'i915 0000:00:02.0: [drm] Panel: 2736x1824'],
+    [0.8814, 'fbcon: i915drmfb (fb0) is primary device'],
+    [1.0201, 'EXT4-fs (nvme0n1p2): mounted filesystem with ordered data mode'],
+    [1.2049, 'systemd[1]: systemd 256 running in system mode'],
+    [1.2110, 'systemd[1]: Hostname set to <rack-01>.'],
+  ],
+  units: [
+    'Started Journal Service.',
+    'Finished Load Kernel Modules.',
+    'Mounted /boot/efi.',
+    'Reached target Local File Systems.',
+    'Started Network Time Synchronization.',
+    'Started WPA supplicant.',
+    'Reached target Network.',
+  ],
+  done: ['Started rack status display.', 'Reached target Graphical Interface.'],
+};
 
 // The models that can stand in the stack's place, by the name the sheet gives them,
 // loaded the first time they are asked for: the lid open this far (where there is one),
@@ -380,9 +531,67 @@ function statusScreen(m, byName, units, anisotropy) {
     map.needsUpdate = true;
   }
 
+  // the boot's lines, the probes in the order the screen lists the machines; each one
+  // [kind, text], kind 'k' a kernel line, or the systemd status it shows
+  const probe = { on: ['ok', 'online'], standby: ['wait', 'on demand'], off: ['skip', 'reserve'], down: ['fail', 'down'] };
+  const bootLines = () => [
+    ...BOOT.kernel.map(([at, text]) => ['k', `[${at.toFixed(6).padStart(12)}] ${text}`]),
+    ...BOOT.units.map((text) => ['ok', text]),
+    ...rows.map(([name, unit]) => {
+      const [kind, word] = probe[byName.get(name)?.state || 'on'];
+      return [kind, `rack-probe@${unit.label}.service: ${word}`];
+    }),
+    ...BOOT.done.map((text) => ['ok', text]),
+  ];
+  const TAG = { ok: ['  OK  ', BOOT.ok], wait: [' WAIT ', BOOT.wait], skip: [' SKIP ', SCREEN.dim], fail: ['FAILED', BOOT.fail] };
+  function paintBoot(shown) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    const lines = bootLines().slice(0, shown);
+    const fit = Math.floor((H - 24) / BOOT.line);
+    ctx.font = font(400, BOOT.size, SCREEN.mono);
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    const tagWidth = ctx.measureText('[FAILED] ').width;
+    lines.slice(-fit).forEach(([kind, text], i) => {
+      const y = 22 + (i + 1) * BOOT.line - 4;
+      if (kind === 'k') {
+        ctx.fillStyle = 'rgba(236,235,231,.72)';
+        ctx.fillText(text, 16, y);
+        return;
+      }
+      const [tag, colour] = TAG[kind];
+      ctx.fillStyle = SCREEN.ink;
+      ctx.fillText('[', 16, y);
+      ctx.fillStyle = colour;
+      ctx.fillText(tag, 16 + ctx.measureText('[').width, y);
+      ctx.fillStyle = SCREEN.ink;
+      ctx.fillText(']', 16 + ctx.measureText(`[${tag}`).width, y);
+      ctx.fillText(text, 16 + tagWidth, y);
+    });
+    // the cursor under the last line, while it is still going
+    if (shown && shown < bootLines().length) {
+      ctx.fillStyle = SCREEN.ink;
+      ctx.fillRect(16, 22 + Math.min(lines.length, fit) * BOOT.line + 4, 9, 3);
+    }
+    map.needsUpdate = true;
+  }
+
   let painted = '';
   return {
-    update(lit, version) {
+    /** lit: the machine in question; version: of the power states; boot: seconds since
+     *  the Surface got power in an opening (the boot shows until BOOT.seconds), or null. */
+    update(lit, version, boot = null) {
+      if (boot != null && boot < BOOT.seconds) {
+        const total = bootLines().length;
+        // the kernel's lines come quickly, systemd's at a steadier pace
+        const shown = boot <= 0 ? 0 : Math.min(total, Math.ceil(total * (boot / BOOT.seconds) ** 0.75));
+        const key = `boot|${shown}|${version}`;
+        if (key === painted) return;
+        painted = key;
+        paintBoot(shown);
+        return;
+      }
       const key = `${minute()}|${lit}|${version}`;
       if (key === painted) return;
       painted = key;
@@ -1080,12 +1289,164 @@ function machine(node, how, start, length, order, env) {
   };
 }
 
-function shade(m, glow) {
+function shade(m, glow, room = 1) {
   m.glow = glow;
   m.mats.forEach((mat, i) => {
     mat.color.copy(m.colors[i]).multiplyScalar(glow);
-    mat.envMapIntensity = (mat.userData.env ?? ENV) * glow;
+    mat.envMapIntensity = (mat.userData.env ?? ENV) * glow * room;
   });
+}
+
+/** A soft round glow, added over what is behind it: the halo round a lamp in the dark. */
+let haloMap = null;
+function haloTexture() {
+  if (haloMap) return haloMap;
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.12, 'rgba(255,255,255,.55)');
+  g.addColorStop(0.4, 'rgba(255,255,255,.12)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  haloMap = new CanvasTexture(canvas);
+  return haloMap;
+}
+
+/** Machine m's small lamps (not its displays), one by one, and those of the materials
+ *  named in `dark` too, lights that are not lit as built (lamp null there): a mesh that holds a row of
+ *  them (a switch's link lights) is taken apart into the lamps it holds, its vertices
+ *  gathered where they lie within HALO.gap of each other. Each with its lamp and the box
+ *  it fills, in the world. */
+function spots(m, dark = []) {
+  const out = [];
+  const v = new Vector3();
+  const size = new Vector3();
+  m.node.updateMatrixWorld(true);
+  m.node.traverse((o) => {
+    if (!o.isMesh || o.material.name === 'screen' || o.material.name.startsWith('lcd')) return;
+    const lamp = m.lamps.find((l) => l.m === o.material) || null;
+    if (!lamp && !dark.includes(o.material.name)) return;
+    const pos = o.geometry.attributes.position;
+    const boxes = [];
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      let into = boxes.find((c) => c.distanceToPoint(v) <= HALO.gap);
+      if (!into) boxes.push((into = new Box3()));
+      into.expandByPoint(v);
+    }
+    // two parts of one lamp can be found apart before what joins them: merge them
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = boxes.length - 1; j > i; j--) {
+        if (boxes[i].clone().expandByScalar(HALO.gap).intersectsBox(boxes[j])) boxes[i].union(boxes.splice(j, 1)[0]);
+      }
+    }
+    if (boxes.length > HALO.most) return;
+    for (const box of boxes) {
+      box.getSize(size);
+      // only lamps on the front half: a halo stands in front of its lamp along +z
+      const front = box.max.z > (m.box.min.z + m.box.max.z) / 2;
+      if (front && Math.max(size.x, size.y) <= HALO.biggest) out.push({ lamp, box });
+    }
+  });
+  return out;
+}
+
+/** A halo over each of these lamps, a little in front of it, in the lamp's colour (or
+ *  `color`), set each frame from the lamp, or from `level` where something else drives it. */
+function halos(list, scene, color = null) {
+  const map = haloTexture();
+  const geo = new PlaneGeometry(1, 1);
+  const size = new Vector3();
+  return list.map((spot) => {
+    const mat = new MeshBasicMaterial({
+      map, color: (color || spot.lamp?.m.emissive || new Color(1, 1, 1)).clone().multiplyScalar(1.8), transparent: true, opacity: 0,
+      blending: AdditiveBlending, depthWrite: false, toneMapped: false,
+    });
+    const halo = new Mesh(geo, mat);
+    spot.box.getCenter(halo.position);
+    halo.position.z = spot.box.max.z + 0.004;
+    spot.box.getSize(size);
+    halo.scale.setScalar(Math.min(HALO.size[1], Math.max(HALO.size[0], Math.max(size.x, size.y) * HALO.grow)));
+    halo.renderOrder = 2;
+    halo.visible = false;
+    scene.add(halo);
+    return { halo, lamp: spot.lamp, level: null };
+  });
+}
+
+/** The switch's self test (POST) on machine m, whose lamps' spots and halos these are:
+ *  a cap over each of its lamps that lights it in the test's colours while the lamps
+ *  themselves are still off, and an amber halo beside each port light's own. update(t)
+ *  sets them for the moment t, and leaves the lamps to themselves once it is over. */
+function selfTest(m, list, glows, scene) {
+  const geo = new PlaneGeometry(1, 1);
+  const amber = new Color(POST.colors.amber);
+  const white = new Color(POST.colors.system);
+  const size = new Vector3();
+  // every jack's light runs, those of the ports without a link (led_link-off) too; green
+  // is the model's own (led_link), amber the palette's for 100 Mbps (led_link-100)
+  const isLink = (name) => name.startsWith('led_link');
+  const green = m.lamps.find((l) => l.m.name === 'led_link')?.m.emissive.clone() || new Color(0.04, 1, 0.09);
+  const unlit = spots(m, ['led_link-off']).filter((s) => !s.lamp);
+  const unlitGlows = halos(unlit, scene, green);
+  glows.push(...unlitGlows);
+  const link = [
+    ...list.map((s, i) => ({ ...s, glow: glows[i] })).filter((s) => isLink(s.lamp.m.name)),
+    ...unlit.map((s, i) => ({ ...s, glow: unlitGlows[i], unlit: true })),
+  ];
+  const others = list.map((s, i) => ({ ...s, glow: glows[i] })).filter((s) => !isLink(s.lamp.m.name));
+  const xs = link.map((s) => (s.box.min.x + s.box.max.x) / 2);
+  const left = Math.min(...xs);
+  const right = Math.max(...xs);
+  const cap = (spot) => {
+    const c = new Mesh(geo, new MeshBasicMaterial({ color: 0, toneMapped: false }));
+    spot.box.getCenter(c.position);
+    c.position.z = spot.box.max.z + 0.0004;
+    spot.box.getSize(size);
+    c.scale.set(size.x * 1.15, size.y * 1.15, 1);
+    c.visible = false;
+    scene.add(c);
+    return c;
+  };
+  const amberGlows = halos(link, scene, amber);
+  link.forEach((s, i) => {
+    s.cap = cap(s);
+    s.u = right > left ? (xs[i] - left) / (right - left) : 0;
+    s.amberGlow = amberGlows[i];
+  });
+  others.forEach((s) => { s.cap = cap(s); });
+  glows.push(...amberGlows);
+  const mix = new Color();
+  // how lit a port light is by a run from `from` (first port) to `to` (last) at t
+  const run = (t, [from, to], u) => {
+    const at = from + (to - from) * u;
+    return t < at ? 0 : clamp01(1 - (t - at) / POST.trail) ** 1.5;
+  };
+  let done = false;
+  // seen: whether the stack is on stage (not a machine aside in its place)
+  return (t, seen) => {
+    const over = t >= m.powerAt + HALO.ramp;
+    if (over && done) return;
+    done = over;
+    for (const s of link) {
+      const a = over ? 0 : run(t, POST.amber, s.u);
+      const g = over ? 0 : run(t, POST.green, s.u);
+      s.cap.visible = seen && a + g > 0.01;
+      s.cap.material.color.copy(amber).multiplyScalar(a).add(mix.copy(green).multiplyScalar(g));
+      s.amberGlow.level = a;
+      s.glow.level = over ? (s.unlit ? 0 : null) : g;
+    }
+    for (const s of others) {
+      const on = !over && t >= POST.power ? 1 : 0;
+      s.cap.visible = seen && on > 0;
+      s.cap.material.color.copy(white).multiplyScalar(on);
+      s.glow.level = over ? null : on;
+    }
+  };
 }
 
 function look(m, see, opacity = 1) {
@@ -1247,10 +1608,33 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   let version = 0;   // of the power states, for the screen
   const box = new Box3().setFromObject(model);
   const target = box.getCenter(new Vector3());
+  // what the whole view frames (VIEW.above), and the middle it looks at
+  const framed = box.clone();
+  framed.min.y = byName.get(VIEW.above)?.box.max.y ?? box.min.y;
+  const middle = framed.getCenter(new Vector3());
+  const centre = middle.y;
   const floor = contactShadow(box);
   scene.add(floor);
+  // a cinematic opening (INTROS) in place of the build: everything stands from the start,
+  // and comes on in the dark as the opening has it
+  const intro = !reduced && INTROS[INTRO] ? INTROS[INTRO]({ target, box, byName, machines, camera }) : null;
+  const glows = [];
+  let post = null;
+  if (intro) {
+    machines.forEach((m, i) => {
+      m.start = -m.length;
+      m.powerAt = intro.powerAt(m, i);
+      const list = spots(m);
+      const mine = halos(list, scene);
+      if (m === intro.post) post = selfTest(m, list, mine, scene);
+      glows.push(...mine);
+    });
+  }
+  const lights = [[key, key.intensity], [rim, rim.intensity], [fill, fill.intensity]];
+  let room = 1;   // how far the room's light is up, 0 to 1 (the rim runs ahead of it)
   const lastStep = Math.max(...machines.map((m) => m.start + m.length));
-  const settled = Math.max(lastStep, ...machines.map((m) => m.powerAt + POWER.ramp));
+  const settled = Math.max(lastStep, ...machines.map((m) => m.powerAt + POWER.ramp),
+    intro ? Math.max(intro.pull[1], intro.light[1]) : 0);
 
   // ---- what is in question: picked (focus), pointed at in the list (hover) or here
   // under the pointer (point), and what the legend leaves out (muted)
@@ -1308,13 +1692,14 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
 
   // the camera eases from where it is to where it is meant to be
   let wholeDistance = 4;
-  const cam = { target: target.clone(), distance: 4, sway: 1 };
-  const goal = { target: target.clone(), distance: 4, sway: 1 };
+  const cam = { target: middle.clone(), distance: 4, sway: 1, pitch: VIEW.wholePitch };
+  const goal = { target: middle.clone(), distance: 4, sway: 1, pitch: VIEW.wholePitch };
   const aim = () => {
     if (shown) {
       goal.target.copy(shown.target);
       goal.distance = shown.distance;
       goal.sway = shown.view.sway;
+      goal.pitch = shown.view.pitch;
       allBtn.hidden = false;
       stage.classList.add('is-focus');
       return;
@@ -1326,10 +1711,12 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
       goal.distance = Math.max(VIEW.focusNear, fitDistance(m.front, front, camera.aspect, VIEW.focusMargin,
         VIEW.yaw - VIEW.sway, VIEW.yaw + VIEW.sway));
       goal.sway = VIEW.focusSway;
+      goal.pitch = VIEW.pitch;
     } else {
-      goal.target.copy(target);
+      goal.target.copy(middle);
       goal.distance = wholeDistance;
       goal.sway = 1;
+      goal.pitch = VIEW.wholePitch;
     }
     allBtn.hidden = !m;
     stage.classList.toggle('is-focus', !!m);
@@ -1353,6 +1740,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     cam.target.copy(goal.target);
     cam.distance = goal.distance;
     cam.sway = goal.sway;
+    cam.pitch = goal.pitch;
   };
   const swap = () => {
     if (swapping || wanted === shown) return;
@@ -1372,8 +1760,25 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   let userYaw = 0;
   const back = new Vector3();
   const ahead = new Vector3();
+  const shotPos = new Vector3();
+  const shotTarget = new Vector3();
   function pose(t, k) {
     const lit = hover || focus;
+    // the room's light: the violet rim first, then the key, the fill, the reflections
+    // and the stage's own glow behind the canvas
+    const up = intro && !shown ? inOut(span(t, intro.light)) : 1;
+    const edge = intro && !shown ? HALO.edge + (1 - HALO.edge) * inOut(span(t, [intro.light[0] - 0.6, intro.light[0] + 1.2])) : 1;
+    if (up !== room || intro) {
+      lights[0][0].intensity = lights[0][1] * up;
+      lights[1][0].intensity = lights[1][1] * edge;
+      lights[2][0].intensity = lights[2][1] * up;
+      if (up !== room) {
+        room = up;
+        for (const m of machines) shade(m, m.glow, room);
+        floor.material.opacity = room;
+        renderer.setClearColor(0x000000, 1 - room);
+      }
+    }
     for (const m of machines) {
       const p = reduced ? 1 : clamp01((t - m.start) / m.length);
       if (t < m.start && !reduced) {
@@ -1383,24 +1788,59 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
       const fade = clamp01(p / FADE);
       look(m, fade < 1 ? 'fading' : 'solid', fade);
       m.node.position.copy(m.home).addScaledVector(m.from, 1 - ease[m.how](p));
-      const power = reduced ? 1 : clamp01((t - m.powerAt) / POWER.ramp);
+      const ramp = intro ? HALO.ramp : POWER.ramp;
+      let power = reduced ? 1 : clamp01((t - m.powerAt) / ramp);
+      // in the dark a lamp catches before it holds: a few stutters while it comes on
+      if (intro && power > 0 && power < 1 && m !== intro.post) {
+        power = (Math.sin(t * 91 + m.powerAt * 37) + Math.sin(t * 53 + m.powerAt * 11)) > -0.4 ? Math.max(power, 0.7) : 0.06;
+      }
+      const hot = intro ? 1 + (HALO.hot - 1) * (1 - room) : 1;
       for (const lamp of m.lamps) {
-        lamp.m.emissiveIntensity = lamp.base * power * lampLevel(lamp, m.state, m.load, t, reduced);
+        lamp.m.emissiveIntensity = lamp.base * hot * power * lampLevel(lamp, m.state, m.load, t, reduced);
       }
       const glow = (lit && m.name !== lit) || muted.has(m.name) ? VIEW.dim : 1;
-      if (m.glow !== glow) shade(m, Math.abs(glow - m.glow) < 0.004 ? glow : m.glow + (glow - m.glow) * k);
+      if (m.glow !== glow) shade(m, Math.abs(glow - m.glow) < 0.004 ? glow : m.glow + (glow - m.glow) * k, room);
     }
     cam.target.lerp(goal.target, k);
     cam.distance += (goal.distance - cam.distance) * k;
     cam.sway += (goal.sway - cam.sway) * k;
+    cam.pitch += (goal.pitch - cam.pitch) * k;
     const sway = reduced ? 0 : Math.sin((t / VIEW.swaySeconds) * Math.PI * 2) * VIEW.sway * cam.sway;
     if (shown) shown.laptop.setLeds?.(t);
-    orbit(back, VIEW.yaw + sway + userYaw, shown ? shown.view.pitch : VIEW.pitch);
-    camera.position.copy(cam.target).addScaledVector(back, cam.distance);
-    camera.lookAt(cam.target);
+    let yaw = VIEW.yaw + sway + userYaw;
+    // the whole stack turns no further than it was fitted for (VIEW.turn)
+    if (!shown && !focus) yaw = Math.min(VIEW.yaw + VIEW.turn, Math.max(VIEW.yaw - VIEW.turn, yaw));
+    let pitch = cam.pitch;
+    let distance = cam.distance;
+    shotTarget.copy(cam.target);
+    // the opening's close shot, eased into the whole: the distance by its ratio, so the
+    // pull back starts slow and keeps its pace as it widens
+    const pulled = intro && !shown ? inOut(span(t, intro.pull)) : 1;
+    if (pulled < 1) {
+      const shot = intro.shot(t);
+      shotTarget.lerpVectors(shot.target, cam.target, pulled);
+      distance = shot.distance * (cam.distance / shot.distance) ** pulled;
+      yaw = shot.yaw + (yaw - shot.yaw) * pulled;
+      pitch = shot.pitch + (pitch - shot.pitch) * pulled;
+    }
+    orbit(back, yaw, pitch);
+    camera.position.copy(shotTarget).addScaledVector(back, distance);
+    camera.lookAt(shotTarget);
+    // the halos: full in the dark, faint once the room is lit, each as bright as its lamp
+    post?.(t, model.visible);
+    if (glows.length) {
+      const strength = HALO.dark + (HALO.lit - HALO.dark) * room;
+      for (const { halo, lamp, level: own } of glows) {
+        const level = own ?? (lamp?.base ? lamp.m.emissiveIntensity / lamp.base : 0);
+        const o = strength * Math.min(1, level) * (model.visible ? 1 : 0);
+        halo.visible = o > 0.01;
+        halo.material.opacity = o;
+        halo.quaternion.copy(camera.quaternion);
+      }
+    }
     // the near plane goes out with the camera: the depth buffer spends its steps by it, and
     // a label 0.1 mm on its lid must still come out in front from across the room
-    const near = Math.min(Math.max(cam.distance * 0.25, 0.05), 0.8);
+    const near = Math.min(Math.max(distance * 0.25, 0.05), 0.8);
     if (Math.abs(near - camera.near) > 1e-4) {
       camera.near = near;
       camera.updateProjectionMatrix();
@@ -1436,6 +1876,48 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     pin.classList.add('is-on');
   }
 
+  // The whole view: as near as the framed box fits across the sway (VIEW.fit), looking
+  // down at VIEW.wholePitch, its top just under the frame's upper edge (VIEW.top): on a stage
+  // taller than the stack is wide, what is left over goes to the foot, and the low
+  // machines drop out of the picture before there is empty room overhead. Worked out on a camera
+  // of its own, the frame's height being what perspective makes of it.
+  const probe = new PerspectiveCamera(VIEW.fov, 1, 0.05, 20);
+  const corner = new Vector3();
+  const foot = new Vector3();
+  const lift = new Vector3();
+  function placed(y, d) {
+    probe.aspect = camera.aspect;
+    probe.updateProjectionMatrix();
+    orbit(lift, VIEW.yaw, VIEW.wholePitch);
+    probe.position.set(middle.x, y, middle.z).addScaledVector(lift, d);
+    probe.lookAt(middle.x, y, middle.z);
+    probe.updateMatrixWorld();
+    foot.set(middle.x, framed.min.y, framed.max.z).project(probe);
+    let high = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? framed.max.x : framed.min.x, framed.max.y, i & 2 ? framed.max.z : framed.min.z).project(probe);
+      high = Math.max(high, corner.y);
+    }
+    return { foot: foot.y, high };
+  }
+  function frameWhole() {
+    middle.y = centre;
+    const d = fitDistance(framed, middle, camera.aspect, VIEW.fit, VIEW.yaw - VIEW.turn, VIEW.yaw + VIEW.turn,
+      VIEW.wholePitch);
+    // the height that puts the top of the stack at VIEW.top: it sinks in the frame as the
+    // camera goes up; whatever stage is left under it shows the stack's foot, as far as
+    // it reaches
+    let lo = framed.min.y - 2;
+    let hi = framed.max.y + 2;
+    for (let i = 0; i < 30; i++) {
+      const y = (lo + hi) / 2;
+      if (placed(y, d).high > VIEW.top) lo = y;
+      else hi = y;
+    }
+    wholeDistance = d;
+    middle.y = Math.max(centre, (lo + hi) / 2);
+  }
+
   function resize() {
     const w = stage.clientWidth;
     const h = stage.clientHeight;
@@ -1443,7 +1925,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    wholeDistance = fitDistance(box, target, camera.aspect);
+    frameWhole();
     if (shown) shown.distance = asideDistance(shown);
     aim();
   }
@@ -1457,7 +1939,8 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   let lastDraw = 0;
   const draw = (k = 1) => {
     pose(t, reduced ? 1 : k);
-    screen?.update(point || hover || focus, version);
+    const surface = intro && byName.get(SCREEN.node);
+    screen?.update(point || hover || focus, version, surface ? t - surface.powerAt : null);
     renderer.render(scene, camera);
     placePin();
   };
@@ -1544,6 +2027,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     }
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) drag.moved = true;
     userYaw = drag.yaw + (e.clientX - drag.x) * VIEW.drag;
+    if (!shown && !focus) userYaw = Math.min(VIEW.turn + VIEW.sway, Math.max(-VIEW.turn - VIEW.sway, userYaw));
     if (!frameId) draw();
   });
   const drop = () => {
