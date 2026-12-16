@@ -196,4 +196,10 @@ For browser checks, cover desktop (at least 1100px), tablet, and phone (below
 768px), with Lite mode both on and off. Check the boot handoff, navigation,
 hardware tabs/rack, music dialog, photos, and legal language toggle.
 
+`node tools/devices.mjs [url] [device]` (after `npm ci && npx playwright install webkit`)
+shoots the page in WebKit at the viewports and pixel ratios of the iPad mini (upright,
+sideways, Split View) and the iPhone Duo (folded, sideways, open), lists anything wider
+than the screen, and writes a contact sheet per device to `tools/devices/` (ignored).
+`SHOTS=device` keeps the device's own pixels instead of one per CSS pixel.
+
 Worker preview and deployment commands are documented in `worker/wrangler.toml`.

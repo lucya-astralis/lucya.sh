@@ -151,6 +151,13 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
             mask:linear-gradient(to right,transparent,#000 6px,#000 calc(100% - 34px),transparent);
   }
 }
+/* a phone on its side has a few hundred pixels of height: the bar and the chip under it
+   keep closer to the top and to each other, so they cover less of what is read */
+@media (max-height:500px) and (orientation:landscape){
+  html{ scroll-padding-top:72px; }
+  .island{ top:calc(8px + env(safe-area-inset-top)); }
+  .island a{ padding-block:5px; }
+}
 /* The eagle's weight is in its wings: its mass centres a third of the way down, not half,
    so boxed dead centre it floats high. Lowered by half the difference, it sits. */
 .island__home span{
@@ -271,7 +278,9 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
      they slide away, so the horizon, the logo and the planet do not move with them */
   min-height:100vh;
   min-height:100lvh;
-  padding:clamp(96px,14vh,150px) var(--gutter) clamp(28px,5vh,56px);
+  /* at least down to the name's foot: in a low window (a phone on its side) the words
+     under it would otherwise climb up over it; there the hero grows instead */
+  padding:max(clamp(96px,14vh,150px),calc(var(--word-top) + var(--word-h) + 20px)) var(--gutter) clamp(28px,5vh,56px);
   padding-bottom:calc(clamp(28px,5vh,56px) + 100lvh - 100svh);   /* the words stay clear of the bar */
   display:flex; flex-direction:column; justify-content:flex-end;
   --horizon:46vh;    /* hero-planet.js puts the limb here */
@@ -388,7 +397,9 @@ html.lite{ --glint-n:1; }   /* weak machines see it once */
 .pill:active{ transform:scale(.98); }
 
 /* ---- sections ------------------------------------------------------------ */
-section{ padding:clamp(88px,15vh,190px) var(--gutter); }
+/* the gaps follow the shorter of the two sides: by height alone a tablet held upright
+   (iPad mini: 744 x 1133) opens holes of a third of its screen between them */
+section{ padding:clamp(88px,min(15vh,15vw),190px) var(--gutter); }
 .who{
   display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:clamp(36px,4vw,64px) clamp(48px,8vw,130px); align-items:center;
   padding:clamp(70px,12vh,130px) var(--gutter);
@@ -406,7 +417,7 @@ section{ padding:clamp(88px,15vh,190px) var(--gutter); }
 }
 .who__frame{ position:absolute; inset:-17%; width:134%; height:134%; max-width:none; pointer-events:none; }
 .who__reach{ display:grid; gap:8px; width:100%; margin:0; padding:0; list-style:none; font:400 12px/1.5 "JetBrains Mono",monospace; }
-.who__reach li{ display:flex; justify-content:space-between; gap:14px; padding-top:8px; border-top:1px solid var(--faint); }
+.who__reach li{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 14px; padding-top:8px; border-top:1px solid var(--faint); }
 .who__reach span{ color:var(--dim); }
 .who__reach b{ font-weight:400; }
 .who__reach a{ text-decoration:underline; text-underline-offset:3px; }
@@ -421,7 +432,7 @@ section{ padding:clamp(88px,15vh,190px) var(--gutter); }
 .who__facts li::before{ content:counter(fact,decimal-leading-zero); flex:none; padding-top:2px; font:400 11px/1.4 "JetBrains Mono",monospace; color:var(--champagne); }
 .who__facts a{ text-decoration:underline; text-underline-offset:3px; }
 
-.telemetry{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:clamp(24px,4vw,72px); align-items:end; padding-block:clamp(56px,10vh,110px); }
+.telemetry{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:clamp(24px,4vw,72px); align-items:end; padding-block:clamp(56px,min(10vh,10vw),110px); }
 .telemetry h2{ font-size:clamp(26px,3vw,44px); }
 .fleet__more{ display:inline-block; margin-top:12px; font:400 12px/1.4 "JetBrains Mono",monospace; color:var(--champagne); }
 .fleet{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(16px,2.4vw,36px); }
@@ -1077,6 +1088,10 @@ html.lite .mstage__glow{ display:none; }
     #wxMetric{ grid-column:1 / -1; }
   .rackview{ grid-template-columns:minmax(0,1fr); }
   .rackphoto{ position:static; }
+  /* one column: the stage takes the column's width and the screen's height, upright as
+     far as both allow (the camera frames any shape). By its 3:4 alone it came out narrower
+     than the column on an unfolded phone, and a stamp on one held sideways. */
+  .rack3d{ aspect-ratio:auto; max-height:none; height:clamp(240px,calc(100svh - 136px),calc((100vw - var(--gutter) * 2) * 4 / 3)); }
   .lid{ grid-template-columns:minmax(0,1fr); }
   .who{ grid-template-columns:minmax(0,1fr); }
   .who__id{ grid-template-columns:130px minmax(0,1fr); align-items:center; gap:22px; }
