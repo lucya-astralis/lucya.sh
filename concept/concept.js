@@ -413,7 +413,7 @@ for (const peek of document.querySelectorAll('[data-peek]')) peek.addEventListen
 const wallButton = (file, name, href) => {
   const el = document.createElement(href ? 'a' : 'span');
   el.className = 'b81';
-  el.title = name;
+  el.dataset.name = name;   // shown as a label under it; a title would add a second, later one
   if (href) {
     el.href = href;
     el.target = '_blank';
@@ -506,20 +506,67 @@ const ALBUMS = [
     ['server', 'datacenter', 'iphone-crt', 'wald', 'lain', 'server-macbook', 'iphones', 'blahaj']],
 ];
 
-function photoCard(src, href, alt) {
+// Each print keeps its own shape, from portrait 3:4 up to 3:2: the thumbs top out
+// at 480px, so a landscape cut down to 4:5 was blown up twice over.
+const place = (album) => {
+  const leaf = album.split('/').pop().replace(/[_-]+/g, ' ');
+  return /^(tech|japan \d+)$/i.test(leaf) ? '' : leaf.replace(/\b\w/g, (c) => c.toUpperCase());
+};
+const shotDate = (t) => (t ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+function photoCard(src, href, alt, it) {
   const link = document.createElement(href ? 'a' : 'span');
+  link.className = 'shot';
   if (href) {
     link.href = href;
     link.target = '_blank';
     link.rel = 'noopener';
   }
+  if (it?.width && it?.height) link.style.setProperty('--ar', Math.min(1.5, Math.max(0.75, it.width / it.height)).toFixed(3));
   const img = new Image();
   img.addEventListener('load', () => img.classList.add('is-dev'), { once: true });   // a print can only develop once it is there
   img.src = src;
   img.alt = alt;
   img.loading = 'lazy';
+  img.decoding = 'async';
   link.append(img);
+  const where = it ? place(it.album || '') : '';
+  const when = it ? shotDate(it.taken_at) : '';
+  if (where || when) {
+    const cap = document.createElement('span');
+    cap.className = 'shot__cap';
+    cap.innerHTML = `${where ? '<b></b>' : ''}<em></em>`;
+    if (where) cap.querySelector('b').textContent = where;
+    cap.querySelector('em').textContent = when;
+    link.append(cap);
+  }
   return link;
+}
+
+// arrows for a mouse; a thumb or a trackpad swipes the strip as before
+function stripNav(strip) {
+  const nav = document.querySelector(`.album__nav[data-for="${strip.id}"]`);
+  if (!nav) return;
+  const make = (dir, label) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'album__step';
+    b.setAttribute('aria-label', label);
+    b.textContent = dir < 0 ? '‹' : '›';
+    b.addEventListener('click', () => strip.scrollBy({ left: dir * strip.clientWidth * 0.7, behavior: REDUCED ? 'auto' : 'smooth' }));
+    return b;
+  };
+  const prev = make(-1, 'previous photos');
+  const next = make(1, 'next photos');
+  nav.replaceChildren(prev, next);
+  const ends = () => {
+    prev.disabled = strip.scrollLeft < 4;
+    next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4;
+  };
+  strip.addEventListener('scroll', ends, { passive: true });
+  addEventListener('resize', ends, { passive: true });
+  strip.querySelectorAll('img').forEach((img) => img.addEventListener('load', ends, { once: true }));
+  ends();
 }
 
 for (const [id, url, fallback] of ALBUMS) {
@@ -527,13 +574,18 @@ for (const [id, url, fallback] of ALBUMS) {
   const local = () => {
     strip.append(...fallback.map((n) => photoCard(`images/photos/${n}.jpeg`, null, '')));
     number(strip.querySelectorAll('img'));
+    stripNav(strip);
   };
   fetch(url, { mode: 'cors' })
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`http ${r.status}`))))
-    .then(({ items }) => {
+    .then(({ items, total }) => {
       if (!Array.isArray(items) || !items.length) throw new Error('album empty');
-      strip.append(...items.map((it) => photoCard(it.urls.thumb_abs, it.urls.page_abs, it.album || '')));
+      // the relative paths, on this origin's scheme: the _abs ones come back as http://
+      strip.append(...items.map((it) => photoCard(GALLERY + it.urls.thumb, GALLERY + it.urls.page, place(it.album || '') || 'photo', it)));
       number(strip.querySelectorAll('img'));
+      const count = strip.closest('.album').querySelector('[data-total]');
+      if (count && total) count.textContent = ` · ${total}`;
+      stripNav(strip);
     })
     .catch(() => {
       if (fallback.length) local();
