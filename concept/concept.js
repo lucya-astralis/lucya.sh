@@ -1,8 +1,8 @@
 import { rackData } from '../js/systems-data.js?v=6064f53d5d';
 import { initSystems } from '../js/systems.js?v=d2c408a419';
 import { initWeather, skyIcon } from '../js/weather.js?v=9bc22ac17a';
-import { initSpotify } from '../js/spotify.js?v=20261215-island';
-import { initShelves } from '../js/shelves.js?v=20261102-media';
+import { initSpotify } from '../js/spotify.js?v=20261217-np3';
+import { initShelves } from '../js/shelves.js?v=20261217-case';
 import { shelves } from '../js/media-data.js?v=20261216-media';
 import { createScrambler } from '../js/text-scramble.js';
 import { haptic, initHaptics } from '../js/haptics.js?v=c88ff05f68';
@@ -497,8 +497,11 @@ fetch('data.json').then((r) => r.json()).then(({ kpis }) => {
 }).catch(() => {});
 
 // ---- photos, live from the gallery ----------------------------------------
-// Thumbs only: the gallery sends CORP: cross-origin on /thumb and not on /preview,
-// and originals run past 30 MB. A failed call leaves the local set standing.
+// Thumbs first (480px, CORP: cross-origin). The 1600px previews are offered in a srcset
+// once one of them is seen to load here: while the gallery sends CORP: same-origin on
+// /preview the probe fails and the thumbs stay; with cross-origin there, a sharp
+// screen gets sharp prints without a change on this side. Originals run past 30 MB.
+// A failed call leaves the local set standing.
 const GALLERY = 'https://images.lucya.sh';
 const ALBUMS = [
   ['stripJapan', `${GALLERY}/api/showcase?album=japan_2026&limit=14`, []],
@@ -524,6 +527,7 @@ function photoCard(src, href, alt, it) {
   }
   if (it?.width && it?.height) link.style.setProperty('--ar', Math.min(1.5, Math.max(0.75, it.width / it.height)).toFixed(3));
   const img = new Image();
+  if (it) sharpen(img, it);
   img.addEventListener('load', () => img.classList.add('is-dev'), { once: true });   // a print can only develop once it is there
   img.src = src;
   img.alt = alt;
@@ -541,6 +545,25 @@ function photoCard(src, href, alt, it) {
     link.append(cap);
   }
   return link;
+}
+
+// the long edge of each derivative, as the gallery cuts them (THUMB_SIZE, PREVIEW_SIZE)
+const CUT = { thumb: 480, preview: 1600 };
+let probing = null;
+function sharpen(img, it) {
+  if (!it.urls?.preview || !it.width || !it.height) return;
+  const w = (cut) => Math.round(cut * Math.min(1, it.width / Math.max(it.width, it.height)));
+  probing ??= new Promise((ok) => {
+    const probe = new Image();
+    probe.onload = () => ok(true);
+    probe.onerror = () => ok(false);
+    probe.src = GALLERY + it.urls.preview;
+  });
+  probing.then((fine) => {
+    if (!fine) return;
+    img.sizes = 'auto, (max-width: 600px) 86vw, 700px';
+    img.srcset = `${GALLERY + it.urls.thumb} ${w(CUT.thumb)}w, ${GALLERY + it.urls.preview} ${w(CUT.preview)}w`;
+  });
 }
 
 // arrows for a mouse; a thumb or a trackpad swipes the strip as before

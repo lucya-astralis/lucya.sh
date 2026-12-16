@@ -41,7 +41,7 @@ export function initShelves(shelves, tabsEl, panelsEl) {
       li.style.setProperty('--i', i);
       li.title = item.title;   // the row cuts the long ones short
       li.innerHTML =
-        '<img src="' + item.cover + '" alt="" width="170" height="256" loading="lazy" decoding="async" />' +
+        '<span class="poster__case"><img src="' + item.cover + '" alt="" width="170" height="256" loading="lazy" decoding="async" /></span>' +
         '<span class="poster__title">' + escHtml(item.title) + '</span>';
       panel.appendChild(li);
     });

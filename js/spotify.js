@@ -17,9 +17,6 @@ export function initSpotify(scrambleTo) {
     const modeEl = document.getElementById('spotifyMode');
     const progressEl = document.getElementById('spotifyProgress');
     const sectionEl = document.getElementById('spotify');
-    const coverNext = document.getElementById('spotifyCoverNext');
-    const aura = document.getElementById('spotifyAura');
-    const auraNext = document.getElementById('spotifyAuraNext');
     const sourceEl = document.getElementById('spotifySource');
     const openEl = document.getElementById('spotifyOpen');
     const still = !!window.LUCYA_LITE || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,10 +27,12 @@ export function initSpotify(scrambleTo) {
       [document.getElementById('spotifyHeadMeta'), 'Spotify']
     ].filter(([el]) => el).map(([el, live]) => ({ el, live, rotation: el.textContent }));
 
-    const fmtTime = sec => pad2(Math.floor(sec / 60)) + ':' + pad2(Math.floor(sec % 60));
+    // m:ss as the iPod shows it, the time left with a minus
+    const fmtTime = sec => Math.floor(sec / 60) + ':' + pad2(Math.floor(sec % 60));
+    const fmtLeft = sec => '-' + fmtTime(Math.max(0, Math.ceil(sec)));
 
     spotifyCard.style.setProperty('--spotify-interval', (INTERVAL_MS / 1000) + 's');
-    if (totalEl) totalEl.textContent = fmtTime(INTERVAL_MS / 1000);
+    if (totalEl) totalEl.textContent = fmtLeft(INTERVAL_MS / 1000);
 
     const dotFrag = document.createDocumentFragment();
     songs.forEach((_, i) => {
@@ -77,49 +76,36 @@ export function initSpotify(scrambleTo) {
       const step = () => {
         const e = Math.min(total, (performance.now() - tickStart) / 1000);
         const t = fmtTime(e);
-        if (t !== shown){ shown = t; if (elapsedEl) elapsedEl.textContent = t; }
+        if (t !== shown){ shown = t; if (elapsedEl) elapsedEl.textContent = t; if (totalEl) totalEl.textContent = fmtLeft(total - e); }
         if (e < total) elapsedRaf = requestAnimationFrame(step);
       };
       elapsedRaf = requestAnimationFrame(step);
     };
 
-    // the next cover fades in over the current one once it is decoded, so the
-    // card never shows an empty frame; a newer track supersedes one on its way
+    // as the iPod does it: the words change at once, the cover goes to the grey
+    // note while the art is read, then appears whole, no fade; a newer track
+    // supersedes one on its way
+    const coverBox = document.getElementById('spotifyCover');
     let artId = 0;
-    let artFade = [];
     const setArt = async (src, alt) => {
       cover.alt = alt;
-      const place = () => { cover.src = src; aura.src = src; };
-      if (still || cover.getAttribute('src') === 'data:,') { place(); return; }
       const id = ++artId;
+      if (still || cover.getAttribute('src') === 'data:,') { cover.src = src; return; }
+      coverBox.classList.add('is-wait');
       const incoming = new Image();
       incoming.src = src;
-      await incoming.decode().catch(() => {});
+      await Promise.all([incoming.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 160 + Math.random() * 140))]);
       if (id !== artId) return;
-      artFade.forEach((a) => a.cancel());
-      coverNext.src = auraNext.src = src;
-      const timing = { duration: 800, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'forwards' };
-      artFade = [
-        coverNext.animate([{ opacity: 0, transform: 'scale(1.05)' }, { opacity: 1, transform: 'none' }], timing),
-        auraNext.animate([{ opacity: 0 }, { opacity: 1 }], timing)
-      ];
-      try { await Promise.all(artFade.map((a) => a.finished)); } catch (_) { return; }
-      if (id !== artId) return;
-      place();
+      cover.src = src;
       await cover.decode().catch(() => {});
-      if (id === artId) artFade.forEach((a) => a.cancel());
+      if (id === artId) coverBox.classList.remove('is-wait');
     };
 
-    const setArtist = (text) => {
-      artistEl.textContent = text;
-      if (!still) {
-        artistEl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.61,.36,1)' });
-      }
-    };
+    const setArtist = (text) => { artistEl.textContent = text; };
 
     // the release line and the link, for whichever track the card shows
     const setDetails = (s, url) => {
-      sourceEl.textContent = s ? s.album + ' · ' + s.date.slice(0, 4) : '';
+      sourceEl.textContent = s ? s.album : '';
       const link = /^https:\/\/open\.spotify\.com\//.test(url || '');
       openEl.hidden = !link;
       if (link) openEl.href = url;
@@ -138,10 +124,10 @@ export function initSpotify(scrambleTo) {
     const render = () => {
       const s = songs[idx];
       setArt(s.cover, s.title + ' · ' + s.artist);
-      scrambleTo(trackEl, s.title);
+      trackEl.textContent = s.title;
       setArtist(s.artist);
       setDetails(s, s.url);
-      counterEl.textContent = pad2(idx + 1) + ' / ' + pad2(songs.length);
+      counterEl.textContent = (idx + 1) + ' of ' + songs.length;
       dotEls.forEach((d, i) => {
         d.classList.toggle('is-active', i === idx);
         d.classList.toggle('is-played', i < idx);
@@ -229,8 +215,12 @@ export function initSpotify(scrambleTo) {
           li.className = 'mtile';
           li.innerHTML = linked(
             '<span class="mtile__art">' +
-              '<img src="' + a.cover + '" alt="" loading="lazy" decoding="async" />' +
-              '<span class="mtile__corner" aria-hidden="true"></span>' +
+              // a jewel case: the booklet under the lid, the disc in it behind (it slides
+              // out when pointed at)
+              '<span class="mtile__case">' +
+                '<img src="' + a.cover + '" alt="" loading="lazy" decoding="async" />' +
+                '<span class="mtile__corner" aria-hidden="true"></span>' +
+              '</span>' +
               '<span class="mtile__txt">' +
                 '<span class="mtile__title">' + escHtml(a.title) + '</span>' +
                 '<span class="mtile__artist">' + escHtml(a.artist + ' · ' + a.note) + '</span>' +
@@ -479,7 +469,7 @@ export function initSpotify(scrambleTo) {
       const step = () => {
         const e = Math.min(liveTotal, Math.max(0, (performance.now() - liveBase) / 1000));
         const t = fmtTime(e);
-        if (t !== shown){ shown = t; if (elapsedEl) elapsedEl.textContent = t; }
+        if (t !== shown){ shown = t; if (elapsedEl) elapsedEl.textContent = t; if (totalEl) totalEl.textContent = fmtLeft(liveTotal - e); }
         if (e < liveTotal) elapsedRaf = requestAnimationFrame(step);
       };
       elapsedRaf = requestAnimationFrame(step);
@@ -517,14 +507,14 @@ export function initSpotify(scrambleTo) {
         head.forEach(h => scrambleTo(h.el, h.live));
         dotsEl.hidden = true;
         if (progressEl) progressEl.hidden = false;
-        if (labelEl) labelEl.innerHTML = 'NOW PLAYING · <span lang="ja">再生中</span>';
+        if (labelEl) labelEl.textContent = 'Now Playing';
         if (modeEl) modeEl.textContent = 'LIVE';
         counterEl.textContent = 'LIVE';
       }
       const apply = () => {
         // the island's progress runs on the same clock as the card's
         window.dispatchEvent(new CustomEvent('lucya:clock', { detail: { start: liveBase, total: liveTotal } }));
-        if (totalEl) totalEl.textContent = fmtTime(liveTotal);
+        if (totalEl) totalEl.textContent = fmtLeft(liveTotal);
         syncProgress((performance.now() - liveBase) / 1000);
         if (cardInView && !document.hidden) startLiveElapsed();
       };
@@ -533,7 +523,7 @@ export function initSpotify(scrambleTo) {
         // the puller sends no cover rather than a stale one; the logo beats
         // leaving the previous track's art up
         setArt(t.cover || 'images/profile/sociallinks/spotify_color.svg', t.title + ' · ' + t.artist);
-        scrambleTo(trackEl, t.title);
+        trackEl.textContent = t.title;
         setArtist(t.artist || '');
         setDetails(songs.find((s) => s.url === t.url), t.url);
         apply();
@@ -555,7 +545,7 @@ export function initSpotify(scrambleTo) {
       if (progressEl) { progressEl.hidden = true; progressEl.classList.remove('is-run'); }
       if (labelEl) labelEl.innerHTML = ROTATION_LABEL;
       if (modeEl) modeEl.textContent = 'ROTATION';
-      if (totalEl) totalEl.textContent = fmtTime(INTERVAL_MS / 1000);
+      if (totalEl) totalEl.textContent = fmtLeft(INTERVAL_MS / 1000);
       render();
       updateRunState();
     };

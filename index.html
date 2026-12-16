@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=e7489aa3eb" />
+<link rel="stylesheet" href="concept/concept.css?v=ea3f6c64f3" />
 <script src="lite.js"></script>
 <script src="intro/gate.js?v=20261110-top"></script>
 
@@ -263,33 +263,65 @@
       <p class="spotify__jp" lang="ja">メディア</p>
     </div>
     <div class="spotify__deck rise">
-    <div class="spotify__card" id="spotifyCard" role="button" tabindex="0" aria-label="open music library" aria-haspopup="dialog">
-      <span class="spotify__aura" aria-hidden="true"><img id="spotifyAura" src="data:," alt="" /><img id="spotifyAuraNext" src="data:," alt="" /></span>
-      <span class="spotify__cover" id="spotifyCover"><img id="spotifyCoverImg" src="data:," alt="album cover" decoding="sync" /><img id="spotifyCoverNext" src="data:," alt="" aria-hidden="true" /></span>
-      <div class="spotify__meta">
-        <div class="spotify__label">
-          <span class="spotify__label-name" id="spotifyLabel">Now sampling · <span lang="ja">最近のお気に入り</span></span>
-          <span class="spotify__counter" id="spotifyCounter">01 / 16</span>
+    <!-- a click-wheel pocket player running a Rockbox-style theme: the screen shows the
+         track over its own cover, the wheel steps through the rotation, MENU and the centre
+         open the library -->
+    <div class="player">
+    <!-- the earphones, plugged into the jack on top at the right, lying beside it; drawn in
+         the player's own units: 100 across, 167.5 down, as its 61.8 x 103.5 mm; the jack
+         11 mm in from the right edge -->
+    <svg class="player__buds" viewBox="0 0 100 167.5" aria-hidden="true">
+      <defs>
+        <linearGradient id="budPlastic" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c4c4c1"/><stop offset=".4" stop-color="#fbfbfa"/><stop offset="1" stop-color="#c9c9c6"/></linearGradient>
+      </defs>
+      <!-- the cord, dropped loose: up out of the jack, over and round in a loop, down to the
+           slider where it splits, a bud at the end of each branch -->
+      <path class="player__cord" d="M82.2 -13 C81 -36 146 -42 150 -12 C152 8 124 14 126 30 C127 39 136 38 136 43.5" />
+      <path class="player__cord" d="M134.6 54 C130 66 108 64 110 80 C111 88 114 89 113 94" />
+      <path class="player__cord" d="M137.4 54 C144 64 168 60 167 76 C166 86 160 92 162 100" />
+      <rect x="132.4" y="43" width="7.2" height="11" rx="2" fill="url(#budPlastic)"/>
+      <!-- the buds, rendered from a model (tools/earpods.html): each image 28 x 44 mm, the
+           cord's end 4 mm below its top centre; one lies face up, the other face down -->
+      <image href="concept/media/earbud-front.webp" x="-22.65" y="-6.47" width="45.31" height="71.2" transform="translate(113 95) rotate(-6)"/>
+      <image href="concept/media/earbud-back.webp" x="-22.65" y="-6.47" width="45.31" height="71.2" transform="translate(162 101) rotate(10)"/>
+      <!-- the plug in the jack -->
+      <rect x="78.2" y="-14" width="8" height="14" rx="2.6" fill="url(#budPlastic)"/>
+      <rect x="79.7" y="-1.4" width="5" height="2" fill="#b9b9b6"/>
+    </svg>
+    <div class="spotify__card ipod" id="spotifyCard" role="button" tabindex="0" aria-label="open music library" aria-haspopup="dialog">
+      <div class="ipod__screen">
+        <div class="ipod__bar">
+          <span class="spotify__pill"><i aria-hidden="true"></i><span class="sr" id="spotifyMode">Rotation</span></span>
+          <span class="spotify__label-name" id="spotifyLabel">Now Playing</span>
+          <span class="ipod__batt" aria-hidden="true"><b>87%</b><i></i></span>
         </div>
-        <h3 class="spotify__track" id="spotifyTrack">-</h3>
-        <div class="spotify__artist" id="spotifyArtist">-</div>
-        <div class="spotify__source" id="spotifySource"></div>
+        <svg class="ipod__repeat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H17M14 4l3 3-3 3M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H7M10 20l-3-3 3-3"/></svg>
+        <div class="ipod__now">
+          <span class="spotify__cover" id="spotifyCover"><img id="spotifyCoverImg" src="data:," alt="album cover" decoding="sync" /></span>
+          <div class="spotify__meta">
+            <span class="spotify__counter" id="spotifyCounter">01 / 16</span>
+            <h3 class="spotify__track" id="spotifyTrack">-</h3>
+            <div class="spotify__artist" id="spotifyArtist">-</div>
+            <div class="spotify__source" id="spotifySource"></div>
+            <span class="ipod__stars" aria-hidden="true">★★★★★</span>
+            <a class="spotify__open" id="spotifyOpen" target="_blank" rel="noopener" hidden>Spotify ↗</a>
+          </div>
+        </div>
         <div class="spotify__timeline">
-          <button class="spotify__step" id="spotifyPrev" type="button" aria-label="previous track">‹</button>
           <span class="spotify__time" id="spotifyElapsed">00:00</span>
           <div class="spotify__dots" id="spotifyDots" role="tablist" aria-label="track selector"></div>
           <div class="spotify__progress" id="spotifyProgress" hidden><i></i></div>
           <span class="spotify__time" id="spotifyTotal">00:05</span>
-          <button class="spotify__step" id="spotifyNext" type="button" aria-label="next track">›</button>
-        </div>
-        <div class="spotify__foot">
-          <span class="spotify__pill"><i></i> <span id="spotifyMode">Rotation</span></span>
-          <span class="spotify__links">
-            <a class="spotify__open cta cta--sm" id="spotifyOpen" target="_blank" rel="noopener" hidden>Spotify ↗</a>
-            <span class="spotify__hint cta cta--sm">Library <i aria-hidden="true">↗</i></span>
-          </span>
         </div>
       </div>
+      <div class="ipod__wheel">
+        <span class="ipod__label ipod__label--menu spotify__hint">MENU</span>
+        <button class="spotify__step ipod__key ipod__key--prev" id="spotifyPrev" type="button" aria-label="previous track"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 0h2v12H2zM13 0v12L5 6zM22 0v12l-8-6z"/></svg></button>
+        <button class="spotify__step ipod__key ipod__key--next" id="spotifyNext" type="button" aria-label="next track"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 0v12l8-6zM11 0v12l8-6zM20 0h2v12h-2z"/></svg></button>
+        <span class="ipod__label ipod__label--play" aria-hidden="true"><svg viewBox="0 0 24 12"><path d="M3 0v12l8-6zM14 0h3v12h-3zM19 0h3v12h-3z"/></svg></span>
+        <span class="ipod__center" aria-hidden="true"></span>
+      </div>
+    </div>
     </div>
     <!-- a first look at the library, from what spotify.js put there -->
     <div class="spotify__side">
@@ -472,7 +504,7 @@
   </div>
 </footer>
 
-<script type="module" src="concept/concept.js?v=7d6f263066"></script>
+<script type="module" src="concept/concept.js?v=1c1986448a"></script>
 <script type="module" src="intro/loader.js?v=14ea98aecb"></script>
 </body>
 </html>

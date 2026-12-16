@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Renders the earbuds that lie beside the iPod in Media (concept/media/earbud-front.webp
+     and earbud-back.webp): the round ones that came with it, one lying face up, one face
+     down. Open it on the local server; window.shots() gives both as data URLs.
+     Built in millimetres: a head 17 across and 9 deep, a stem 5 across and 19 long with a
+     grey sleeve at the cord end. The frame is fixed so the page can place it: 28 mm wide,
+     44 high, the cord's end at the top centre, 4 mm below the top edge. -->
+<meta charset="utf-8">
+<title>Earbuds</title>
+<style>html,body{margin:0;background:#202024}canvas{display:block;width:280px!important;height:auto!important;margin:20px}</style>
+<script type="module">
+import {
+  BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh,
+  MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, OrthographicCamera, PMREMGenerator,
+  RoomEnvironment, SRGBColorSpace, Scene, WebGLRenderer,
+} from '../intro/vendor/three.bundle.min.js';
+
+const FRAME = { w: 28, h: 44, top: 4 };
+const SCALE = 24;   // pixels per millimetre in the image
+
+// a surface from a function of (u, v) in [0,1]²
+function surface(f, nu, nv) {
+  const pos = [], idx = [];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) pos.push(...f(i / nu, j / nv));
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+// turned about y: profile [[r, y], ...]
+const lathe = (prof) => surface((u, v) => {
+  const k = v * (prof.length - 1), i = Math.min(prof.length - 2, Math.floor(k)), t = k - i;
+  const r = prof[i][0] + (prof[i + 1][0] - prof[i][0]) * t, y = prof[i][1] + (prof[i + 1][1] - prof[i][1]) * t;
+  const a = u * Math.PI * 2;
+  return [r * Math.sin(a), y, r * Math.cos(a)];
+}, 64, (prof.length - 1) * 4);
+
+// the face: a clear grey rim, inside it the dark mesh, finely woven
+function grilleTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d');
+  const rim = x.createRadialGradient(256, 256, 200, 256, 256, 256);
+  rim.addColorStop(0, '#b9bcc1'); rim.addColorStop(.6, '#d9dbde'); rim.addColorStop(1, '#9ea1a7');
+  x.fillStyle = rim; x.fillRect(0, 0, 512, 512);
+  const g = x.createRadialGradient(200, 190, 10, 256, 256, 210);
+  g.addColorStop(0, '#7b7f86'); g.addColorStop(.7, '#55585e'); g.addColorStop(1, '#3d4045');
+  x.fillStyle = g; x.beginPath(); x.arc(256, 256, 206, 0, 7); x.fill();
+  x.save(); x.beginPath(); x.arc(256, 256, 206, 0, 7); x.clip();
+  x.strokeStyle = 'rgba(20,21,24,.45)'; x.lineWidth = 1.4;
+  for (let k = -512; k < 1024; k += 5) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k + 512, 512); x.stroke(); x.beginPath(); x.moveTo(k, 512); x.lineTo(k + 512, 0); x.stroke(); }
+  // the ring of slots under the mesh
+  x.fillStyle = 'rgba(15,16,19,.5)';
+  for (let i = 0; i < 6; i++) { x.save(); x.translate(256, 256); x.rotate(i * Math.PI / 3); x.beginPath(); x.ellipse(0, -128, 46, 14, 0, 0, 7); x.fill(); x.restore(); }
+  x.restore();
+  x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.beginPath(); x.arc(256, 256, 207, 0, 7); x.stroke();
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
+}
+
+function earbud(view) {
+  const white = new MeshPhysicalMaterial({ color: 0xf3f3f1, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 });
+  const sleeve = new MeshStandardMaterial({ color: 0xa9abaf, roughness: .38, metalness: .35 });
+  const bud = new Group();
+
+  // the cord's end, the grey sleeve, then the white stem, down from y = 0
+  const cord = new Mesh(new CylinderGeometry(.47, .47, 6, 24), white); cord.position.y = 3; bud.add(cord);
+  bud.add(new Mesh(lathe([[0, .6], [.9, .55], [1.9, .1], [2.35, -.6], [2.4, -6.2]]), sleeve));
+  bud.add(new Mesh(lathe([[2.38, -6.1], [2.5, -6.4], [2.6, -12], [2.95, -17], [3.6, -20.5]]), white));
+
+  // the head: a round shell, its axis toward the viewer, the face on the +z side
+  const head = new Group();
+  const shell = new Mesh(lathe([[7.2, 3.2], [7.6, 3.15], [8.25, 2.7], [8.55, 1.6], [8.5, -.6], [7.8, -2.3], [6, -3.6], [3.2, -4.35], [0, -4.6]]), white);
+  shell.rotation.x = Math.PI / 2; head.add(shell);
+  const face = new Mesh(new CylinderGeometry(7.25, 7.25, .5, 96), [
+    new MeshStandardMaterial({ color: 0xcfd1d4, roughness: .3 }),
+    new MeshStandardMaterial({ map: grilleTexture(), roughness: .6, metalness: .25 }),
+    new MeshStandardMaterial({ color: 0x3a3b40 }),
+  ]);
+  face.rotation.x = Math.PI / 2; face.position.z = 3.05; head.add(face);
+  head.position.y = -27;
+  bud.add(head);
+
+  // lying on the table: seen from a little below the face (or the back), so the depth shows
+  bud.rotation.set(view === 'front' ? -.32 : .32, view === 'front' ? .22 : Math.PI - .22, 0);
+  return bud;
+}
+
+const r = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(FRAME.w * SCALE, FRAME.h * SCALE);
+r.outputColorSpace = SRGBColorSpace; r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.05;
+r.setClearColor(0x000000, 0);
+document.body.append(r.domElement);
+const scene = new Scene();
+scene.environment = new PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .9;
+const key = new DirectionalLight(0xffffff, 1.6); key.position.set(-20, 30, 40); scene.add(key);
+const cam = new OrthographicCamera(-FRAME.w / 2, FRAME.w / 2, FRAME.top, FRAME.top - FRAME.h, .1, 200);
+cam.position.set(0, 0, 80);
+
+let bud = null;
+function shot(view) {
+  if (bud) scene.remove(bud);
+  bud = earbud(view);
+  scene.add(bud); r.render(scene, cam);
+  return r.domElement.toDataURL('image/webp', .9);
+}
+window.shots = () => ({ front: shot('front'), back: shot('back') });
+window.show = (view) => { shot(view); };
+show(new URLSearchParams(location.search).get('view') || 'front');
+</script>
