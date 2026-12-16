@@ -27,7 +27,7 @@ import {
 // the version belongs to the model: export_web.py prints it after every export
 const MODEL_URL = new URL('stack.gltf?v=2c1a9edaf2', import.meta.url).href;
 const DEG = Math.PI / 180;
-const ENV = 0.62;   // how strongly the room's reflection shows
+const ENV = 0.54;   // how strongly the room's reflection shows
 // ?rackt=2.5 holds the build at that second, to look at one moment of it while tuning
 const HOLD = Number.parseFloat(new URLSearchParams(location.search).get('rackt'));
 
@@ -107,6 +107,9 @@ const INTRO = INTRO_PARAM || 'pullback';
 // violet rim the dark keeps, so the stack is a shape in it and not nothing; how long a
 // lamp takes to catch
 const HALO = { dark: 1, lit: 0, size: [0.011, 0.045], grow: 4, biggest: 0.03, gap: 0.0015, most: 160, hot: 1.4, edge: 0.1, ramp: 0.5 };
+// how far the room's light is already up by the end of the pull back: a little of it
+// comes in with the camera, so the stack is more than its lamps while it widens
+const DUSK = 0.22;
 // The switch's power-on self test, which the pullback opens on: its power light comes on,
 // then a run of amber goes once across every port light from the left, green right
 // behind it, each light holding a moment (trail) after the run has passed; then all dark
@@ -1562,13 +1565,13 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const pmrem = new PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  const key = new DirectionalLight(0xfff4ea, 1.7);
+  const key = new DirectionalLight(0xfff4ea, 1.45);
   key.position.set(1.6, 2.6, 2.4);
   // the room's violet, from the side behind and low: it edges the sides, and the lids,
   // which mirror anything at their grazing angle, only catch a sheen of it
-  const rim = new DirectionalLight(new Color('#8f72ff'), 1.2);
+  const rim = new DirectionalLight(new Color('#8f72ff'), 1.05);
   rim.position.set(-2.4, 0.5, -1.1);
-  const fill = new DirectionalLight(new Color('#b9c6ff'), 0.45);
+  const fill = new DirectionalLight(new Color('#b9c6ff'), 0.38);
   fill.position.set(-2.2, 0.6, 1.2);
   scene.add(key, rim, fill);
 
@@ -1757,10 +1760,13 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const shotTarget = new Vector3();
   function pose(t, k) {
     const lit = hover || focus;
-    // the room's light: the violet rim first, then the key, the fill, the reflections
-    // and the stage's own glow behind the canvas
-    const up = intro && !shown ? inOut(span(t, intro.light)) : 1;
-    const edge = intro && !shown ? HALO.edge + (1 - HALO.edge) * inOut(span(t, [intro.light[0] - 0.6, intro.light[0] + 1.2])) : 1;
+    // the room's light: some of it (DUSK) with the pull back, then the violet rim first,
+    // the key, the fill, the reflections and the stage's own glow behind the canvas
+    const dusk = DUSK * inOut(span(t, intro?.pull ?? [0, 1]));
+    const up = intro && !shown ? dusk + (1 - dusk) * inOut(span(t, intro.light)) : 1;
+    const edge = intro && !shown
+      ? HALO.edge + (1 - HALO.edge) * Math.max(up, inOut(span(t, [intro.light[0] - 0.6, intro.light[0] + 1.2])))
+      : 1;
     if (up !== room || intro) {
       lights[0][0].intensity = lights[0][1] * up;
       lights[1][0].intensity = lights[1][1] * edge;
