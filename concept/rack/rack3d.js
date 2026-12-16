@@ -76,13 +76,9 @@ const VIEW = {
   fov: 30,
   yaw: 24,          // from the front, positive to the right
   pitch: 9,         // above the middle of a machine in question
-  wholePitch: 26,   // and above the middle of the whole stack, from higher up
+  wholePitch: 15,   // and above the middle of the whole stack
   turn: 30,         // how far either way the whole stack turns, sway and drag together
-  // the whole stack is framed from the top of this one up: the dark 3U case and the
-  // x3650 M3 under it, both in reserve, may drop under the frame's edge
-  above: 'case3u',
-  top: 0.84,        // where the top of the stack lands, of the frame's half height
-  fit: 1.0,         // room round the framed box at its widest turn in the sway
+  fit: 1.04,        // room round the stack at its widest turn (VIEW.turn)
   margin: 1.06,     // room around the stack at its widest turn
   sway: 16,         // how far it turns either way while idle, degrees
   swaySeconds: 28,  // one full sway
@@ -1608,11 +1604,8 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   let version = 0;   // of the power states, for the screen
   const box = new Box3().setFromObject(model);
   const target = box.getCenter(new Vector3());
-  // what the whole view frames (VIEW.above), and the middle it looks at
-  const framed = box.clone();
-  framed.min.y = byName.get(VIEW.above)?.box.max.y ?? box.min.y;
-  const middle = framed.getCenter(new Vector3());
-  const centre = middle.y;
+  // the middle the whole view looks at, set by frameWhole()
+  const middle = target.clone();
   const floor = contactShadow(box);
   scene.add(floor);
   // a cinematic opening (INTROS) in place of the build: everything stands from the start,
@@ -1876,46 +1869,46 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     pin.classList.add('is-on');
   }
 
-  // The whole view: as near as the framed box fits across the sway (VIEW.fit), looking
-  // down at VIEW.wholePitch, its top just under the frame's upper edge (VIEW.top): on a stage
-  // taller than the stack is wide, what is left over goes to the foot, and the low
-  // machines drop out of the picture before there is empty room overhead. Worked out on a camera
+  // The whole view: as near as the stack fits across its turn (VIEW.fit, VIEW.turn),
+  // looking down at VIEW.wholePitch, and set in the middle of the frame both ways. Worked out on a camera
   // of its own, the frame's height being what perspective makes of it.
   const probe = new PerspectiveCamera(VIEW.fov, 1, 0.05, 20);
   const corner = new Vector3();
-  const foot = new Vector3();
   const lift = new Vector3();
-  function placed(y, d) {
+  const right = new Vector3();
+  const up = new Vector3();
+  function placed(d) {
     probe.aspect = camera.aspect;
     probe.updateProjectionMatrix();
     orbit(lift, VIEW.yaw, VIEW.wholePitch);
-    probe.position.set(middle.x, y, middle.z).addScaledVector(lift, d);
-    probe.lookAt(middle.x, y, middle.z);
+    probe.position.copy(middle).addScaledVector(lift, d);
+    probe.lookAt(middle);
     probe.updateMatrixWorld();
-    foot.set(middle.x, framed.min.y, framed.max.z).project(probe);
-    let high = -Infinity;
+    const out = { left: Infinity, right: -Infinity, low: Infinity, high: -Infinity };
     for (let i = 0; i < 8; i++) {
-      corner.set(i & 1 ? framed.max.x : framed.min.x, framed.max.y, i & 2 ? framed.max.z : framed.min.z).project(probe);
-      high = Math.max(high, corner.y);
+      corner.set(i & 1 ? box.max.x : box.min.x, i & 4 ? box.max.y : box.min.y, i & 2 ? box.max.z : box.min.z)
+        .project(probe);
+      out.left = Math.min(out.left, corner.x);
+      out.right = Math.max(out.right, corner.x);
+      out.low = Math.min(out.low, corner.y);
+      out.high = Math.max(out.high, corner.y);
     }
-    return { foot: foot.y, high };
+    return out;
   }
   function frameWhole() {
-    middle.y = centre;
-    const d = fitDistance(framed, middle, camera.aspect, VIEW.fit, VIEW.yaw - VIEW.turn, VIEW.yaw + VIEW.turn,
+    middle.copy(target);
+    const d = fitDistance(box, middle, camera.aspect, VIEW.fit, VIEW.yaw - VIEW.turn, VIEW.yaw + VIEW.turn,
       VIEW.wholePitch);
-    // the height that puts the top of the stack at VIEW.top: it sinks in the frame as the
-    // camera goes up; whatever stage is left under it shows the stack's foot, as far as
-    // it reaches
-    let lo = framed.min.y - 2;
-    let hi = framed.max.y + 2;
-    for (let i = 0; i < 30; i++) {
-      const y = (lo + hi) / 2;
-      if (placed(y, d).high > VIEW.top) lo = y;
-      else hi = y;
+    // then the point looked at moved until the stack, as perspective draws it, sits in
+    // the middle of the frame both ways
+    const half = d * Math.tan((VIEW.fov / 2) * DEG);
+    for (let i = 0; i < 8; i++) {
+      const p = placed(d);
+      probe.matrixWorld.extractBasis(right, up, lift);
+      middle.addScaledVector(right, ((p.left + p.right) / 2) * half * camera.aspect);
+      middle.addScaledVector(up, ((p.low + p.high) / 2) * half);
     }
     wholeDistance = d;
-    middle.y = Math.max(centre, (lo + hi) / 2);
   }
 
   function resize() {
