@@ -1382,9 +1382,12 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
     /* the whole heading block moves as one: a lone h2 slides over the words around it */
     :is(.fleet__lead,.inventory__head,.lid__text,.walls__say,.who__text,.spotify > .rise:first-child,.work > .rise:first-child,.photos > .rise:first-child){ animation:drift-up linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
     .photos{ overflow-x:clip; }
+    .strip{ animation:slide-in linear both; animation-timeline:view(); animation-range:entry 0% cover 45%; }
+    .strip.is-in{ animation:none; }
     :is(.house,.realm,.deck,.rackphoto,.who__id){ animation:settle linear both; animation-timeline:view(); animation-range:entry 0% cover 38%; }
     @keyframes hero-sink{ to{ transform:translateY(16%) scale(1.05); } }
     @keyframes drift-up{ from{ translate:0 30px; } }
+    @keyframes slide-in{ from{ transform:translateX(110px); } }
     @keyframes settle{ from{ scale:.93; } }
   }
 }

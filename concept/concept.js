@@ -58,6 +58,22 @@ const arrived = new IntersectionObserver((entries) => {
   }
 });
 document.querySelectorAll('.hosts,.rackphoto,.who__pfp,.deck,.stamps,.walls__set,.strip').forEach((el) => arrived.observe(el));
+
+// a strip slides in with the scroll (concept.css), but only the once: when it is all
+// the way in it stays there, so scrolling back up does not pull it out again
+document.querySelectorAll('.strip').forEach((strip) => {
+  let queued = false;
+  const check = () => {
+    queued = false;
+    const slide = strip.getAnimations().find((a) => a.animationName === 'slide-in');
+    if (slide && slide.effect.getComputedTiming().progress !== 1) return;
+    strip.classList.add('is-in');
+    removeEventListener('scroll', onScroll);
+  };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+});
 // the terminal prints for whoever reads it, so it waits until its screen is well up, not its top edge
 const reading = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
