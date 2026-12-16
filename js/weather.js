@@ -118,8 +118,12 @@ export function initWeather() {
     tick();
   };
 
+  // a tab coming back asks again only once the last answer is a minute old:
+  // the file changes every 10 minutes, and switching tabs shouldn't refetch it
+  let asked = 0;
   const refresh = async () => {
     if (document.hidden) return;
+    asked = Date.now();
     try {
       const r = await fetch('/weather.json?t=' + Date.now(), { cache: 'no-store' });
       const d = r.ok ? await r.json() : null;
@@ -139,5 +143,7 @@ export function initWeather() {
   refresh();
   setInterval(refresh, WX_POLL_MS);
   setInterval(tick, 5000);
-  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('visibilitychange', () => {
+    if (Date.now() - asked >= 60000) refresh();
+  });
 }

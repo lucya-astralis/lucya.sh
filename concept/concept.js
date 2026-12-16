@@ -1,6 +1,6 @@
 import { rackData } from '../js/systems-data.js?v=6064f53d5d';
 import { initSystems } from '../js/systems.js?v=d2c408a419';
-import { initWeather, skyIcon } from '../js/weather.js?v=20261216-sky2';
+import { initWeather, skyIcon } from '../js/weather.js?v=9bc22ac17a';
 import { initSpotify } from '../js/spotify.js?v=20261215-island';
 import { initShelves } from '../js/shelves.js?v=20261102-media';
 import { shelves } from '../js/media-data.js?v=20261216-media';
@@ -160,7 +160,9 @@ const statusFeed = (() => {
   const subs = [];
   let last = null;
   const every = 30000;
+  // a hidden tab doesn't poll; it asks again as soon as it is looked at
   const refresh = async () => {
+    if (document.hidden) return;
     try {
       const r = await fetch(`/status.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(`http ${r.status}`);
@@ -172,6 +174,7 @@ const statusFeed = (() => {
   };
   refresh();
   setInterval(refresh, every);
+  document.addEventListener('visibilitychange', refresh);
   return { every, subscribe(fn) { subs.push(fn); fn(last); } };
 })();
 
@@ -238,7 +241,7 @@ function setIsland(open, peek = false) {
   openedAt = scrollY;
   tick();
   runProgress();
-  tickTimer = setInterval(tick, 1000);
+  tickTimer = setInterval(() => document.hidden || tick(), 1000);
   requestAnimationFrame(() => ['islandTitle', 'islandArtist'].forEach((id) => readAlong(byId(id))));
 }
 
@@ -463,7 +466,7 @@ function paintFleet() {
   }
 }
 statusFeed.subscribe((data) => { fleet = data; paintFleet(); powerRack(); });
-setInterval(paintFleet, 5000);
+setInterval(() => document.hidden || paintFleet(), 5000);
 
 fetch('data.json').then((r) => r.json()).then(({ kpis }) => {
   const kpi = (key) => kpis.find((k) => k.key === key);
