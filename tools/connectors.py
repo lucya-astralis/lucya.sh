@@ -42,7 +42,7 @@ import math
 import bmesh
 
 ROLES = ("metal", "dark", "plastic", "gold", "blue", "teal", "red", "white", "panel",
-         "led_link", "led_activity")
+         "led_link", "led_activity", "led_link-100", "led_link-off")
 
 
 # ------------------------------------------------------------------ outlines (x, z), counter-clockwise
@@ -548,7 +548,10 @@ def rj45_block(cols=1, rows=1, pitch=(15.88, 13.4), latch="down", lights=True, f
     latch. face is "shield" (a metal front), "plastic", or None for a bare opening in
     the panel; size is that front's (w, h), by default 15.9 x 13.4 a jack. Lights sit
     either side of each notch: True is activity on the left and link on the right, a
-    pair of roles (or None) sets each side, False none."""
+    pair of roles (or None) sets each side, False none. A side may also be a list with a
+    role for each jack, in the order they are made (each row left to right, the top row
+    first): a light that shows its link's speed in its colour, one jack's lit for 100
+    Mbps and the next for 1000."""
     s = Socket()
     if lights is True:
         lights = ("led_activity", "led_link")
@@ -562,11 +565,15 @@ def rj45_block(cols=1, rows=1, pitch=(15.88, 13.4), latch="down", lights=True, f
         for c in range(cols):
             jacks.append((c * px - (cols - 1) / 2 * px, cz, lt))
     holes = [h for cx, cz, lt in jacks for h in rj45_opening(lt, cx, cz)]
-    for cx, cz, lt in jacks:
-        _port(s, "rj45", cx, cz, RJ45_W, RJ45_BODY + RJ45_NOTCH[1], _rj45_windows(lt, cx, cz, lights) if face else ())
+
+    def roles(j):
+        return tuple(r[j] if isinstance(r, (list, tuple)) else r for r in lights)
+
+    for j, (cx, cz, lt) in enumerate(jacks):
+        _port(s, "rj45", cx, cz, RJ45_W, RJ45_BODY + RJ45_NOTCH[1], _rj45_windows(lt, cx, cz, roles(j)) if face else ())
     if face:
         fw, fh = size or ((cols - 1) * px + RJ45_FACE[0], (rows - 1) * pz + RJ45_FACE[1])
-        wins = [w for cx, cz, lt in jacks for w in _rj45_windows(lt, cx, cz, lights)]
+        wins = [w for j, (cx, cz, lt) in enumerate(jacks) for w in _rj45_windows(lt, cx, cz, roles(j))]
         s.holed(-fw / 2, fw / 2, -fh / 2, fh / 2, 0.0, 0.3, holes + [w for w, _ in wins],
                 "metal" if face == "shield" else "plastic")
         for (x0, x1, z0, z1), role in wins:
