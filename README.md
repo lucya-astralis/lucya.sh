@@ -99,8 +99,8 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   the Surface boots verbosely (the kernel's lines, systemd's, a probe of each machine with
   its state; `BOOT`) into the status screen, the camera pulls back to the whole while it is
   still dark, and then the room's light comes up (`INTROS`, `POST`, `HALO`; halos glow
-  round the lamps in the dark). The whole view looks down from higher up, fitted to the
-  stack from the top of the 3U case up (`VIEW.above`), its top under the frame's edge. `?rackintro=crane` or `cascade` shows the other openings,
+  round the lamps in the dark). The whole view looks down a little (`VIEW.wholePitch`), with
+  the stack in the middle of the frame, and turns no further than `VIEW.turn`. `?rackintro=crane` or `cascade` shows the other openings,
   `?rackintro=build` the old build from the bottom up. Then it sways; a sideways drag turns it, and one press brings the photo back. It shows
   what the index beside it says, wired in `concept/concept.js` through events on
   #rackView: a machine picked in the index is turned to and lit while the rest dim (one
