@@ -12,6 +12,9 @@
 <meta name="theme-color" content="#000000" />
 <meta name="color-scheme" content="dark" />
 <link rel="canonical" href="https://lucya.sh/" />
+<link rel="alternate" hreflang="en" href="https://lucya.sh/?lang=en" />
+<link rel="alternate" hreflang="ja" href="https://lucya.sh/?lang=ja" />
+<link rel="alternate" hreflang="x-default" href="https://lucya.sh/" />
 
 <!-- Icons -->
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -29,6 +32,7 @@
 <meta property="og:image" content="https://lucya.sh/concept/card.jpg" />
 <meta property="og:image:alt" content="lucya - personal website" />
 <meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="ja_JP" />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
@@ -37,7 +41,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=87ad656d5f" />
+<link rel="stylesheet" href="concept/concept.css?v=f81a332e51" />
 <script src="lite.js"></script>
 <script src="intro/gate.js?v=20261110-top"></script>
 
@@ -78,7 +82,7 @@
 </head>
 <body>
 
-<a class="skip" href="#about">Skip to content</a>
+<a class="skip" href="#about" data-ja="本文へスキップ">Skip to content</a>
 
 <!-- the dark between the intro and the page (concept.css) -->
 <div class="boot" id="boot" aria-hidden="true"></div>
@@ -86,29 +90,30 @@
 <!-- The nav is the island, after iOS's Dynamic Island. Its chip shows what plays, with the
      cover and a waveform, and opens the island downward into the track; while nothing plays
      it shows the time and the weather where lucya is. It hangs under the bar. -->
-<nav class="island" aria-label="Sections">
+<nav class="island" aria-label="Sections" data-ja-label="セクション">
   <div class="island__bar">
-    <a class="island__home" href="#top" aria-label="Top"><span></span></a>
+    <a class="island__home" href="#top" aria-label="Top" data-ja-label="トップ"><span></span></a>
     <div class="island__links">
-      <a href="#about">About</a>
-      <a href="#telemetry">Live</a>
-      <a href="#inventory">Inventory</a>
-      <a href="#lid">Lid</a>
-      <a href="#spotify">Media</a>
-      <a href="#work">Links</a>
-      <a href="#buttons">Buttons</a>
-      <a href="#photos">Photos</a>
+      <a href="#about" data-ja="自己紹介">About</a>
+      <a href="#telemetry" data-ja="ライブ">Live</a>
+      <a href="#inventory" data-ja="機材">Inventory</a>
+      <a href="#lid" data-ja="天板">Lid</a>
+      <a href="#spotify" data-ja="メディア">Media</a>
+      <a href="#work" data-ja="リンク">Links</a>
+      <a href="#buttons" data-ja="バナー">Buttons</a>
+      <a href="#photos" data-ja="写真">Photos</a>
     </div>
-    <button class="island__chip" type="button" data-island aria-expanded="false" aria-controls="islandLive" aria-label="Now playing" disabled><img id="islandCover" src="data:," alt="" /><span class="island__glyph" id="islandGlyph" aria-hidden="true"></span><span class="island__chiptext"><b><i id="islandChipTitle"></i></b><span><i id="islandChipArtist"></i></span></span><span class="island__wave"><i></i><i></i><i></i><i></i></span></button>
+    <a class="island__lang" href="?lang=ja" hreflang="ja" lang="ja" aria-label="日本語で表示" data-lang-flip>日本語</a>
+    <button class="island__chip" type="button" data-island aria-expanded="false" aria-controls="islandLive" aria-label="Now playing" data-ja-label="再生中" disabled><img id="islandCover" src="data:," alt="" /><span class="island__glyph" id="islandGlyph" aria-hidden="true"></span><span class="island__chiptext"><b><i id="islandChipTitle"></i></b><span><i id="islandChipArtist"></i></span></span><span class="island__wave"><i></i><i></i><i></i><i></i></span></button>
   </div>
   <div class="island__live" id="islandLive" inert>
     <div class="island__sheet">
       <div class="island__now">
-        <a class="island__media" href="#spotify" aria-label="Go to media">
+        <a class="island__media" href="#spotify" aria-label="Go to media" data-ja-label="メディアへ">
           <img id="islandBig" src="data:," alt="" />
           <span class="island__meta"><b><i id="islandTitle"></i></b><span><i id="islandArtist"></i></span></span>
         </a>
-        <a class="island__open" id="islandOpen" target="_blank" rel="noopener" aria-label="Open on Spotify" hidden><img src="images/profile/sociallinks/spotify.svg" alt="" width="18" height="18" /></a>
+        <a class="island__open" id="islandOpen" target="_blank" rel="noopener" aria-label="Open on Spotify" data-ja-label="Spotifyで開く" hidden><img src="images/profile/sociallinks/spotify.svg" alt="" width="18" height="18" /></a>
       </div>
       <div class="island__time">
         <span id="islandElapsed">0:00</span>
@@ -128,40 +133,40 @@
     <span class="hero__sat hero__sat--observer" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-observer.webp?v=8d72773280" alt="" width="560" height="296" decoding="async" /><span class="hero__glint"><img src="concept/sat-observer-glint.webp?v=a788139b0e" alt="" width="560" height="296" decoding="async" fetchpriority="low" /></span></span></span>
     <h1 class="hero__word"><span class="sr">lucya</span></h1>
     <div class="hero__foot">
-      <p class="hero__lede">Building homelabs, reviving retro hardware, and running more servers than one bedroom should hold.</p>
-      <a class="pill" href="#about">Meet lucya<i>↓</i></a>
+      <p class="hero__lede" data-ja="ホームラボを組み、レトロなハードウェアを蘇らせ、ひと部屋に収まるはずのない数のサーバーを動かしています。">Building homelabs, reviving retro hardware, and running more servers than one bedroom should hold.</p>
+      <a class="pill" href="#about" data-ja="lucya について<i>↓</i>">Meet lucya<i>↓</i></a>
     </div>
   </header>
 
   <section class="who" id="about">
     <div class="who__id rise">
       <div class="who__pfp">
-        <img src="images/profile/pfp/regra.webp" alt="lucya's profile picture" width="320" height="320" loading="lazy" decoding="async" />
+        <img src="images/profile/pfp/regra.webp" alt="lucya's profile picture" data-ja-alt="lucya のプロフィール画像" width="320" height="320" loading="lazy" decoding="async" />
         <img class="who__frame" src="images/profile/pfp/pfprahmen.webp" alt="" width="288" height="288" loading="lazy" decoding="async" />
       </div>
       <ul class="who__reach">
-        <li><span>Mail</span><a href="mailto:hi@lucya.sh">hi@lucya.sh</a></li>
+        <li><span data-ja="メール">Mail</span><a href="mailto:hi@lucya.sh">hi@lucya.sh</a></li>
         <li><span>Twitter</span><a href="https://x.com/lucya_systems">@lucya_systems</a></li>
       </ul>
     </div>
     <div class="who__text rise">
-      <p class="tag">Off the terminal</p>
-      <h2>Hi, I'm lucya.</h2>
-      <p class="who__line">he/they/usb-c · 19y/o nerd &amp; sysadmin</p>
+      <p class="tag" data-ja="ターミナルの外で">Off the terminal</p>
+      <h2 data-ja="こんにちは、lucya です。">Hi, I'm lucya.</h2>
+      <p class="who__line" data-ja="he/they/usb-c · 19歳のオタク＆システム管理者">he/they/usb-c · 19y/o nerd &amp; sysadmin</p>
       <div class="who__body">
-        <p>Old computers, photographs and imaginary worlds: I like things with a history, whether I am bringing them back to life or inventing it.</p>
-        <p>The homelab is where I tinker; the camera is my excuse to go outside.</p>
+        <p data-ja="古いコンピューター、写真、そして空想の世界。歴史のあるものが好きです。それを蘇らせるときも、自分で作り出すときも。">Old computers, photographs and imaginary worlds: I like things with a history, whether I am bringing them back to life or inventing it.</p>
+        <p data-ja="ホームラボはいじる場所で、カメラは外に出るための口実です。">The homelab is where I tinker; the camera is my excuse to go outside.</p>
       </div>
     </div>
     <div class="who__more rise">
       <div>
-        <h3>Fun facts</h3>
+        <h3 data-ja="豆知識">Fun facts</h3>
         <ol class="who__facts">
-          <li>Autistic + ADHD combo platter</li>
-          <li>Listens to music 24/7, silence is not an option</li>
-          <li>Drops everything for a rocket launch</li>
-          <li><span>CEO of <a href="https://lucya.systems">lucya.systems</a></span></li>
-          <li>Blahaj owner, certified.</li>
+          <li data-ja="自閉症＋ADHD のセットメニュー">Autistic + ADHD combo platter</li>
+          <li data-ja="24時間365日音楽を聴いている。無音という選択肢はない">Listens to music 24/7, silence is not an option</li>
+          <li data-ja="ロケットの打ち上げがあれば何もかも放り出す">Drops everything for a rocket launch</li>
+          <li><span data-ja="&lt;a href=&quot;https://lucya.systems&quot;&gt;lucya.systems&lt;/a&gt; の CEO">CEO of <a href="https://lucya.systems">lucya.systems</a></span></li>
+          <li data-ja="Blahaj 公認オーナー。">Blahaj owner, certified.</li>
         </ol>
       </div>
     </div>
@@ -169,18 +174,18 @@
 
   <section class="telemetry" id="telemetry">
     <div class="fleet__lead rise">
-      <p class="tag" id="fleetTag">Checkmk · offline</p>
-      <h2 id="fleetSummary">Awaiting live telemetry.</h2>
-      <a class="fleet__more" href="https://lucya.systems">The full picture on lucya.systems ↗</a>
+      <p class="tag" id="fleetTag" data-ja="Checkmk · オフライン">Checkmk · offline</p>
+      <h2 id="fleetSummary" data-ja="ライブ監視データを待っています。">Awaiting live telemetry.</h2>
+      <a class="fleet__more" href="https://lucya.systems" data-ja="全体像は lucya.systems で ↗">The full picture on lucya.systems ↗</a>
     </div>
     <div class="fleet rise">
       <div class="fleet__stat">
-        <span>Hosts up</span>
+        <span data-ja="稼働中のホスト">Hosts up</span>
         <b id="fleetHosts">- / -</b>
         <div class="meter"><i id="fleetHostsBar"></i></div>
       </div>
       <div class="fleet__stat">
-        <span>Services OK</span>
+        <span data-ja="正常なサービス">Services OK</span>
         <b id="fleetSvc">- / -</b>
         <div class="meter"><i id="fleetSvcBar"></i></div>
       </div>
@@ -188,18 +193,18 @@
 
     <div class="metrics rise">
       <div class="metric" id="wxMetric">
-        <span id="wxPlace">I'm in · -</span>
+        <span id="wxPlace" data-ja="現在地 · -">I'm in · -</span>
         <div class="wx__top">
           <b><span id="wxTime">-</span></b>
           <p class="wx__trip" id="wxTrip" hidden><b id="kpiJapan">-</b><em id="kpiJapanSub">&nbsp;</em></p>
         </div>
-        <em id="wxNow">Awaiting weather</em>
-        <em class="metric__sub"><span id="wxRange">- / -</span> · <span id="wxSun">Sun -</span> · <span id="wxOffset">-</span></em>
+        <em id="wxNow" data-ja="天気を待っています">Awaiting weather</em>
+        <em class="metric__sub"><span id="wxRange">- / -</span> · <span id="wxSun" data-ja="日照 -">Sun -</span> · <span id="wxOffset">-</span></em>
         <div class="meter meter--sky" id="wxSky"><u id="wxDay"></u></div>
         <div class="wx__road" id="wxRoad" hidden>
           <p class="wx__season" id="wxSeasonLine"><span lang="ja" id="wxSeason"></span><em id="wxSeasonEn"></em></p>
           <div class="meter"><i id="tripBar"></i></div>
-          <ol class="stamps" id="wxStamps" aria-label="Stops of the trip" hidden></ol>
+          <ol class="stamps" id="wxStamps" aria-label="Stops of the trip" data-ja-label="旅の立ち寄り先" hidden></ol>
         </div>
         <!-- js/weather.js shows the band for the time zone the weather is in: Europe/* or Asia/Tokyo -->
         <div class="wx__band wx__band--eu" id="wxEu" hidden>
@@ -210,11 +215,11 @@
             <use style="--i:6" href="#euStar" x="50" y="83" /><use style="--i:7" href="#euStar" x="33.5" y="78.58" /><use style="--i:8" href="#euStar" x="21.42" y="66.5" />
             <use style="--i:9" href="#euStar" x="17" y="50" /><use style="--i:10" href="#euStar" x="21.42" y="33.5" /><use style="--i:11" href="#euStar" x="33.5" y="21.42" />
           </svg>
-          <p class="wx__bandText">Europe</p>
+          <p class="wx__bandText" data-ja="ヨーロッパ">Europe</p>
         </div>
         <div class="wx__band wx__band--jp" id="wxJp" hidden>
           <svg class="wx__flag" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" /></svg>
-          <p class="wx__bandText">Japan</p>
+          <p class="wx__bandText" data-ja="日本">Japan</p>
         </div>
       </div>
     </div>
@@ -222,17 +227,17 @@
 
   <section class="inventory" id="inventory">
     <div class="inventory__head rise">
-      <p class="tag">Hardware inventory</p>
-      <h2>Everything that boots.</h2>
-      <p class="inventory__lede">Servers, desktops, laptops and a tablet, each with its own neofetch sheet: the homelab under two stacked IKEA LACK tables, the iMac on the desk, the laptops in the bags. Pick a machine in the list or in the model and it stands on the stage beside its sheet.</p>
+      <p class="tag" data-ja="ハードウェア一覧">Hardware inventory</p>
+      <h2 data-ja="起動するもの、すべて。">Everything that boots.</h2>
+      <p class="inventory__lede" data-ja="サーバー、デスクトップ、ノートPC、そしてタブレット。どれにも neofetch のシートがあります。ホームラボは積み重ねた IKEA LACK テーブル2台の下に、iMac は机の上に、ノートPCはバッグの中に。リストか3Dモデルでマシンを選ぶと、シートの隣のステージに現れます。">Servers, desktops, laptops and a tablet, each with its own neofetch sheet: the homelab under two stacked IKEA LACK tables, the iMac on the desk, the laptops in the bags. Pick a machine in the list or in the model and it stands on the stage beside its sheet.</p>
     </div>
     <div class="rackview rise" id="rackView">
       <figure class="rackphoto">
-        <img src="concept/projects/rack.webp" width="1400" height="1400" alt="The homelab rack under violet light, its servers covered in stickers and keychains" loading="lazy" />
-        <figcaption><span id="rackCount">MACHINES</span><span class="racklegend" id="rackLegend" role="group" aria-label="Filter the rack by power state"></span></figcaption>
+        <img src="concept/projects/rack.webp" width="1400" height="1400" alt="The homelab rack under violet light, its servers covered in stickers and keychains" data-ja-alt="紫の光に照らされたホームラボのラック。サーバーはステッカーとキーホルダーだらけ" loading="lazy" />
+        <figcaption><span id="rackCount">MACHINES</span><span class="racklegend" id="rackLegend" role="group" aria-label="Filter the rack by power state" data-ja-label="電源状態でラックを絞り込む"></span></figcaption>
       </figure>
       <div class="rackside" id="neofetch">
-        <div class="hosts" id="hostIndex" role="group" aria-label="Every machine: the rack top to bottom, then the servers, the desktops and the mobiles off it"></div>
+        <div class="hosts" id="hostIndex" role="group" aria-label="Every machine: the rack top to bottom, then the servers, the desktops and the mobiles off it" data-ja-label="すべてのマシン：ラックを上から順に、その後ラック外のサーバー、デスクトップ、モバイル"></div>
         <div class="tray"><div class="glass"><div class="npanes" id="nPanes"></div></div></div>
         <p class="hostnote" id="hostNote" aria-live="polite"></p>
       </div>
@@ -241,24 +246,24 @@
 
   <section class="lid" id="lid">
     <div class="lid__text rise">
-      <p class="tag">Behavioral index</p>
-      <h2>The lid says most of it.</h2>
+      <p class="tag" data-ja="行動指標">Behavioral index</p>
+      <h2 data-ja="だいたいのことは天板が語っている。">The lid says most of it.</h2>
       <ul class="interests">
-        <li><b>Homelabs &amp; Servers</b> Racks, switches, servers. Everything that hums and beeps.</li>
-        <li><b>Space &amp; Spaceflight</b> ESA, JAXA and Isar Aerospace: missions, launches, satellites and orbital mechanics. Elite: Dangerous after hours.</li>
-        <li><b>Retro Tech</b> CRTs, old ThinkPads, and Apple hardware older than me.</li>
-        <li><b>Anime &amp; Music</b> City pop, vaporwave, J-rock. Mecha when it's Evangelion-shaped.</li>
-        <li><b>Web Tinkering</b> Interactive star charts, fictional government portals and small corners of the web.</li>
+        <li data-ja="&lt;b&gt;ホームラボ＆サーバー&lt;/b&gt; ラック、スイッチ、サーバー。うなってピーピー鳴るものなら何でも。"><b>Homelabs &amp; Servers</b> Racks, switches, servers. Everything that hums and beeps.</li>
+        <li data-ja="&lt;b&gt;宇宙＆宇宙開発&lt;/b&gt; ESA、JAXA、Isar Aerospace：ミッション、打ち上げ、人工衛星、軌道力学。夜は Elite: Dangerous。"><b>Space &amp; Spaceflight</b> ESA, JAXA and Isar Aerospace: missions, launches, satellites and orbital mechanics. Elite: Dangerous after hours.</li>
+        <li data-ja="&lt;b&gt;レトロテック&lt;/b&gt; ブラウン管、古い ThinkPad、そして自分より年上の Apple ハードウェア。"><b>Retro Tech</b> CRTs, old ThinkPads, and Apple hardware older than me.</li>
+        <li data-ja="&lt;b&gt;アニメ＆音楽&lt;/b&gt; シティポップ、ヴェイパーウェイヴ、J-ROCK。ロボットものはエヴァンゲリオン系なら。"><b>Anime &amp; Music</b> City pop, vaporwave, J-rock. Mecha when it's Evangelion-shaped.</li>
+        <li data-ja="&lt;b&gt;ウェブいじり&lt;/b&gt; インタラクティブな星図、架空の政府ポータル、そしてウェブの小さな片隅。"><b>Web Tinkering</b> Interactive star charts, fictional government portals and small corners of the web.</li>
       </ul>
     </div>
-    <div class="deck rise" id="deck" role="img" aria-label="The laptop lid, covered in stickers around the Panasonic logo"></div>
+    <div class="deck rise" id="deck" role="img" aria-label="The laptop lid, covered in stickers around the Panasonic logo" data-ja-label="パナソニックのロゴのまわりがステッカーで埋め尽くされたノートPCの天板"></div>
   </section>
 
   <section class="spotify" id="spotify">
     <div class="rise">
-      <p class="tag">Music · games · TV · film</p>
-      <h2>Media</h2>
-      <p class="spotify__jp" lang="ja">メディア</p>
+      <p class="tag" data-ja="音楽 · ゲーム · TV · 映画">Music · games · TV · film</p>
+      <h2 data-ja="メディア">Media</h2>
+      <p class="spotify__jp" lang="ja" data-ja="Media">メディア</p>
     </div>
     <div class="spotify__deck rise">
     <!-- a click-wheel pocket player running a Rockbox-style theme: the screen shows the
@@ -286,16 +291,16 @@
       <rect x="78.2" y="-14" width="8" height="14" rx="2.6" fill="url(#budPlastic)"/>
       <rect x="79.7" y="-1.4" width="5" height="2" fill="#b9b9b6"/>
     </svg>
-    <div class="spotify__card ipod" id="spotifyCard" role="button" tabindex="0" aria-label="open music library" aria-haspopup="dialog">
+    <div class="spotify__card ipod" id="spotifyCard" role="button" tabindex="0" aria-label="open music library" data-ja-label="音楽ライブラリを開く" aria-haspopup="dialog">
       <div class="ipod__screen">
         <div class="ipod__bar">
-          <span class="spotify__pill"><i aria-hidden="true"></i><span class="sr" id="spotifyMode">Rotation</span></span>
-          <span class="spotify__label-name" id="spotifyLabel">Now Playing</span>
+          <span class="spotify__pill"><i aria-hidden="true"></i><span class="sr" id="spotifyMode" data-ja="ローテーション">Rotation</span></span>
+          <span class="spotify__label-name" id="spotifyLabel" data-ja="再生中">Now Playing</span>
           <span class="ipod__batt" aria-hidden="true"><b>87%</b><i></i></span>
         </div>
         <svg class="ipod__repeat" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H17M14 4l3 3-3 3M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H7M10 20l-3-3 3-3"/></svg>
         <div class="ipod__now">
-          <span class="spotify__cover" id="spotifyCover"><img id="spotifyCoverImg" src="data:," alt="album cover" decoding="sync" /></span>
+          <span class="spotify__cover" id="spotifyCover"><img id="spotifyCoverImg" src="data:," alt="album cover" data-ja-alt="アルバムジャケット" decoding="sync" /></span>
           <div class="spotify__meta">
             <span class="spotify__counter" id="spotifyCounter">01 / 16</span>
             <h3 class="spotify__track" id="spotifyTrack">-</h3>
@@ -307,15 +312,15 @@
         </div>
         <div class="spotify__timeline">
           <span class="spotify__time" id="spotifyElapsed">00:00</span>
-          <div class="spotify__dots" id="spotifyDots" role="tablist" aria-label="track selector"></div>
+          <div class="spotify__dots" id="spotifyDots" role="tablist" aria-label="track selector" data-ja-label="曲を選ぶ"></div>
           <div class="spotify__progress" id="spotifyProgress" hidden><i></i></div>
           <span class="spotify__time" id="spotifyTotal">00:05</span>
         </div>
       </div>
       <div class="ipod__wheel">
         <span class="ipod__label ipod__label--menu spotify__hint">MENU</span>
-        <button class="spotify__step ipod__key ipod__key--prev" id="spotifyPrev" type="button" aria-label="previous track"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 0h2v12H2zM13 0v12L5 6zM22 0v12l-8-6z"/></svg></button>
-        <button class="spotify__step ipod__key ipod__key--next" id="spotifyNext" type="button" aria-label="next track"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 0v12l8-6zM11 0v12l8-6zM20 0h2v12h-2z"/></svg></button>
+        <button class="spotify__step ipod__key ipod__key--prev" id="spotifyPrev" type="button" aria-label="previous track" data-ja-label="前の曲"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 0h2v12H2zM13 0v12L5 6zM22 0v12l-8-6z"/></svg></button>
+        <button class="spotify__step ipod__key ipod__key--next" id="spotifyNext" type="button" aria-label="next track" data-ja-label="次の曲"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 0v12l8-6zM11 0v12l8-6zM20 0h2v12h-2z"/></svg></button>
         <span class="ipod__label ipod__label--play" aria-hidden="true"><svg viewBox="0 0 24 12"><path d="M3 0v12l8-6zM14 0h3v12h-3zM19 0h3v12h-3z"/></svg></span>
         <span class="ipod__center" aria-hidden="true"></span>
       </div>
@@ -324,11 +329,11 @@
     <!-- a first look at the library, from what spotify.js put there -->
     <div class="spotify__side">
       <div class="peek" data-peek aria-hidden="true">
-        <p class="peek__head"><span>Albums</span><b id="peekAlbumCount"></b></p>
+        <p class="peek__head"><span data-ja="アルバム">Albums</span><b id="peekAlbumCount"></b></p>
         <ul class="peek__albums" id="peekAlbums"></ul>
       </div>
       <div class="peek" data-peek aria-hidden="true">
-        <p class="peek__head"><span>Artists</span><b id="peekArtistCount"></b></p>
+        <p class="peek__head"><span data-ja="アーティスト">Artists</span><b id="peekArtistCount"></b></p>
         <ul class="peek__artists" id="peekArtists"></ul>
       </div>
     </div>
@@ -336,21 +341,21 @@
 
     <!-- games, tv shows and films; the shelves come from js/media-data.js -->
     <div class="shelves rise">
-      <div class="msort shelves__tabs" id="shelfTabs" role="tablist" aria-label="Games, TV shows and films"></div>
+      <div class="msort shelves__tabs" id="shelfTabs" role="tablist" aria-label="Games, TV shows and films" data-ja-label="ゲーム、TV番組、映画"></div>
       <div id="shelfPanels"></div>
     </div>
 
     <div class="manifest" id="spotifyManifest" role="dialog" aria-modal="true" aria-labelledby="manifestTitle" hidden>
     <div class="manifest__backdrop" data-manifest-close></div>
     <div class="manifest__sheet" role="document">
-      <button class="manifest__close" type="button" data-manifest-close aria-label="close library">
+      <button class="manifest__close" type="button" data-manifest-close aria-label="close library" data-ja-label="ライブラリを閉じる">
         <span aria-hidden="true">✕</span>
       </button>
 
       <div class="manifest__head">
         <div>
-          <h2 id="manifestTitle">Library</h2>
-          <p class="spotify__jp" id="manifestJp" lang="ja">お気に入り一覧</p>
+          <h2 id="manifestTitle" data-ja="お気に入り一覧">Library</h2>
+          <p class="spotify__jp" id="manifestJp" lang="ja" data-ja="Library">お気に入り一覧</p>
         </div>
         <span class="manifest__counts" id="manifestMeta">TRACKS · ALBUMS · ARTISTS</span>
       </div>
@@ -365,20 +370,20 @@
             <h3 class="mstage__title" data-stage="title"></h3>
             <p class="mstage__artist" data-stage="artist"></p>
             <dl class="mstage__facts" data-stage="facts">
-              <div><dt>Album</dt><dd data-stage="album"></dd></div>
-              <div><dt>Released</dt><dd data-stage="date"></dd></div>
-              <div><dt>Length</dt><dd data-stage="length"></dd></div>
+              <div><dt data-ja="アルバム">Album</dt><dd data-stage="album"></dd></div>
+              <div><dt data-ja="リリース">Released</dt><dd data-stage="date"></dd></div>
+              <div><dt data-ja="長さ">Length</dt><dd data-stage="length"></dd></div>
             </dl>
-            <a class="mstage__open" data-stage="open" target="_blank" rel="noopener" hidden>Open on Spotify ↗</a>
+            <a class="mstage__open" data-stage="open" target="_blank" rel="noopener" data-ja="Spotifyで開く ↗" hidden>Open on Spotify ↗</a>
           </div>
         </aside>
 
         <div class="mbox">
           <div class="mbox__head">
-            <h3>Tracks <b data-col-count="songs">0</b></h3>
-            <div class="msort" role="group" aria-label="Sort tracks">
-              <button type="button" data-sort="date" aria-pressed="true">Newest</button>
-              <button type="button" data-sort="artist" aria-pressed="false">Artist</button>
+            <h3><span data-ja="曲">Tracks</span> <b data-col-count="songs">0</b></h3>
+            <div class="msort" role="group" aria-label="Sort tracks" data-ja-label="曲の並べ替え">
+              <button type="button" data-sort="date" aria-pressed="true" data-ja="新しい順">Newest</button>
+              <button type="button" data-sort="artist" aria-pressed="false" data-ja="アーティスト">Artist</button>
               <button type="button" data-sort="title" aria-pressed="false">A–Z</button>
             </div>
           </div>
@@ -387,12 +392,12 @@
       </div>
 
       <div class="mbox mbox--shelf">
-        <div class="mbox__head"><h3>Albums <b data-col-count="albums">0</b></h3></div>
+        <div class="mbox__head"><h3><span data-ja="アルバム">Albums</span> <b data-col-count="albums">0</b></h3></div>
         <ul class="mtiles" id="manifestAlbums"></ul>
       </div>
 
       <div class="mbox mbox--shelf">
-        <div class="mbox__head"><h3>Artists <b data-col-count="artists">0</b></h3></div>
+        <div class="mbox__head"><h3><span data-ja="アーティスト">Artists</span> <b data-col-count="artists">0</b></h3></div>
         <ul class="mfaces" id="manifestArtists"></ul>
       </div>
     </div>
@@ -401,16 +406,16 @@
 
   <section class="work" id="work">
     <div class="rise">
-      <p class="tag">Elsewhere</p>
-      <h2>Places to go next.</h2>
+      <p class="tag" data-ja="ほかの場所">Elsewhere</p>
+      <h2 data-ja="次はどこへ。">Places to go next.</h2>
     </div>
 
     <a class="house rise" href="https://lucya.systems">
       <img src="concept/projects/house.webp" alt="" loading="lazy" />
       <div>
-        <span class="site__kicker">The house</span>
+        <span class="site__kicker" data-ja="本拠地">The house</span>
         <h3>lucya.systems</h3>
-        <p>An independent home for worldbuilding, and the homelab it runs on.</p>
+        <p data-ja="世界観づくりと、それを動かすホームラボのための独立した拠点。">An independent home for worldbuilding, and the homelab it runs on.</p>
         <em class="cta">lucya.systems <i aria-hidden="true">↗</i></em>
       </div>
     </a>
@@ -420,16 +425,16 @@
       <span class="site__kicker">Reika II · Orikaia Prime</span>
       <img class="realm__emblem" src="images/projects/concordia-emblem.svg" alt="" loading="lazy" />
       <h3>Shinsei Concordia</h3>
-      <p>A science-fiction worldbuilding project: star charts, cities and institutions, from the ocean moon Orikaia Prime to the edge of the Expanse.</p>
+      <p data-ja="SFの世界観プロジェクト。星図、都市、機関――海の衛星 Orikaia Prime から Expanse の果てまで。">A science-fiction worldbuilding project: star charts, cities and institutions, from the ocean moon Orikaia Prime to the edge of the Expanse.</p>
       <em class="cta">gov.inter-astra.net <i aria-hidden="true">↗</i></em>
     </a>
 
     <a class="house house--flip rise" href="https://binbows.net">
       <img src="concept/projects/binbows.webp" alt="" loading="lazy" />
       <div>
-        <span class="site__kicker">Tribute</span>
+        <span class="site__kicker" data-ja="オマージュ">Tribute</span>
         <h3>Michaelsoft Binbows</h3>
-        <p>A tribute to a shop sign in Japan, with an OS that actually boots.</p>
+        <p data-ja="日本のとあるお店の看板へのオマージュ。ちゃんと起動する OS 付き。">A tribute to a shop sign in Japan, with an OS that actually boots.</p>
         <em class="cta">binbows.net <i aria-hidden="true">↗</i></em>
       </div>
     </a>
@@ -438,7 +443,7 @@
   <section class="walls" id="buttons">
     <div class="walls__say rise">
       <p class="tag">88 × 31</p>
-      <h2>Collected on the way.</h2>
+      <h2 data-ja="道すがら集めたもの。">Collected on the way.</h2>
     </div>
     <div class="walls__set rise">
       <div class="wall" id="buttonWall"></div>
@@ -448,29 +453,29 @@
           <div class="wall" id="concordiaWall"></div>
         </div>
         <div class="walls__group" id="friends">
-          <p class="tag">Friends</p>
+          <p class="tag" data-ja="友だち">Friends</p>
           <div class="wall" id="friendWall"></div>
         </div>
       </div>
     </div>
     <div class="walls__join rise">
-      <p class="walls__note"><img src="images/88x31 buttons/lucya.gif" width="88" height="31" alt="" loading="lazy" /><span>Wanna be here? Link mine &amp; tell me.</span></p>
-      <button type="button" class="friends__snippet" id="friendSnippet" title="click to copy" data-haptic="confirm">&lt;a href="https://lucya.sh"&gt;&lt;img src="https://lucya.sh/images/88x31%20buttons/lucya.gif" width="88" height="31" alt="lucya.sh"&gt;&lt;/a&gt;</button>
+      <p class="walls__note"><img src="images/88x31 buttons/lucya.gif" width="88" height="31" alt="" loading="lazy" /><span data-ja="ここに載りたい？ 私のバナーをリンクして、教えてね。">Wanna be here? Link mine &amp; tell me.</span></p>
+      <button type="button" class="friends__snippet" id="friendSnippet" title="click to copy" data-ja-title="クリックでコピー" data-haptic="confirm">&lt;a href="https://lucya.sh"&gt;&lt;img src="https://lucya.sh/images/88x31%20buttons/lucya.gif" width="88" height="31" alt="lucya.sh"&gt;&lt;/a&gt;</button>
     </div>
   </section>
 
   <section class="photos" id="photos">
     <div class="rise">
-      <p class="tag">Exhibit</p>
-      <h2>An excuse to go outside.</h2>
+      <p class="tag" data-ja="展示">Exhibit</p>
+      <h2 data-ja="外に出るための口実。">An excuse to go outside.</h2>
     </div>
     <div class="album rise">
-      <div class="album__head"><h3>Japan 2026</h3><span lang="ja">日本</span><span class="album__nav" data-for="stripJapan"></span><a class="cta cta--sm" href="https://images.lucya.sh/album/japan_2026">Full album<b data-total></b> <i aria-hidden="true">↗</i></a></div>
-      <div class="strip" id="stripJapan" tabindex="0" aria-label="Japan 2026 photos, scrollable"></div>
+      <div class="album__head"><h3 data-ja="日本 2026">Japan 2026</h3><span lang="ja" data-ja="Japan">日本</span><span class="album__nav" data-for="stripJapan"></span><a class="cta cta--sm" href="https://images.lucya.sh/album/japan_2026"><span data-ja="アルバムをすべて見る">Full album</span><b data-total></b> <i aria-hidden="true">↗</i></a></div>
+      <div class="strip" id="stripJapan" tabindex="0" aria-label="Japan 2026 photos, scrollable" data-ja-label="日本 2026 の写真（横にスクロール）"></div>
     </div>
     <div class="album rise">
-      <div class="album__head"><h3>Tech</h3><span class="album__nav" data-for="stripTech"></span><a class="cta cta--sm" href="https://images.lucya.sh/album/tech">Full album<b data-total></b> <i aria-hidden="true">↗</i></a></div>
-      <div class="strip" id="stripTech" tabindex="0" aria-label="Tech photos, scrollable"></div>
+      <div class="album__head"><h3>Tech</h3><span class="album__nav" data-for="stripTech"></span><a class="cta cta--sm" href="https://images.lucya.sh/album/tech"><span data-ja="アルバムをすべて見る">Full album</span><b data-total></b> <i aria-hidden="true">↗</i></a></div>
+      <div class="strip" id="stripTech" tabindex="0" aria-label="Tech photos, scrollable" data-ja-label="テックの写真（横にスクロール）"></div>
     </div>
   </section>
 
@@ -496,13 +501,13 @@
     </ul>
   </div>
   <div class="foot__base">
-    <p class="street__where"><span lang="ja">星見町</span> <span class="street__place">Hoshimi-chō 1</span> · your time <time data-street-clock></time></p>
-    <p class="foot__note">© 2026 lucya. Text, photos, logo &amp; Shinsei Concordia ™ are mine; other marks &amp; logos belong to their respective holders. No cookies. No tracking. No telemetry. Hosted on my own hardware in the EU.</p>
-    <p class="foot__legal"><a href="legal.html">Impressum · Datenschutz</a> <span><a href="https://status.lucya.systems">Status</a></span></p>
+    <p class="street__where"><span lang="ja">星見町</span> <span class="street__place">Hoshimi-chō 1</span> · <span data-ja="あなたの時刻">your time</span> <time data-street-clock></time></p>
+    <p class="foot__note" data-ja="© 2026 lucya。文章、写真、ロゴ、Shinsei Concordia ™ は私のものです。その他の商標とロゴはそれぞれの権利者に帰属します。Cookie なし。トラッキングなし。テレメトリなし。EU 内の自前のハードウェアでホストしています。">© 2026 lucya. Text, photos, logo &amp; Shinsei Concordia ™ are mine; other marks &amp; logos belong to their respective holders. No cookies. No tracking. No telemetry. Hosted on my own hardware in the EU.</p>
+    <p class="foot__legal"><a href="legal.html">Impressum · Datenschutz</a> <span class="foot__lang"><a href="?lang=en" hreflang="en" lang="en" data-lang-to="en">English</a> · <a href="?lang=ja" hreflang="ja" lang="ja" data-lang-to="ja">日本語</a></span> <span><a href="https://status.lucya.systems" data-ja="ステータス">Status</a></span></p>
   </div>
 </footer>
 
-<script type="module" src="concept/concept.js?v=42f6b97e55"></script>
-<script type="module" src="intro/loader.js?v=14ea98aecb"></script>
+<script type="module" src="concept/concept.js?v=fcf0ab3fad"></script>
+<script type="module" src="intro/loader.js?v=64c5e5b333"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
-import { rackData } from '../js/systems-data.js?v=6064f53d5d';
-import { initSystems } from '../js/systems.js?v=d2c408a419';
-import { initWeather, skyIcon } from '../js/weather.js?v=9bc22ac17a';
-import { initSpotify } from '../js/spotify.js?v=20261217-np3';
-import { initShelves } from '../js/shelves.js?v=20261217-case';
-import { shelves } from '../js/media-data.js?v=20261216-media';
+import { L, LOCALE } from '../js/i18n.js?v=abb6008a40';
+import { rackData } from '../js/systems-data.js?v=57248ec8c4';
+import { initSystems } from '../js/systems.js?v=3839a65356';
+import { initWeather, skyIcon } from '../js/weather.js?v=08295f08fa';
+import { initSpotify } from '../js/spotify.js?v=ded067ceab';
+import { initShelves } from '../js/shelves.js?v=94dfe1698b';
+import { shelves } from '../js/media-data.js?v=e52cd8d998';
 import { createScrambler } from '../js/text-scramble.js';
 import { haptic, initHaptics } from '../js/haptics.js?v=c88ff05f68';
 import { buttons, concordia, friends } from './buttons.js?v=20261110-sc';
@@ -140,7 +141,7 @@ rackPhoto.addEventListener('rack3d:point', ({ detail }) => {
 if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !window.LUCYA_LITE))) {
   const units = new Map(racked.map((u) => [u.model, {
     label: u.id,
-    sub: u.table === 'top' ? 'on top' : u.u > 1 ? `U${u.at}–${u.at + u.u - 1}` : `U${u.at}`,
+    sub: u.table === 'top' ? L('on top', '最上段') : u.u > 1 ? `U${u.at}–${u.at + u.u - 1}` : `U${u.at}`,
   }]));
   let started = false;
   const start = () => {
@@ -148,7 +149,7 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
     started = true;
     near.disconnect();
     ahead.disconnect();
-    import('./rack/rack3d.js?v=a2be780696')
+    import('./rack/rack3d.js?v=b67a822e2a')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
         rack3d = rack;
@@ -343,7 +344,8 @@ function showHere() {
     byId('islandChipTitle').textContent = `${time ?? '--:--'} · ${here.temp}°`;
     byId('islandChipArtist').textContent = here.place || '';
     requestAnimationFrame(() => ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id))));
-    const say = `lucya's time and weather: ${time ?? ''}, ${here.temp}°C, ${here.text || ''}${here.place ? `, in ${here.place}` : ''}`;
+    const say = L(`lucya's time and weather: ${time ?? ''}, ${here.temp}°C, ${here.text || ''}${here.place ? `, in ${here.place}` : ''}`,
+      `lucya の現地の時刻と天気：${time ?? ''}、${here.temp}°C、${here.text || ''}${here.place ? `、${here.place}` : ''}`);
     islandToggles.forEach((b) => { b.setAttribute('aria-label', say); b.title = say; });
   };
   draw();
@@ -377,7 +379,7 @@ window.addEventListener('lucya:track', ({ detail: track }) => {
   byId('islandChipTitle').textContent = track.title;
   byId('islandChipArtist').textContent = track.artist || '';
   requestAnimationFrame(() => ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id))));
-  islandToggles.forEach((b) => { b.setAttribute('aria-label', `Now playing: ${name}`); b.title = name; });
+  islandToggles.forEach((b) => { b.setAttribute('aria-label', L(`Now playing: ${name}`, `再生中：${name}`)); b.title = name; });
   islandOpenLink.hidden = !track.url;
   if (track.url) islandOpenLink.href = track.url;
   tintIsland(cover);
@@ -475,8 +477,9 @@ function paintFleet() {
   $('fleetSvc').textContent = `${ok} / ${services}`;
   $('fleetHostsBar').style.transform = `scaleX(${percent(up, hosts) / 100})`;
   $('fleetSvcBar').style.transform = `scaleX(${percent(ok, services) / 100})`;
-  $('fleetTag').textContent = stale ? 'Checkmk · stale' : 'Checkmk · live';
-  $('fleetSummary').textContent = stale ? 'Telemetry outdated.' : healthy ? 'All systems operational.' : 'Systems require attention.';
+  $('fleetTag').textContent = stale ? L('Checkmk · stale', 'Checkmk · 古いデータ') : L('Checkmk · live', 'Checkmk · ライブ');
+  $('fleetSummary').textContent = stale ? L('Telemetry outdated.', '監視データが古くなっています。')
+    : healthy ? L('All systems operational.', 'すべてのシステムが正常に稼働中。') : L('Systems require attention.', '対応が必要なシステムがあります。');
   for (const h of fleet.hosts || []) {
     document.querySelector(`.host[data-host="${h?.name}"]`)?.setAttribute('data-live', String(h.state).toLowerCase());
   }
@@ -496,18 +499,21 @@ fetch('data.json').then((r) => r.json()).then(({ kpis }) => {
   const total = Math.round((end - start) / DAY);
   $('wxTrip').hidden = false;
   if (now < start) {
-    $('kpiJapan').textContent = `${Math.ceil((start - now) / DAY)} d`;
-    $('kpiJapanSub').textContent = japan.sub;
+    const days = Math.ceil((start - now) / DAY);
+    $('kpiJapan').textContent = L(`${days} d`, `${days}日`);
+    $('kpiJapanSub').textContent = L(japan.sub, '出発まで');
   } else if (now < end) {
     const today = Math.floor((now - start) / DAY) + 1;
     $('kpiJapan').innerHTML = `${today}<small lang="ja">日目</small>`;
-    $('kpiJapanSub').textContent = `OF ${total} · ${Math.ceil((end - now) / DAY)} LEFT`;
+    const left = Math.ceil((end - now) / DAY);
+    $('kpiJapanSub').textContent = L(`OF ${total} · ${left} LEFT`, `全${total}日 · 残り${left}日`);
     $('tripBar').style.transform = `scaleX(${(now - start) / (end - start)})`;
     const local = new Date(now + 9 * 3600000);
     const [, name, reading, meaning] = seasons.findLast(([from]) => from <= (local.getUTCMonth() + 1) * 100 + local.getUTCDate());
     $('wxSeason').textContent = name;
-    $('wxSeasonEn').textContent = meaning;
-    $('wxSeasonLine').title = `${reading} · one of the 72 micro-seasons of the old calendar`;
+    // in Japanese the line under the name reads it out, the English gloss goes to the title
+    $('wxSeasonEn').textContent = L(meaning, reading);
+    $('wxSeasonLine').title = L(`${reading} · one of the 72 micro-seasons of the old calendar`, `${meaning} · 旧暦の七十二候のひとつ`);
     $('wxRoad').hidden = false;
   }
 }).catch(() => {});
@@ -531,7 +537,7 @@ const place = (album) => {
   const leaf = album.split('/').pop().replace(/[_-]+/g, ' ');
   return /^(tech|japan \d+)$/i.test(leaf) ? '' : leaf.replace(/\b\w/g, (c) => c.toUpperCase());
 };
-const shotDate = (t) => (t ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const shotDate = (t) => (t ? new Date(t).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 function photoCard(src, href, alt, it) {
   const link = document.createElement(href ? 'a' : 'span');
@@ -595,8 +601,8 @@ function stripNav(strip) {
     b.addEventListener('click', () => strip.scrollBy({ left: dir * strip.clientWidth * 0.7, behavior: REDUCED ? 'auto' : 'smooth' }));
     return b;
   };
-  const prev = make(-1, 'previous photos');
-  const next = make(1, 'next photos');
+  const prev = make(-1, L('previous photos', '前の写真'));
+  const next = make(1, L('next photos', '次の写真'));
   nav.replaceChildren(prev, next);
   const ends = () => {
     prev.disabled = strip.scrollLeft < 4;
@@ -620,7 +626,7 @@ for (const [id, url, fallback] of ALBUMS) {
     .then(({ items, total }) => {
       if (!Array.isArray(items) || !items.length) throw new Error('album empty');
       // the relative paths, on this origin's scheme: the _abs ones come back as http://
-      strip.append(...items.map((it) => photoCard(GALLERY + it.urls.thumb, GALLERY + it.urls.page, place(it.album || '') || 'photo', it)));
+      strip.append(...items.map((it) => photoCard(GALLERY + it.urls.thumb, GALLERY + it.urls.page, place(it.album || '') || L('photo', '写真'), it)));
       number(strip.querySelectorAll('img'));
       const count = strip.closest('.album').querySelector('[data-total]');
       if (count && total) count.textContent = ` · ${total}`;

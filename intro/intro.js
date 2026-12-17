@@ -4,6 +4,7 @@ import { createProceduralLaptop } from './laptop/ProceduralLaptop.js?v=757b479dc
 import { createGltfLaptop } from './laptop/GltfLaptop.js?v=c27f715be5';
 import { TIMELINE } from './intro.timeline.js?v=20261031-leds2';
 import { curve } from './curve.js?v=20261031-leds2';
+import { L } from '../js/i18n.js?v=abb6008a40';
 
 const SCREEN_URL = 'intro/boot-screen.webp?v=20261031-leds2';
 const FADE_MS = 1000;  // the fade in intro.css
@@ -193,14 +194,14 @@ export async function runIntro(cover, { skip, leave, load, report }) {
   scroller.className = 'lintro__scroller';
   scroller.tabIndex = 0;
   scroller.setAttribute('role', 'region');
-  scroller.setAttribute('aria-label', 'Intro animation. Scroll to continue to the site.');
+  scroller.setAttribute('aria-label', L('Intro animation. Scroll to continue to the site.', 'イントロアニメーション。スクロールするとサイトに進みます。'));
   const track = document.createElement('div');
   track.style.height = `${TIMELINE.scrollVh}vh`;
   scroller.append(track);
   const hint = document.createElement('div');
   hint.className = 'lintro__hint';
   hint.setAttribute('aria-hidden', 'true');
-  hint.textContent = 'Scroll ▼';
+  hint.textContent = L('Scroll ▼', 'スクロール ▼');
   // in front of the skip button, not around it: moving the button takes it out of the
   // document for a moment, and WebKit drops a click whose press landed just then
   skip.before(canvas, scroller, hint);

@@ -23,6 +23,7 @@ import {
   Mesh, MeshBasicMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, RoomEnvironment, SRGBColorSpace, Scene,
   Vector3, WebGLRenderer,
 } from '../../intro/vendor/three.bundle.min.js?v=3500c89a37';
+import { L } from '../../js/i18n.js?v=abb6008a40';
 
 // the version belongs to the model: export_web.py prints it after every export
 const MODEL_URL = new URL('stack.gltf?v=2c1a9edaf2', import.meta.url).href;
@@ -1509,14 +1510,17 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const stage = document.createElement('div');
   stage.className = 'rack3d__stage';
   stage.setAttribute('role', 'img');
-  stage.setAttribute('aria-label', 'The machines as 3D models. First the rack: two white LACK tables '
+  stage.setAttribute('aria-label', L('The machines as 3D models. First the rack: two white LACK tables '
     + 'stacked, the servers and the switch screwed in under them, the NAS with the Mac mini and a Surface on top '
     + 'that shows how each machine stands, a Raspberry Pi on the Dell and two HP towers beside it. A machine off '
-    + 'the rack picked in the list beside it, a laptop, the tablet or the iMac, takes its place.');
+    + 'the rack picked in the list beside it, a laptop, the tablet or the iMac, takes its place.',
+    'マシンの3Dモデル。まずはラック：積み重ねた白い LACK テーブル2台、その下にねじ止めしたサーバーとスイッチ、'
+    + '上には NAS と Mac mini、そして各マシンの状態を表示する Surface。Dell の上に Raspberry Pi、横に HP のタワーが2台。'
+    + '隣のリストでラック外のマシン（ノートPC、タブレット、iMac）を選ぶと、その場所に現れます。'));
   const canvas = document.createElement('canvas');
   const hint = document.createElement('span');
   hint.className = 'rack3d__hint';
-  hint.textContent = matchMedia('(pointer: coarse)').matches ? 'Swipe to turn · tap a machine' : 'Drag to turn · click a machine';
+  hint.textContent = matchMedia('(pointer: coarse)').matches ? L('Swipe to turn · tap a machine', 'スワイプで回転 · マシンをタップ') : L('Drag to turn · click a machine', 'ドラッグで回転 · マシンをクリック');
   // the tag over the machine in question: its name and where it sits
   const pin = document.createElement('span');
   pin.className = 'rack3d__pin';
@@ -1535,10 +1539,10 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     b.textContent = text;
     return b;
   };
-  const replayBtn = button('replay', '↻ Replay');
-  const allBtn = button('all', '⤢ Whole rack');
+  const replayBtn = button('replay', L('↻ Replay', '↻ もう一度'));
+  const allBtn = button('all', L('⤢ Whole rack', '⤢ ラック全体'));
   allBtn.hidden = true;
-  const viewBtn = button('view', 'Photo');
+  const viewBtn = button('view', L('Photo', '写真'));
   // without motion there is no build to see again
   if (reduced) controls.append(allBtn, viewBtn);
   else controls.append(replayBtn, allBtn, viewBtn);
@@ -2050,7 +2054,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const show = (on) => {
     showing = on;
     frame.classList.toggle('is-3d', on);
-    viewBtn.textContent = on ? 'Photo' : '3D';
+    viewBtn.textContent = on ? L('Photo', '写真') : '3D';
     viewBtn.setAttribute('aria-pressed', String(!on));
     update();
   };

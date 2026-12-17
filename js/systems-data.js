@@ -509,61 +509,71 @@ export const rackData = [
       role: 'core hypervisor', chassis: 'Apple Mac mini (Macmini6,2)',
       os: 'Proxmox VE 9.x', cpu: 'Intel Core i7-3615QM (8) @ 3.30 GHz',
       mem: '15.53 GiB', ip: '192.168.178.xxx/xx', neofetch: 'lynx',
-      note: 'Sits on the NAS on top of the rack. Runs the always-on core services, which is why it is the one machine that never gets powered down.'
+      note: 'Sits on the NAS on top of the rack. Runs the always-on core services, which is why it is the one machine that never gets powered down.',
+      noteJa: 'ラックの上、NAS の上に載っています。常時稼働のコアサービスを動かしているので、電源を落とすことのない唯一のマシンです。'
     },
     {
       id: 'vega', table: 'top', model: 'ds918', state: 'on',
       role: 'nas', chassis: 'Synology DS918+',
       os: 'DSM 7.x.x-xxxx', cpu: 'Intel Celeron J3455 (4) @ 1.50 GHz',
       mem: '8.00 GiB', ip: '192.168.178.xxx/xx', neofetch: 'vega',
-      note: 'Stands on the upper table with lynx on its lid. Four bays in two RAID 1 pairs: SSD volume plus HDD volume, on a 2 Gbit/s bond. Always on.'
+      note: 'Stands on the upper table with lynx on its lid. Four bays in two RAID 1 pairs: SSD volume plus HDD volume, on a 2 Gbit/s bond. Always on.',
+      noteJa: '上のテーブルに立ち、天面に lynx を載せています。4ベイを RAID 1 の2ペアに分け、SSD ボリュームと HDD ボリュームを 2 Gbit/s のボンディングで。常時稼働。'
     },
     {
       id: 'chimera', table: 'upper', at: 8, u: 1, model: 'sys5018d', state: 'on',
       role: 'hypervisor', chassis: 'Supermicro SYS-5018D-FN4T',
       os: 'Proxmox VE 9.x', cpu: 'Intel Xeon D-1541 (16) @ 2.70 GHz',
       mem: '62.69 GiB', ip: '192.168.178.xxx/xx', neofetch: 'chimera',
-      note: 'Short-depth 1U board in a low-power SoC chassis, quiet enough to run around the clock.'
+      note: 'Short-depth 1U board in a low-power SoC chassis, quiet enough to run around the clock.',
+      noteJa: '省電力 SoC の奥行きの短い 1U シャーシ。一日中回しておけるほど静かです。'
     },
     {
       id: 'backup-01', table: 'upper', at: 5, u: 3, model: 'c20x', state: 'standby',
       role: 'cold backup', chassis: 'Lenovo ThinkStation C20x (4269A55)',
       os: 'Windows 7 Professional', cpu: 'Intel Xeon X5690 (12) @ 3.47 GHz',
       mem: '23.99 GiB', ip: '10.174.110.xxx/xx', neofetch: 'backup-01',
-      note: 'Cold backup: powered off between runs and woken only to take a copy, so the data sits offline the rest of the time. A tower on its side, so it takes three units without ears.'
+      note: 'Cold backup: powered off between runs and woken only to take a copy, so the data sits offline the rest of the time. A tower on its side, so it takes three units without ears.',
+      noteJa: 'コールドバックアップ：実行の合間は電源オフで、コピーを取るときだけ起こすので、それ以外の時間データはオフラインです。タワーを横倒しにしているので、ラックマウント金具なしで3ユニットを占めます。'
     },
     {
       id: 'reserve-01', table: 'upper', at: 4, u: 1, model: 'rx1330m1', state: 'off',
       role: 'reserve slot', chassis: 'Fujitsu PRIMERGY RX1330 M1',
-      note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.'
+      note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.',
+      noteJa: 'ラックに収まりケーブルもつながって、仕事を待っています。稼働を始めたら名前とデータシートがつきます。'
     },
     {
       id: 'esxi-02', table: 'upper', at: 2, u: 2, model: 'x3650m5', state: 'standby',
       role: 'virtualization host', chassis: 'IBM System x3650 M5',
       os: 'VMware ESXi 8.x', cpu: '2 x Intel Xeon E5-2640 v3 (16) @ 2.60 GHz',
       mem: '335.31 GiB', ip: '10.0.3.xxx/xx', neofetch: 'esx-02',
-      note: 'Second vSphere host. Booted when the lab needs the capacity, idle otherwise: the power draw is not worth it.'
+      note: 'Second vSphere host. Booted when the lab needs the capacity, idle otherwise: the power draw is not worth it.',
+      noteJa: '2台目の vSphere ホスト。ラボに余力が必要なときだけ起動し、それ以外は休ませています。消費電力に見合わないので。'
     },
     {
       id: 'sw-01', table: 'upper', at: 1, u: 1, model: 'es48lite', state: 'on',
       role: 'switch', chassis: 'Ubiquiti EdgeSwitch 48 Lite', neofetch: 'sw-01',
-      note: 'Rack switch: everything in the rack hangs off it, so it stays up with lynx.'
+      note: 'Rack switch: everything in the rack hangs off it, so it stays up with lynx.',
+      noteJa: 'ラックのスイッチ：ラック内のすべてがここにつながっているので、lynx と一緒に常時稼働です。'
     },
     {
       id: 'esxi-01', table: 'lower', at: 6, u: 2, model: 'r720', state: 'standby',
       role: 'virtualization host', chassis: 'Dell PowerEdge R720',
       os: 'VMware ESXi 8.x', cpu: '2 x Intel Xeon E5-2670 (32) @ 3.60 GHz',
       mem: '863.94 GiB', ip: '10.0.3.xxx/xx', neofetch: 'esx-01',
-      note: 'Booted on demand for lab work, then shut down again.'
+      note: 'Booted on demand for lab work, then shut down again.',
+      noteJa: 'ラボ作業のときだけ起動して、終わればまた落とします。'
     },
     {
       id: 'reserve-02', table: 'lower', at: 3, u: 3, model: 'case3u', state: 'off',
       role: 'reserve slot', chassis: '3U ATX rackmount case, mesh front',
-      note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.'
+      note: 'Racked and cabled, waiting for a job. It gets a name and a data sheet once it goes into service.',
+      noteJa: 'ラックに収まりケーブルもつながって、仕事を待っています。稼働を始めたら名前とデータシートがつきます。'
     },
     {
       id: 'esxi-03', table: 'lower', at: 1, u: 2, model: 'x3650m3', state: 'off',
       role: 'virtualization host', chassis: 'IBM System x3650 M3',
-      note: 'Third vSphere host, held in reserve. Its data sheet follows when it joins the others.'
+      note: 'Third vSphere host, held in reserve. Its data sheet follows when it joins the others.',
+      noteJa: '3台目の vSphere ホストで、予備として待機中。ほかの2台に加わったらデータシートも載せます。'
     }
   ];

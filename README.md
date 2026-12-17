@@ -140,8 +140,22 @@ account's playback, so any device counts (phone, desktop, speakers).
 
 ## Languages and caching
 
-Japanese text carries `lang="ja"` (static markup and the labels the scripts
-write), so screen readers and font fallback treat it as Japanese.
+The page is in English and Japanese (`?lang=ja`), from the same `index.html`.
+`js/i18n.js` picks the language (`?lang=`, then the earlier choice in
+`localStorage('lucya-lang')`, shared with `legal.html`, then the browser's) and lays
+the Japanese over the English: static markup carries it beside the English in
+`data-ja` (content), `data-ja-label`, `data-ja-alt` and `data-ja-title`; the scripts
+write `L(english, japanese)`, and the rack notes have a `noteJa` in
+`js/systems-data.js`, the shelves a `labelJa` in `js/media-data.js`. Text that is a
+device's own (the neofetch sheets, the rack's status screen, track titles) stays as it
+is. New text needs its Japanese beside it. The Japanese page sets `<html lang="ja">`;
+its kana and kanji come from `fonts/NotoSansJP-ja.woff2`, a Noto Sans JP cut to the
+Japanese in the page and its scripts: after adding Japanese, run
+`python tools/make_ja_font.py` (needs `fonttools` and `brotli`) and set the `?v=` it
+prints in `js/i18n.js`. `legal.html` stays German and English.
+
+Japanese text on the English page carries `lang="ja"` (static markup and the labels
+the scripts write), so screen readers and font fallback treat it as Japanese.
 Cache lifetimes are set at Cloudflare, not in this repo. Recommended Cache
 Rule ("Browser TTL: override"): `/fonts/*` one year, `/images/*` seven days;
 CSS and JS keep the default and carry a `?v=` that is bumped when they

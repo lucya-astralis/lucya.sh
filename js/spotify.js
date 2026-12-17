@@ -1,4 +1,5 @@
 import { pad2, escHtml } from './utils.js';
+import { L, LOCALE } from './i18n.js?v=abb6008a40';
 import { songs, albums, artists } from './music-data.js?v=20261102-library';
 
 export function initSpotify(scrambleTo) {
@@ -39,7 +40,7 @@ export function initSpotify(scrambleTo) {
       const b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('role', 'tab');
-      b.setAttribute('aria-label', 'track ' + (i + 1));
+      b.setAttribute('aria-label', L('track ' + (i + 1), (i + 1) + '曲目'));
       b.dataset.idx = i;
       dotFrag.appendChild(b);
     });
@@ -127,7 +128,7 @@ export function initSpotify(scrambleTo) {
       trackEl.textContent = s.title;
       setArtist(s.artist);
       setDetails(s, s.url);
-      counterEl.textContent = (idx + 1) + ' of ' + songs.length;
+      counterEl.textContent = L((idx + 1) + ' of ' + songs.length, (idx + 1) + ' / ' + songs.length);
       dotEls.forEach((d, i) => {
         d.classList.toggle('is-active', i === idx);
         d.classList.toggle('is-played', i < idx);
@@ -183,7 +184,7 @@ export function initSpotify(scrambleTo) {
       const stage = document.getElementById('manifestStage');
       const stagePart = (name) => stage.querySelector('[data-stage="' + name + '"]');
       const fmtLength = (sec) => Math.floor(sec / 60) + ':' + pad2(sec % 60);
-      const fmtDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      const fmtDate = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
       const linked = (html, url) => url ? '<a class="mlink" href="' + url + '" target="_blank" rel="noopener">' + html + '</a>' : html;
 
       // tracks — dense list, the only interactive one (jumps the rotation)
@@ -254,7 +255,8 @@ export function initSpotify(scrambleTo) {
         if (n != null) el.textContent = n;
       });
       if (metaEl) {
-        metaEl.textContent = COUNTS.songs + ' TRACKS · ' + COUNTS.albums + ' ALBUMS · ' + COUNTS.artists + ' ARTISTS';
+        metaEl.textContent = L(COUNTS.songs + ' TRACKS · ' + COUNTS.albums + ' ALBUMS · ' + COUNTS.artists + ' ARTISTS',
+          COUNTS.songs + ' 曲 · ' + COUNTS.albums + ' アルバム · ' + COUNTS.artists + ' アーティスト');
       }
 
       // what the sheet shows: the chosen row, else the live track (when it is
@@ -268,7 +270,7 @@ export function initSpotify(scrambleTo) {
         const s = songs[i] || live;
         const isLive = !!live && picked === null;
         stage.classList.toggle('is-live', isLive);
-        stagePart('label').textContent = isLive ? 'Now playing' : picked !== null ? 'Selected' : 'In rotation';
+        stagePart('label').textContent = isLive ? L('Now playing', '再生中') : picked !== null ? L('Selected', '選択中') : L('In rotation', 'ローテーション中');
         stagePart('title').textContent = s.title;
         stagePart('artist').textContent = s.artist || '';
         const art = stagePart('cover');
@@ -507,7 +509,7 @@ export function initSpotify(scrambleTo) {
         head.forEach(h => scrambleTo(h.el, h.live));
         dotsEl.hidden = true;
         if (progressEl) progressEl.hidden = false;
-        if (labelEl) labelEl.textContent = 'Now Playing';
+        if (labelEl) labelEl.textContent = L('Now Playing', '再生中');
         if (modeEl) modeEl.textContent = 'LIVE';
         counterEl.textContent = 'LIVE';
       }
@@ -544,7 +546,7 @@ export function initSpotify(scrambleTo) {
       dotsEl.hidden = false;
       if (progressEl) { progressEl.hidden = true; progressEl.classList.remove('is-run'); }
       if (labelEl) labelEl.innerHTML = ROTATION_LABEL;
-      if (modeEl) modeEl.textContent = 'ROTATION';
+      if (modeEl) modeEl.textContent = L('ROTATION', 'ローテーション');
       if (totalEl) totalEl.textContent = fmtLeft(INTERVAL_MS / 1000);
       render();
       updateRunState();

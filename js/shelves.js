@@ -1,4 +1,5 @@
 import { escHtml } from './utils.js';
+import { L } from './i18n.js?v=abb6008a40';
 
 export function initShelves(shelves, tabsEl, panelsEl) {
   // ---------- SHELVES : games / tv shows / films -----------------
@@ -19,11 +20,12 @@ export function initShelves(shelves, tabsEl, panelsEl) {
 
   shelves.forEach((shelf) => {
     const empty = !shelf.items.length;
+    const label = L(shelf.label, shelf.labelJa || shelf.label);
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.setAttribute('role', 'tab');
     tab.disabled = empty;
-    tab.innerHTML = escHtml(shelf.label) + ' <span>' + (empty ? 'soon' : shelf.items.length) + '</span>';
+    tab.innerHTML = escHtml(label) + ' <span>' + (empty ? L('soon', '近日') : shelf.items.length) + '</span>';
     tabsEl.appendChild(tab);
     if (empty) return;
 
@@ -33,7 +35,7 @@ export function initShelves(shelves, tabsEl, panelsEl) {
     const panel = document.createElement('ul');
     panel.className = 'posters';
     panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-label', shelf.label);
+    panel.setAttribute('aria-label', label);
     panel.tabIndex = -1;
     shelf.items.forEach((item, i) => {
       const li = document.createElement('li');
