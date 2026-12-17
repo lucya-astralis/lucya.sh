@@ -1,6 +1,5 @@
 import { escHtml } from './utils.js';
-import { L, JA } from './i18n.js?v=abb6008a40';
-import { neofetchData, rackData } from './systems-data.js?v=57248ec8c4';
+import { neofetchData, rackData } from './systems-data.js?v=6064f53d5d';
 
 export function initSystems(statusFeed) {
   // ---------- THE MACHINES : one index, one terminal ------------
@@ -29,22 +28,21 @@ export function initSystems(statusFeed) {
   // says which numbers are current and which are from the dump.
   const sanitize = s => s.replace(/<span\/>/g, '</span>');
 
-  const STATE_LABEL = JA ? { on: '稼働中', standby: 'オンデマンド', off: '予備' } : { on: 'online', standby: 'on demand', off: 'reserve' };
+  const STATE_LABEL = { on: 'online', standby: 'on demand', off: 'reserve' };
   const UNITS = 8;   // under a LACK table's top: a ninth would not fit
   const uspan = (low, high) => (low === high ? `U${low}` : `U${low}–${high}`);
-  const TABLE_JA = { upper: '上段', lower: '下段' };
-  const where = (unit) => (unit.table === 'top' ? L('on top of the rack', 'ラックの上')
-    : L(`${unit.table} LACK`, `${TABLE_JA[unit.table] || unit.table}の LACK`) + ` · ${uspan(unit.at, unit.at + unit.u - 1)}`);
+  const where = (unit) => (unit.table === 'top' ? 'on top of the rack'
+    : `${unit.table} LACK · ${uspan(unit.at, unit.at + unit.u - 1)}`);
   const emit = (type, detail) => rackView?.dispatchEvent(new CustomEvent(type, { detail }));
 
   // the machines in daily use carry a mark; the page opens on the main server
   const MAIN = ['kira', 'aoi', 'vanta', 'chimera'];
   const OPEN = 'chimera';
   const GROUPS = [
-    { id: 'rack',    label: L('Rack', 'ラック') },
-    { id: 'server',  label: L('Server', 'サーバー') },
-    { id: 'desktop', label: L('Desktop', 'デスクトップ') },
-    { id: 'mobile',  label: L('Mobile', 'モバイル') },
+    { id: 'rack',    label: 'Rack' },
+    { id: 'server',  label: 'Server' },
+    { id: 'desktop', label: 'Desktop' },
+    { id: 'mobile',  label: 'Mobile' },
   ];
 
   const sheetOf = new Map(neofetchData.map(e => [e.id, e]));
@@ -57,7 +55,7 @@ export function initSystems(statusFeed) {
     ...loose.map(e => ({ id: e.id, group: e.group, label: e.tab, unit: null, sheet: e })),
   ];
   // an entry with an unknown group still shows up, in a trailing bucket
-  const buckets = [...GROUPS, { id: null, label: L('Other', 'その他') }]
+  const buckets = [...GROUPS, { id: null, label: 'Other' }]
     .map(g => {
       const items = hosts.filter(h => (g.id ? h.group === g.id : !GROUPS.some(x => x.id === h.group)));
       return { label: g.label, items: g.id === 'rack' ? items : mainsFirst(items) };
@@ -399,8 +397,7 @@ export function initSystems(statusFeed) {
   const countEl = document.getElementById('rackCount');
   if (countEl) {
     const racked = rackData.filter(u => u.table !== 'top');
-    const used = racked.reduce((s, u) => s + u.u, 0);
-    countEl.textContent = L(`${hosts.length} MACHINES · RACK ${used} / ${2 * UNITS}U`, `${hosts.length} 台 · ラック ${used} / ${2 * UNITS}U`);
+    countEl.textContent = `${hosts.length} MACHINES · RACK ${racked.reduce((s, u) => s + u.u, 0)} / ${2 * UNITS}U`;
   }
 
   // ---- under the terminal: where a rack machine sits, and what it is for ----
@@ -415,8 +412,8 @@ export function initSystems(statusFeed) {
     }
     hostNote.dataset.state = unit.state;
     hostNote.innerHTML =
-      (sheet ? `<span class="hostnote__meta"><span class="host__led"></span><span>${escHtml(STATE_LABEL[unit.state])} · ${escHtml(where(unit))} · ${escHtml(unit.chassis || L('spec pending', '仕様は未定'))}</span></span>` : '') +
-      escHtml(L(unit.note, unit.noteJa || unit.note) || '');
+      (sheet ? `<span class="hostnote__meta"><span class="host__led"></span><span>${escHtml(STATE_LABEL[unit.state])} · ${escHtml(where(unit))} · ${escHtml(unit.chassis || 'spec pending')}</span></span>` : '') +
+      (unit.note ? escHtml(unit.note) : '');
   };
 
   // the whole sheet, logo and all, a line at a time: each line its pieces of text with

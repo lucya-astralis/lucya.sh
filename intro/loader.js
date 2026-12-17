@@ -1,7 +1,5 @@
 /* Pulls the laptop intro in when gate.js decided it runs. three.js and GSAP are
    behind the dynamic import, so nothing heavy loads otherwise. */
-import { L } from '../js/i18n.js?v=abb6008a40';
-
 const VERSION = '?v=20261209-skip';
 
 if (window.LUCYA_INTRO) {
@@ -25,13 +23,13 @@ if (window.LUCYA_INTRO) {
   const fill = document.createElement('i');
   bar.append(fill);
   const label = document.createElement('span');
-  label.textContent = L('Loading', '読み込み中');
+  label.textContent = 'Loading';
   load.append(mark, bar, label);
 
   const skip = document.createElement('button');
   skip.type = 'button';
   skip.className = 'lintro__skip';
-  skip.textContent = L('Skip intro', 'イントロをスキップ');
+  skip.textContent = 'Skip intro';
   cover.append(load, skip);
 
   document.documentElement.classList.add('is-scrolllock');
@@ -53,10 +51,10 @@ if (window.LUCYA_INTRO) {
     shown = Math.max(shown, fraction);
     load.classList.add('is-measured');
     fill.style.width = `${Math.round(shown * 100)}%`;
-    label.textContent = `${L('Loading', '読み込み中')} ${Math.round(shown * 100)}%`;
+    label.textContent = `Loading ${Math.round(shown * 100)}%`;
   };
 
-  import('./intro.js?v=f124f586a7')   // (written out, so projects/planet's vendor script can keep it in step)
+  import('./intro.js?v=e9ca5bc72c')   // (written out, so projects/planet's vendor script can keep it in step)
     .then(({ runIntro }) => runIntro(cover, { skip, leave, load, report }))
     .catch((err) => {
       console.warn('laptop intro skipped:', err);

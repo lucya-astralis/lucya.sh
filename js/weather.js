@@ -1,13 +1,4 @@
 import { pad2 } from './utils.js';
-import { L, JA } from './i18n.js?v=abb6008a40';
-
-// the conditions in Japanese, by WMO code: the puller writes them in English only
-const JA_SKY = [[0, '快晴'], [1, '晴れ'], [2, '晴れ時々曇り'], [3, '曇り'], [48, '霧'], [57, '霧雨'], [61, '小雨'], [63, '雨'],
-  [67, '強い雨'], [71, '小雪'], [73, '雪'], [77, '大雪'], [80, 'にわか雨'], [82, '強いにわか雨'], [86, 'にわか雪'], [94, ''], [99, '雷雨']];
-const skyText = (code, text) => {
-  if (!JA || !Number.isFinite(code)) return text || '';
-  return (JA_SKY.find(([upTo]) => code <= upTo) || [])[1] || text || '';
-};
 
 // the weather as one drawn icon, not a text glyph: those come from whatever font has them,
 // each its own size and height, so none sits where it should beside the text or in a circle
@@ -94,35 +85,35 @@ export function initWeather() {
   const render = () => {
     // the island shows it too while no music plays (concept.js)
     window.dispatchEvent(new CustomEvent('lucya:weather', {
-      detail: wx && wx.tz ? { place: wx.place, tz: wx.tz, temp: Math.round(wx.temp_c), code: wx.code, day: !!wx.is_day, text: skyText(wx.code, wx.text) } : null
+      detail: wx && wx.tz ? { place: wx.place, tz: wx.tz, temp: Math.round(wx.temp_c), code: wx.code, day: !!wx.is_day, text: wx.text } : null
     }));
     if (!wx) {
-      $('wxPlace').textContent = L("I'M IN · -", '現在地 · -');
-      $('wxNow').textContent = L('AWAITING WEATHER', '天気を待っています');
+      $('wxPlace').textContent = "I'M IN · -";
+      $('wxNow').textContent = 'AWAITING WEATHER';
       $('wxRange').textContent = '- / -';
-      $('wxSun').textContent = L('SUN -', '日照 -');
+      $('wxSun').textContent = 'SUN -';
       $('wxSky').style.background = '';
       $('wxEu').hidden = $('wxJp').hidden = true;
-      card.title = L('Where I am right now · no weather data available', '現在地 · 天気データがありません');
+      card.title = 'Where I am right now · no weather data available';
       tick();
       return;
     }
     const t = wx.today || {};
-    $('wxPlace').textContent = L(`I'M IN · ${String(wx.place || '-').toUpperCase()}`, `現在地 · ${String(wx.place || '-').toUpperCase()}`);
+    $('wxPlace').textContent = `I'M IN · ${String(wx.place || '-').toUpperCase()}`;
     $('wxNow').innerHTML = `${skyIcon(wx.code, wx.is_day)}<span></span>`;
-    $('wxNow').lastChild.textContent = `${Math.round(wx.temp_c)}°C ${skyText(wx.code, String(wx.text || '').toUpperCase())}`;
-    $('wxRange').textContent = num(t.min_c) && num(t.max_c) ? L(`L ${deg(t.min_c)} / H ${deg(t.max_c)}`, `最低 ${deg(t.min_c)} / 最高 ${deg(t.max_c)}`) : '- / -';
-    $('wxSun').textContent = t.sunrise && t.sunset ? L(`SUN ${t.sunrise}–${t.sunset}`, `日照 ${t.sunrise}–${t.sunset}`) : L('SUN -', '日照 -');
+    $('wxNow').lastChild.textContent = `${Math.round(wx.temp_c)}°C ${String(wx.text || '').toUpperCase()}`;
+    $('wxRange').textContent = num(t.min_c) && num(t.max_c) ? `L ${deg(t.min_c)} / H ${deg(t.max_c)}` : '- / -';
+    $('wxSun').textContent = t.sunrise && t.sunset ? `SUN ${t.sunrise}–${t.sunset}` : 'SUN -';
     $('wxSky').style.background = sky(t.sunrise, t.sunset);
     // the flag band follows the time zone, so it changes by itself with the location
     const tz = String(wx.tz || '');
     $('wxEu').hidden = !tz.startsWith('Europe/');
     $('wxJp').hidden = tz !== 'Asia/Tokyo';
-    const tip = [L(`Where I am right now: ${wx.place || 'unknown'}`, `現在地：${wx.place || '不明'}`)];
-    if (num(wx.feels_c)) tip.push(L(`feels like ${deg(wx.feels_c)}`, `体感 ${deg(wx.feels_c)}`));
-    if (num(wx.humidity_pct)) tip.push(L(`humidity ${Math.round(wx.humidity_pct)}%`, `湿度 ${Math.round(wx.humidity_pct)}%`));
-    if (num(wx.wind_kmh)) tip.push(L(`wind ${Math.round(wx.wind_kmh)} km/h`, `風速 ${Math.round(wx.wind_kmh)} km/h`));
-    tip.push(`Open-Meteo · ${new Date(Number(wx.ts) * 1000).toLocaleString(L(undefined, 'ja-JP'))}`);
+    const tip = [`Where I am right now: ${wx.place || 'unknown'}`];
+    if (num(wx.feels_c)) tip.push(`feels like ${deg(wx.feels_c)}`);
+    if (num(wx.humidity_pct)) tip.push(`humidity ${Math.round(wx.humidity_pct)}%`);
+    if (num(wx.wind_kmh)) tip.push(`wind ${Math.round(wx.wind_kmh)} km/h`);
+    tip.push(`Open-Meteo · ${new Date(Number(wx.ts) * 1000).toLocaleString()}`);
     card.title = tip.join(' · ');
     tick();
   };

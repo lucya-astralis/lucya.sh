@@ -9,7 +9,6 @@ export const shelves = [
   {
     id: 'games',
     label: 'Games',
-    labelJa: 'ゲーム',
     items: [
       { title: 'Elite: Dangerous', cover: GAME_DIR + 'ED.webp' },
       { title: 'Star Citizen', cover: GAME_DIR + 'starcitizen.webp' },
@@ -25,7 +24,6 @@ export const shelves = [
   {
     id: 'shows',
     label: 'TV shows',
-    labelJa: 'TV番組',
     items: [
       { title: 'The Orbital Children', cover: SHOW_DIR + 'orbitalchildren.jpg' },
       { title: 'Frieren', cover: SHOW_DIR + 'frieren.jpg' },
@@ -41,7 +39,6 @@ export const shelves = [
   {
     id: 'films',
     label: 'Films',
-    labelJa: '映画',
     items: [
       { title: 'Interstellar', cover: FILM_DIR + 'interstellar.jpg' }
     ]
