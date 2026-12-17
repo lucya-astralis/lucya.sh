@@ -281,15 +281,15 @@ body.is-ready .island{ --from:0; animation:hero-up 1.2s ease 2.8s backwards; }
 /* Dawn (concept.js, after a boot that ran out): out of real black the light comes round
    the limb (hero-planet.js), so the canvas only has to be there, and barely rises. The
    stars come once the eyes have got used to the dark, the craft and the words after. */
-html.is-dawn .hero__planet{ translate:0 3%; transition:opacity .4s ease, translate 6.5s var(--calm); }
+html.is-dawn .hero__planet{ translate:0 3%; transition:opacity .4s ease, translate 5.2s var(--calm); }
 html.is-dawn .hero__planet.is-risen{ translate:0 0; }
-html.is-dawn .hero::after{ animation:dawn-in 3.2s ease 2.4s backwards; }
-html.is-dawn .hero.is-still::before{ animation:dawn-in 2.6s ease .2s backwards; }
-html.is-dawn body.is-ready .hero__word{ animation-delay:3.3s; }
-html.is-dawn body.is-ready .hero__foot{ animation-delay:4.2s; }
-html.is-dawn body.is-ready .island{ animation-delay:4.8s; }
-html.is-dawn .hero__sat--relay{ --delay:2.9s; --glint-at:6.4s; }
-html.is-dawn .hero__sat--observer{ --delay:3.2s; --glint-at:7.7s; }
+html.is-dawn .hero::after{ animation:dawn-in 2.6s ease 1.9s backwards; }
+html.is-dawn .hero.is-still::before{ animation:dawn-in 2.1s ease .2s backwards; }
+html.is-dawn body.is-ready .hero__word{ animation-delay:2.6s; }
+html.is-dawn body.is-ready .hero__foot{ animation-delay:3.4s; }
+html.is-dawn body.is-ready .island{ animation-delay:3.9s; }
+html.is-dawn .hero__sat--relay{ --delay:2.3s; --glint-at:5.1s; }
+html.is-dawn .hero__sat--observer{ --delay:2.6s; --glint-at:6.2s; }
 @keyframes dawn-in{ from{ opacity:0; } }
 .hero.is-still .hero__planet{ display:none; }
 /* the still carries its content's ?v= (set by npm run vendor in projects/planet), so a cached old one never stands in */

@@ -28,6 +28,8 @@ import {
 const MODEL_URL = new URL('stack.gltf?v=2c1a9edaf2', import.meta.url).href;
 const DEG = Math.PI / 180;
 const ENV = 0.54;   // how strongly the room's reflection shows
+// how far up the room's light goes once it is in: the key, the fill and the reflections
+const ROOM = 0.8;
 // ?rackt=2.5 holds the build at that second, to look at one moment of it while tuning
 const HOLD = Number.parseFloat(new URLSearchParams(location.search).get('rackt'));
 
@@ -116,11 +118,11 @@ const DUSK = 0.22;
 // a moment before the links come up as they are. In seconds of the opening.
 const POST = {
   node: 'es48lite',
-  power: 0.5,
-  amber: [1.0, 2.3],   // the run's start at the first port and the last
-  green: [1.4, 2.7],
-  trail: 0.3,
-  dark: 0.4,
+  power: 0.4,
+  amber: [0.8, 1.9],   // the run's start at the first port and the last
+  green: [1.1, 2.2],
+  trail: 0.25,
+  dark: 0.3,
   colors: { amber: '#ffae2a', system: '#ffffff' },   // amber as the palette's led_link-100
 };
 const inOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
@@ -140,8 +142,8 @@ const INTROS = {
   // close on the middle of the stack, dead ahead; the lamps run up from the bottom, then
   // the camera pulls straight back and swings round to the whole
   // dead ahead on the switch, all of it in frame, drifting back a little while it runs its
-  // self test (POST); then the rest of the stack and the towers come on from the switch
-  // out, and the camera pulls straight back and swings round to the whole, still in the
+  // self test (POST); while it runs, the rest of the stack and the towers already come on
+  // round it from the switch out, it last, and the camera pulls straight back and swings round to the whole, still in the
   // dark, before the room's light comes up
   pullback: ({ byName, machines, camera }) => {
     const sw = byName.get(POST.node);
@@ -152,15 +154,15 @@ const INTROS = {
     const halfWidth = ((sw.front.max.x - sw.front.min.x) / 2) * 1.14;
     return {
       post: sw,
-      powerAt: (m) => (m === sw ? up : up - 0.2 + near.indexOf(m) * 0.1),
+      powerAt: (m) => (m === sw ? up : POST.amber[0] + 0.5 + near.indexOf(m) * 0.08),
       shot: (t) => {
         const fit = halfWidth / (Math.tan((VIEW.fov / 2) * DEG) * Math.min(camera.aspect, 1.6));
         return { target: front, distance: Math.max(0.75, fit) * (1 + 0.08 * inOut(span(t, [0, up]))), yaw: 0, pitch: 0 };
       },
       // the pull starts in the dark, so the whole stack and the towers beside it show as
       // their lamps first; the room's light only comes up once it is all in frame
-      pull: [up + 0.4, up + 4.0],
-      light: [up + 4.6, up + 7.2],
+      pull: [up + 0.2, up + 3.4],
+      light: [up + 3.6, up + 5.8],
     };
   },
   // close on the Dell low in the stack, its power light breathing, looking a little up;
@@ -1292,7 +1294,7 @@ function shade(m, glow, room = 1) {
   m.glow = glow;
   m.mats.forEach((mat, i) => {
     mat.color.copy(m.colors[i]).multiplyScalar(glow);
-    mat.envMapIntensity = (mat.userData.env ?? ENV) * glow * room;
+    mat.envMapIntensity = (mat.userData.env ?? ENV) * glow * room * ROOM;
   });
 }
 
@@ -1565,13 +1567,13 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const pmrem = new PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  const key = new DirectionalLight(0xfff4ea, 1.45);
+  const key = new DirectionalLight(0xfff4ea, 1.45 * ROOM);
   key.position.set(1.6, 2.6, 2.4);
   // the room's violet, from the side behind and low: it edges the sides, and the lids,
   // which mirror anything at their grazing angle, only catch a sheen of it
   const rim = new DirectionalLight(new Color('#8f72ff'), 1.05);
   rim.position.set(-2.4, 0.5, -1.1);
-  const fill = new DirectionalLight(new Color('#b9c6ff'), 0.38);
+  const fill = new DirectionalLight(new Color('#b9c6ff'), 0.38 * ROOM);
   fill.position.set(-2.2, 0.6, 1.2);
   scene.add(key, rim, fill);
 

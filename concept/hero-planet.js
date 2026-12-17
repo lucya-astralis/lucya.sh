@@ -37,7 +37,7 @@ const CAMERA = { exposure: 1.6, bloom: 0.05, lights: 0.3 };
 // there is is a thread of lit air along the limb. It comes round to SUN while the exposure
 // opens, as eyes get used to the dark, and the cities come up with it.
 const DAWN = {
-  seconds: 5.2,
+  seconds: 4.2,
   from: [0.04, -0.1, -1],
   exposure: [0.45, CAMERA.exposure],
   frameMs: 33,                 // the light moves, 20 frames a second would step

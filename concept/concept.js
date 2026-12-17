@@ -148,7 +148,7 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
     started = true;
     near.disconnect();
     ahead.disconnect();
-    import('./rack/rack3d.js?v=f116cbaa30')
+    import('./rack/rack3d.js?v=a2be780696')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
         rack3d = rack;
@@ -687,7 +687,7 @@ navLinks.forEach((_, section) => spy.observe(section));
 // ---- start-up: picks up from the intro's last frame ------------------------
 // Loads behind the intro, near 800 KB of maps, so it is ready when the boot lifts;
 // it stays out of sight and draws nothing until show().
-const planet = import('./hero-planet.js?v=14454975e8')
+const planet = import('./hero-planet.js?v=47129d43f4')
   .then(({ startPlanet }) => startPlanet($('hero'), $('heroPlanet'), REDUCED))
   .catch((err) => {
     console.warn('[planet] standing in the render:', err);
@@ -709,7 +709,7 @@ if (street) {
 
 // How long the screen stays black before the planet's sun comes round its limb
 // (html.is-dawn in concept.css, show() in hero-planet.js): the intro's 1 s fade, then a beat.
-const DARK_MS = 1850;
+const DARK_MS = 1500;
 
 function ready(dawn = false) {
   if (dawn) root.classList.add('is-dawn');

@@ -9,7 +9,7 @@ const SCREEN_URL = 'intro/boot-screen.webp?v=20261031-leds2';
 const FADE_MS = 1000;  // the fade in intro.css
 const SETTLE_MS = 250; // the wheel has to rest this long before the page takes it
 const SETTLE_CAP_MS = 1000; // the logo flies in at 1.35 s, the page moves by then at the latest
-const HOLD_MAX_MS = 8000;   // the page starts at 1.85 s; past this the lock goes whatever happened
+const HOLD_MAX_MS = 8000;   // the page starts at 1.5 s; past this the lock goes whatever happened
 
 function loadTexture(renderer) {
   return new THREE.TextureLoader().loadAsync(SCREEN_URL).then((tex) => {
