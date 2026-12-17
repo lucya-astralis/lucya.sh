@@ -15,8 +15,8 @@ observer  an Earth observer: hexagonal bus over a telescope with its door open,
 Both wear lucya.systems: silver foil, graphite, and violet only where it is real, in
 the cells. They are marked as flight hardware is: the Shinsei Concordia flag and the
 house's mark printed on a black blanket, FM1 under them, and the data plate where a
-plate really sits, small, on a unit (the star tracker electronics out on the deck). The sun stands where hero-planet.js has it, low on the
-left and a little behind, so the planet's light and theirs agree. Metres, Z up; each
+plate really sits, small, on a unit (the star tracker electronics out on the deck). The sun stands where hero-planet.js has it, on the
+right, so the planet's light and theirs agree. Metres, Z up; each
 satellite hangs under an empty of its name, which carries its pose.
 """
 import argparse
@@ -39,9 +39,9 @@ LOGO = os.path.join(REPO, "images", "logo", "lucya_logo.svg")
 LOGO_TEXT = os.path.join(REPO, "images", "logo", "lucya_logo_text.svg")
 D = math.radians
 
-# where the sun is, seen from the satellites: low on the left, as on the planet, and a
-# little in front, so the faces we see catch it
-SUN = Vector((-0.78, -0.42, -0.14)).normalized()
+# where the sun is, seen from the satellites: on the right, as on the planet (SUN in
+# concept/hero-planet.js), and a little in front, so the faces we see catch it
+SUN = Vector((0.78, -0.42, -0.14)).normalized()
 SCENE = "satellites"
 scene = None
 
@@ -1006,7 +1006,7 @@ def frame(cam, name, res, elev, lens, scale=1.0, margin=0.04):
     fill.data.energy = 0.6 * dist * dist
     fill.location = cam.location + Vector((dist * 0.35, 0, dist * 0.25))
     aim(fill, fill.location - centre)
-    # and the planet's day side, low on the left in the hero, lighting them from below
+    # and the planet's day side, low on the right in the hero, lighting them from below
     day = bpy.data.objects.get("dayside")
     if not day:
         day = bpy.data.objects.new("dayside", bpy.data.lights.new("dayside", "AREA"))
@@ -1015,15 +1015,16 @@ def frame(cam, name, res, elev, lens, scale=1.0, margin=0.04):
         day.data.size = 40
         day.data.color = (0.55, 0.72, 1.0)
     day.data.energy = 1.1 * dist * dist
-    day.location = centre + Vector((-0.55, -0.35, -0.76)).normalized() * dist
+    day.location = centre + Vector((0.55, -0.35, -0.76)).normalized() * dist
     aim(day, day.location - centre)
 
 
 # ------------------------------------------------------------------ build and render
-# poses: each turns its near wing toward the screen edge it stands at
+# poses: the relay turns its near wing toward the screen edge it stands at; the observer,
+# on the right, turns toward the sun there, or its wings and blanket stand in their own shade
 POSES = {
     "relay": dict(at=(-14, 0, 0), rot=(4, -7, 32)),
-    "observer": dict(at=(14, 0, 0), rot=(-6, 14, -34)),
+    "observer": dict(at=(14, 0, 0), rot=(-6, -14, 34)),
 }
 SHOTS = {
     "relay": dict(res=(1800, 1000), elev=7, lens=58),

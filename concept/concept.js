@@ -687,13 +687,12 @@ navLinks.forEach((_, section) => spy.observe(section));
 // ---- start-up: picks up from the intro's last frame ------------------------
 // Loads behind the intro, near 800 KB of maps, so it is ready when the boot lifts;
 // it stays out of sight and draws nothing until show().
-const planet = import('./hero-planet.js?v=06b1935773')
+const planet = import('./hero-planet.js?v=14454975e8')
   .then(({ startPlanet }) => startPlanet($('hero'), $('heroPlanet'), REDUCED))
   .catch((err) => {
     console.warn('[planet] standing in the render:', err);
     $('hero').classList.add('is-still');
   });
-window.addEventListener('lucya:sky', ({ detail }) => planet.then((p) => p?.sky(detail)));
 
 // the footer's street corner, once it comes within two screens
 const street = $('footer');
@@ -708,10 +707,15 @@ if (street) {
   near.observe(street);
 }
 
-function ready() {
+// How long the screen stays black before the planet's sun comes round its limb
+// (html.is-dawn in concept.css, show() in hero-planet.js): the intro's 1 s fade, then a beat.
+const DARK_MS = 1850;
+
+function ready(dawn = false) {
+  if (dawn) root.classList.add('is-dawn');
   document.body.classList.add('is-ready');
   window.dispatchEvent(new CustomEvent('lucya:ready'));
-  planet.then((p) => p?.show());
+  planet.then((p) => p?.show(dawn));
 }
 
 function startUp() {
@@ -725,7 +729,9 @@ function startUp() {
   const timers = [];
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-  const end = () => {
+  // dawn: the boot ran out by itself, so the page comes up out of the dark;
+  // cut short, the visitor wants the page and gets it as it is
+  const finish = (dawn) => {
     timers.forEach(clearTimeout);
     window.removeEventListener('keydown', end);
     window.removeEventListener('wheel', end);
@@ -733,8 +739,9 @@ function startUp() {
     boot.classList.add('is-done');
     // after the intro its scroll stop lifts this, once the wheel has rested
     if (!window.LUCYA_INTRO) root.classList.remove('is-scrolllock');
-    ready();
+    ready(dawn);
   };
+  const end = () => finish(false);
 
   // nobody should have to sit through it twice, and a scroll means they want the page.
   // After a scrolled-through intro its scroll stop swallows the wheel until the boot ends.
@@ -744,9 +751,7 @@ function startUp() {
     boot.addEventListener('pointerdown', end);
   });
   // the intro's own fade takes the first second of this
-  at(900, () => boot.classList.add('is-spin'));
-  at(3000, () => boot.classList.add('is-fade'));
-  at(4200, end);
+  at(DARK_MS, () => finish(true));
 }
 
 // the intro's gate holds the page; without an intro the page starts by itself

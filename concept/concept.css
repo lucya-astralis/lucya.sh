@@ -16,8 +16,6 @@
   --calm:cubic-bezier(.22,.61,.36,1);
   --edge-gutter:max(clamp(16px,5vw,72px),env(safe-area-inset-left),env(safe-area-inset-right));
   --gutter:max(var(--edge-gutter),calc((100vw - 1400px) / 2));   /* the content stops at 1400px; backgrounds run on */
-  /* the screen plane as the intro's camera ends on it: it covers the viewport */
-  --plane:max(100vw,150vh);
 }
 
 *{ box-sizing:border-box; }
@@ -57,53 +55,14 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
   box-shadow:inset 0 0 0 1px var(--faint);
 }
 
-/* ---- handover: starts as the frame the intro's camera ended on ---------- */
+/* ---- handover: the dark between the intro and the page ----------------- */
+/* The intro's last frame, the display, fades away on plain black, and it stays black
+   until the dawn comes up out of it (html.is-dawn). */
 .boot{
   position:fixed; inset:0; z-index:40;
   background:#000;
 }
 .boot.is-done{ opacity:0; visibility:hidden; transition:opacity 1.2s ease, visibility 0s linear 1.2s; }
-.boot__panasonic{
-  position:absolute; left:50%;
-  top:calc(50% - var(--plane) / 1.5 * .09 - 1px);
-  width:calc(var(--plane) * .302);   /* .3, plus the margin inside the logo file */
-  aspect-ratio:504 / 80.4;
-  transform:translate(-50%,-50%);
-  background:#eceef1;
-  -webkit-mask:url("panasonic.svg") center / 100% 100% no-repeat;
-          mask:url("panasonic.svg") center / 100% 100% no-repeat;
-  transition:opacity .6s var(--spring), transform .9s var(--spring);
-}
-.boot__spin{
-  position:absolute; left:50%; top:calc(50% + var(--plane) * .09);
-  width:34px; height:34px; margin-left:-17px;
-  opacity:0;
-  transition:opacity .4s var(--spring);
-}
-.boot.is-spin .boot__spin{ opacity:1; }
-/* five dots round a ring, bunching up and letting go, as Windows 11 starts */
-.boot__spin i{ position:absolute; inset:0; opacity:0; }
-.boot__spin i::before{
-  content:""; position:absolute; left:50%; top:0;
-  width:4px; height:4px; margin-left:-2px; border-radius:50%;
-  background:#eceef1;
-}
-.boot.is-spin .boot__spin i{ animation:boot-spin 2.6s infinite; }
-.boot__spin i:nth-child(2){ animation-delay:.12s !important; }
-.boot__spin i:nth-child(3){ animation-delay:.24s !important; }
-.boot__spin i:nth-child(4){ animation-delay:.36s !important; }
-.boot__spin i:nth-child(5){ animation-delay:.48s !important; }
-@keyframes boot-spin{
-  0%{ transform:rotate(225deg); opacity:1; animation-timing-function:ease-out; }
-  7%{ transform:rotate(345deg); animation-timing-function:linear; }
-  30%{ transform:rotate(455deg); animation-timing-function:ease-in-out; }
-  39%{ transform:rotate(690deg); animation-timing-function:linear; }
-  70%{ transform:rotate(815deg); opacity:1; animation-timing-function:ease-out; }
-  75%{ transform:rotate(945deg); opacity:1; }
-  76%,100%{ transform:rotate(945deg); opacity:0; }
-}
-.boot.is-fade .boot__panasonic,
-.boot.is-fade .boot__spin{ opacity:0; transition:opacity 1s ease; }
 
 /* ---- floating nav: the island ------------------------------------------- */
 /* After iOS's Dynamic Island. Compact it is the nav; while something plays it grows a
@@ -319,9 +278,22 @@ body.is-ready .hero__foot{ animation:hero-up 1.4s var(--calm) 2.3s backwards; }
 body.is-ready .island{ --from:0; animation:hero-up 1.2s ease 2.8s backwards; }
 @keyframes hero-up{ from{ opacity:0; translate:0 var(--from,18px); } }
 .hero__planet.is-risen{ opacity:1; translate:0 0; }
+/* Dawn (concept.js, after a boot that ran out): out of real black the light comes round
+   the limb (hero-planet.js), so the canvas only has to be there, and barely rises. The
+   stars come once the eyes have got used to the dark, the craft and the words after. */
+html.is-dawn .hero__planet{ translate:0 3%; transition:opacity .4s ease, translate 6.5s var(--calm); }
+html.is-dawn .hero__planet.is-risen{ translate:0 0; }
+html.is-dawn .hero::after{ animation:dawn-in 3.2s ease 2.4s backwards; }
+html.is-dawn .hero.is-still::before{ animation:dawn-in 2.6s ease .2s backwards; }
+html.is-dawn body.is-ready .hero__word{ animation-delay:3.3s; }
+html.is-dawn body.is-ready .hero__foot{ animation-delay:4.2s; }
+html.is-dawn body.is-ready .island{ animation-delay:4.8s; }
+html.is-dawn .hero__sat--relay{ --delay:2.9s; --glint-at:6.4s; }
+html.is-dawn .hero__sat--observer{ --delay:3.2s; --glint-at:7.7s; }
+@keyframes dawn-in{ from{ opacity:0; } }
 .hero.is-still .hero__planet{ display:none; }
 /* the still carries its content's ?v= (set by npm run vendor in projects/planet), so a cached old one never stands in */
-.hero.is-still::before{ content:""; background:url("hero-planet.webp?v=532d61878a") center top / cover no-repeat; }
+.hero.is-still::before{ content:""; background:url("hero-planet.webp?v=b8d4f3ccaf") center top / cover no-repeat; }
 /* Two satellites keep station over the name, the relay above the gap after the eagle, the
    observer higher over the Y. They rise with the planet, each from its own edge of the
    screen on an arc: across first (translate), up a beat later (transform). Sizes and
@@ -344,7 +316,7 @@ body.is-ready .island{ --from:0; animation:hero-up 1.2s ease 2.8s backwards; }
 .hero__sat img{ display:block; width:100%; height:auto; }
 /* The rendered satellites have enough pixels for 2x up to these ceilings. */
 .hero__sat--relay{ --k:1.65; --floor:150px; --ceiling:380px; --fit:2; --at:.245; --ar:.3013; --lift:.16; --from-x:-38vw; --from-y:32vh; --from-r:-7deg; --delay:0s; --drift:13s; --dy:-5px; --dr:-1deg; --glint-at:3.2s; --glint-every:38s; --px:-3vw; --py:-34lvh; --pr:-4deg; }
-.hero__sat--observer{ --k:1.1; --floor:104px; --ceiling:280px; --fit:1; --at:.84; --ar:.5214; --lift:.42; --from-x:34vw; --from-y:38vh; --from-r:9deg; --delay:.3s; --drift:17s; --dy:4px; --dr:1.4deg; --glint-at:4.5s; --glint-every:50s; --px:2vw; --py:9lvh; --pr:3deg; }
+.hero__sat--observer{ --k:1.1; --floor:104px; --ceiling:280px; --fit:1; --at:.84; --ar:.5286; --lift:.42; --from-x:34vw; --from-y:38vh; --from-r:9deg; --delay:.3s; --drift:17s; --dy:4px; --dr:1.4deg; --glint-at:4.5s; --glint-every:50s; --px:2vw; --py:9lvh; --pr:3deg; }
 .hero__planet.is-risen ~ .hero__sat,body.is-ready .hero.is-still .hero__sat{ opacity:1; translate:none; transform:none; }
 /* station-keeping: a few pixels and a degree, slow enough to read as holding still; on
    translate and rotate, so transform is left to the scroll (sat-depth) */
