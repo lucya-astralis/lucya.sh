@@ -25,7 +25,7 @@ import {
 } from '../../intro/vendor/three.bundle.min.js?v=3500c89a37';
 
 // the version belongs to the model: export_web.py prints it after every export
-const MODEL_URL = new URL('stack.gltf?v=2c1a9edaf2', import.meta.url).href;
+const MODEL_URL = new URL('stack.gltf?v=3c08062496', import.meta.url).href;
 const DEG = Math.PI / 180;
 const ENV = 0.54;   // how strongly the room's reflection shows
 // how far up the room's light goes once it is in: the key, the fill and the reflections
@@ -58,6 +58,9 @@ const STEPS = [
   ['ds918', 'set', 6.75, 0.8],
   ['macmini', 'set', 7.3, 0.7],
   ['surfacepro5', 'set', 7.75, 0.8],
+  ['a1311', 'set', 8.15, 0.8],
+  ['al1716', 'set', 8.5, 0.8],
+  ['a1243', 'set', 8.85, 0.6],
 ];
 const FADE = 0.3;                 // of a step's length, spent coming out of nothing
 // then the lamps, one machine after the other from the bottom, each warming up over `ramp`
@@ -201,11 +204,23 @@ const INTROS = {
   },
 };
 
+// The Acer on the upper table is chimera's console, on the end of the VGA cable from the
+// Supermicro: SUBSTRAT's screen for it (substrat.png beside this file, 1280 x 1024 as its
+// panel is; substrat.html is the same screen as a page of its own, moving).
+const CONSOLE = {
+  node: 'al1716',
+  image: new URL('substrat.png?v=8ef7e6a401', import.meta.url).href,
+  size: [1280, 1024],               // the panel's 5:4
+  glow: 1.1,
+};
+
 // The Surface on the upper table is the rack's status screen: every machine the list
 // has, with its light, its state and, while the probe reports it, its load; the rack's
 // time over them, the one in question marked. Drawn on a canvas that its display shows.
 const SCREEN = {
   node: 'surfacepro5',
+  rack: 'SUBSTRAT',                 // the rack's name and type, as its nameplate has them
+  type: 'MAIN RACK · MR-01',
   size: [960, 640],                 // the display's 3:2
   glow: 1.5,                        // how brightly it shines
   zone: 'Europe/Berlin',            // where the rack stands: its clock
@@ -466,10 +481,10 @@ function statusScreen(m, byName, units, anisotropy) {
     ctx.textAlign = 'left';
     ctx.fillStyle = SCREEN.ink;
     ctx.font = font(600, 40, SCREEN.sans);
-    ctx.fillText('RACK-01', PAD, 84);
+    ctx.fillText(SCREEN.rack, PAD, 84);
     ctx.fillStyle = SCREEN.dim;
     ctx.font = font(400, 19, SCREEN.mono);
-    ctx.fillText(`LACKRACK · ${rows.length} MACHINES`, PAD, 120);
+    ctx.fillText(`${SCREEN.type} · ${rows.length} MACHINES`, PAD, 120);
     ctx.textAlign = 'right';
     ctx.fillStyle = SCREEN.ink;
     ctx.font = font(300, 72, SCREEN.sans);
@@ -600,6 +615,39 @@ function statusScreen(m, byName, units, anisotropy) {
     },
     stale: () => !painted.startsWith(`${minute()}|`),
   };
+}
+
+/** chimera's console on the Acer (CONSOLE): its picture on the display, black until the
+ *  picture is in. Null if m has no display. */
+function consoleScreen(m, anisotropy) {
+  const mesh = screenOf(m.node);
+  if (!mesh) return null;
+  const [W, H] = CONSOLE.size;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = anisotropy;
+  const picture = new Image();
+  picture.onload = () => {
+    ctx.drawImage(picture, 0, 0, W, H);
+    map.needsUpdate = true;
+  };
+  picture.src = CONSOLE.image;
+  const mat = mesh.material;
+  mat.color.set(0x000000);
+  mat.emissive.set(0xffffff);
+  mat.emissiveMap = map;
+  mat.userData.env = 0;
+  mat.envMapIntensity = 0;
+  mat.needsUpdate = true;
+  const lamp = m.lamps.find((l) => l.m === mat);
+  if (lamp) lamp.base = CONSOLE.glow;
+  return mesh;
 }
 
 /** kira's display: the desktop in its theme's colour (#113864), a terminal over it with
@@ -1606,6 +1654,10 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const screen = byName.has(SCREEN.node)
     ? statusScreen(byName.get(SCREEN.node), byName, units, renderer.capabilities.getMaxAnisotropy())
     : null;
+  if (byName.has(CONSOLE.node)) consoleScreen(byName.get(CONSOLE.node), renderer.capabilities.getMaxAnisotropy());
+  // the patch cables hang in front of the switch's lights: in an opening they stay out
+  // of the close shot and are there once the camera pulls back, still in the dark
+  const cables = model.getObjectByName('cables');
   let version = 0;   // of the power states, for the screen
   const box = new Box3().setFromObject(model);
   const target = box.getCenter(new Vector3());
@@ -1780,6 +1832,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
         renderer.setClearColor(0x000000, 1 - room);
       }
     }
+    if (cables) cables.visible = !(intro && !shown && t < intro.pull[0]);
     for (const m of machines) {
       const p = reduced ? 1 : clamp01((t - m.start) / m.length);
       if (t < m.start && !reduced) {

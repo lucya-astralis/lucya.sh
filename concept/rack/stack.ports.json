@@ -1,6 +1,14 @@
 {"format": 1, "units": "m",
  "axes": "glTF: +Y up, the front toward +Z; at, normal (out of the port) and up in the frame of the machine's node, or of node where a port names one",
  "machines": {
+  "a1243": [
+   {"name":"usb-left","kind":"usb-a","side":"back","at":[-0.175,0.009,-0.057],"normal":[0.0,0.0,-1.0],"up":[0.0,1.0,0.0],"size":[0.0131,0.00572]},
+   {"name":"usb-right","kind":"usb-a","side":"back","at":[0.175,0.009,-0.057],"normal":[0.0,0.0,-1.0],"up":[0.0,1.0,0.0],"size":[0.0131,0.00572]}
+  ],
+  "al1716": [
+   {"name":"VGA","kind":"vga","side":"back","at":[-0.04,0.13959,-0.023],"normal":[0.0,-0.08716,-0.99619],"up":[0.0,0.99619,-0.08716],"size":[0.0158,0.008]},
+   {"name":"power","kind":"c14","side":"back","at":[0.055,0.13959,-0.023],"normal":[0.0,-0.08716,-0.99619],"up":[0.0,0.99619,-0.08716],"size":[0.03,0.022]}
+  ],
   "c20x": [
    {"name":"audio-front-1","kind":"audio","side":"front","at":[-0.005,0.2924,0.2223],"normal":[0.0,0.0,1.0],"up":[0.0,1.0,0.0],"size":[0.0062,0.0062]},
    {"name":"audio-front-2","kind":"audio","side":"front","at":[-0.005,0.3038,0.2223],"normal":[0.0,0.0,1.0],"up":[0.0,1.0,0.0],"size":[0.0062,0.0062]},
