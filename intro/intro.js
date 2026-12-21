@@ -62,6 +62,8 @@ const EXPECTED_FILES = 11;
 
 export async function runIntro(cover, { skip, leave, load, report }) {
   const root = document.documentElement;
+  const note = window.lucyaIntroNote || (() => {});
+  note('intro.js running');
   const canvas = document.createElement('canvas');
   canvas.className = 'lintro__canvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -85,6 +87,7 @@ export async function runIntro(cover, { skip, leave, load, report }) {
   const laptop = TIMELINE.model === 'gltf'
     ? await createGltfLaptop(texture, env.texture).catch((err) => {
       console.warn('laptop model failed, using the placeholder:', err);
+      note(`model failed: ${err}`);
       return createProceduralLaptop(texture);
     })
     : createProceduralLaptop(texture);
@@ -187,6 +190,7 @@ export async function runIntro(cover, { skip, leave, load, report }) {
 
 
   // ---- DOM ----
+  note(`scene ready, cover ${cover.clientWidth}x${cover.clientHeight}`);
   load.remove();
   cover.classList.remove('lintro--cover');
   const scroller = document.createElement('div');
@@ -264,9 +268,10 @@ export async function runIntro(cover, { skip, leave, load, report }) {
   // scrolled: the zoom finished under a running scroll, which the page must not take.
   // Skipped (button, Escape, tabbing away): no scroll is under way, so the boot lifts
   // the lock itself and can be cut short like one without an intro.
-  function finish(scrolled) {
+  function finish(scrolled, why) {
     if (done) return;
     done = true;
+    note(`finish: ${why}, progress ${progress.toFixed(3)}, scroll ${Math.round(scroller.scrollTop)}/${scroller.scrollHeight - scroller.clientHeight}`);
     cancelAnimationFrame(raf);
     resizeObserver.disconnect();
     document.removeEventListener('focusin', onFocusIn);
@@ -281,10 +286,14 @@ export async function runIntro(cover, { skip, leave, load, report }) {
     setTimeout(teardown, FADE_MS);
   }
 
-  const onKey = (e) => { if (e.key === 'Escape') finish(false); };
+  const onKey = (e) => { if (e.key === 'Escape') finish(false, 'Escape'); };
   // tabbing into the page behind means the visitor is done with the intro
-  const onFocusIn = (e) => { if (!cover.contains(e.target)) finish(false); };
-  const onSkip = () => finish(false);
+  const onFocusIn = (e) => {
+    if (cover.contains(e.target)) return;
+    const t = e.target;
+    finish(false, `focus moved to ${t.tagName || t}${t.id ? '#' + t.id : ''}${t.className ? '.' + String(t.className).trim().split(/\s+/).join('.') : ''}`);
+  };
+  const onSkip = () => finish(false, 'skip button');
   document.addEventListener('keydown', onKey);
   document.addEventListener('focusin', onFocusIn);
   skip.removeEventListener('click', leave);
@@ -304,7 +313,7 @@ export async function runIntro(cover, { skip, leave, load, report }) {
     hint.classList.toggle('is-gone', progress > 0.02);
     // at a fractional device pixel ratio the scroller stops a fraction of a pixel
     // short of its end, and the timeline with it: the last thousandth is invisible
-    if (progress >= 0.999) finish(true);
+    if (progress >= 0.999) finish(true, 'scrolled to the end');
   });
 
   const resizeObserver = new ResizeObserver(resize);

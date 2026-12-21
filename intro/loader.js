@@ -36,7 +36,9 @@ if (window.LUCYA_INTRO) {
   document.head.append(css);
   document.body.append(cover);
 
+  const note = window.lucyaIntroNote || (() => {});
   const leave = () => {
+    note('left while loading');
     cover.remove();
     css.remove();
     document.documentElement.classList.remove('is-scrolllock');
@@ -54,10 +56,11 @@ if (window.LUCYA_INTRO) {
     label.textContent = `Loading ${Math.round(shown * 100)}%`;
   };
 
-  import('./intro.js?v=e9ca5bc72c')   // (written out, so projects/planet's vendor script can keep it in step)
+  import('./intro.js?v=14d34af528')   // (written out, so projects/planet's vendor script can keep it in step)
     .then(({ runIntro }) => runIntro(cover, { skip, leave, load, report }))
     .catch((err) => {
       console.warn('laptop intro skipped:', err);
+      note(`intro failed: ${err && err.stack || err}`);
       leave();
     });
 }
