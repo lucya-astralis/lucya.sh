@@ -12,6 +12,14 @@
   --lamp:#f2e3bf;
   --lamp-glow:rgba(242,227,191,.5);
   --magnesium:linear-gradient(150deg,#d6d1c6 0%,#a8a397 46%,#c6c1b5 100%);
+  /* material: one light, the lamp, from above. Raised parts catch it on their top edge and
+     throw a shadow under; pressed ones sit in a well. See "material" at the end. */
+  --edge-hi:inset 0 1px 0 rgba(255,255,255,.13);
+  --edge-lo:inset 0 -1px 0 rgba(0,0,0,.45);
+  --raised:var(--edge-hi),var(--edge-lo),inset 0 0 0 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.55),0 8px 18px -8px rgba(0,0,0,.75);
+  --pressed:inset 0 2px 4px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08),0 1px 0 rgba(255,255,255,.05);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%,rgba(0,0,0,.12));
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --spring:cubic-bezier(.32,.72,0,1);
   --calm:cubic-bezier(.22,.61,.36,1);
   --edge-gutter:max(clamp(16px,5vw,72px),env(safe-area-inset-left),env(safe-area-inset-right));
@@ -1376,4 +1384,87 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .island__wave i{ animation:none !important; transform:scaleY(.6); }
   .boot,.boot *{ transition:none !important; }
   body.is-ready :is(.hero__word,.hero__foot,.island){ animation:none; }
+}
+
+/* ---- material ------------------------------------------------------------ */
+/* What you touch is made of something: keys you press, glass you look through, lenses that
+   light. One light, the lamp, from above (the tokens in :root). Type, layout and the big
+   surfaces stay flat; only controls and objects get material. */
+
+/* the hero button: a porcelain key, a well for its arrow */
+.pill{
+  background:linear-gradient(180deg,#f8f7f3,#dedcd5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.16),
+             0 1px 2px rgba(0,0,0,.5),0 12px 28px -12px var(--lamp-glow);
+  transition:transform .6s var(--spring),box-shadow .3s var(--calm);
+}
+.pill i{ background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.04)); box-shadow:inset 0 1px 2px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.8); }
+.pill:active{
+  transform:translateY(1px) scale(.985);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.5);
+  transition-duration:.12s;
+}
+
+.tag{ background:var(--sheen),rgba(255,255,255,.04); box-shadow:var(--edge-hi),var(--edge-lo),inset 0 0 0 1px var(--faint); }
+
+/* the machines: dark keycaps; the chosen one stays down, like a latched switch */
+.host,.rack3d__ctl button{ background:var(--sheen),rgba(255,255,255,.045); box-shadow:var(--raised); }
+.host.is-hover{ background:var(--sheen),rgba(255,255,255,.08); }
+@media (hover:hover){ .host:hover{ background:var(--sheen),rgba(255,255,255,.08); } }
+.host.is-active,.host:active,.rack3d__ctl button:active{
+  background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(255,255,255,.04)),rgba(255,255,255,.1);
+  box-shadow:var(--pressed);
+  translate:0 1px;
+}
+.rack3d__ctl button{ background:var(--sheen),rgba(8,7,13,.6); }
+.rack3d__ctl button:hover{ background:var(--sheen),rgba(40,34,62,.75); }
+
+/* the LEDs: light pipes with a lens, a hot core and a bright fleck where the lamp hits */
+.host__led,.rackchip__led{
+  background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.12) 50%,rgba(255,255,255,.04));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 1px rgba(0,0,0,.5);
+}
+[data-state="on"] :is(.host__led,.rackchip__led){
+  background:radial-gradient(1.5px 2px at 50% 22%,#fff 60%,transparent),
+             linear-gradient(90deg,#d9c493,#fff6dc 50%,#d9c493);
+  box-shadow:0 0 4px var(--lamp),0 0 12px var(--lamp-glow),inset 0 0 0 .5px rgba(255,255,255,.6);
+}
+.host[data-live="down"] .host__led{ background:radial-gradient(1.5px 2px at 50% 22%,#ffd9d6 60%,transparent),linear-gradient(90deg,#b8322e,#ff6f69 50%,#b8322e); box-shadow:0 0 6px rgba(224,82,77,.6); }
+
+/* the island: a slab of smoked glass with a ground edge, lit from the upper left */
+.island{
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.005) 45%,rgba(0,0,0,.2)),var(--grain),rgba(6,6,7,.82);
+  background-size:auto,160px 160px,auto;
+  backdrop-filter:blur(18px) saturate(1.3) brightness(.8);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3) brightness(.8);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 1px 1px rgba(0,0,0,.5),0 18px 40px -16px rgba(0,0,0,.85);
+}
+.island.is-open{ background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.2)),var(--grain),rgba(4,4,5,.92); background-size:auto,160px 160px,auto; }
+.island::before{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  padding:1px; border-radius:inherit;
+  background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.06));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+}
+.island a.is-current{ background:rgba(0,0,0,.28); box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06); }
+.island__home,.island a.island__open{ background:var(--sheen),rgba(255,255,255,.05); box-shadow:var(--edge-hi),var(--edge-lo); }
+.island__chip{ background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.15)),rgba(8,8,9,.92); box-shadow:var(--raised); }
+.island__chip:hover{ background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.12)),rgba(20,20,22,.94); }
+.island__progress{ box-shadow:inset 0 1px 2px rgba(0,0,0,.6); }
+
+/* weak machines: no grain, no saturate pass; the shading costs nothing and stays */
+html.lite .island,html.lite .island.is-open{ background-image:var(--sheen); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+/* asked for less see-through: a solid island, no rim */
+@media (prefers-reduced-transparency:reduce){
+  .island,.island.is-open{ background:#0e0e0e; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .island::before{ display:none; }
+}
+/* asked for more contrast: the flat parts back, with plain edges you can see */
+@media (prefers-contrast:more){
+  .island,.island.is-open,.island__chip{ background:#0a0a0a; }
+  .island::before{ display:none; }
+  :is(.host,.rack3d__ctl button,.tag,.island__home,.island a.island__open){ background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45); }
+  .host.is-active{ background:var(--ink); color:#000; box-shadow:none; }
+  .pill{ background:var(--ink); box-shadow:none; }
 }
