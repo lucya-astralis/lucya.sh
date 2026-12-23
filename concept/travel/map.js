@@ -653,15 +653,38 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
     cam.z = clamp(cam.z + dZ, -80, 80);
   }
 
-  // One finger sideways, or the mouse, turns the globe; up and down stays the page's scroll on
-  // touch (touch-action in concept.css). Two fingers turn and zoom it.
+  // A finger up or down is the page's scroll, and the browser's own (touch-action in
+  // concept.css). But a swipe that starts a little sideways it hands over whole, and then the
+  // page would stick: so of one finger only the way across turns the globe, and the way up or
+  // down scrolls the page from here, running on when let go. Two fingers turn and zoom.
+  const roll = { v: 0, rest: 0, raf: 0, ours: false, from: null };        // v in pixels a second
+  function scrollPage(dy) {
+    roll.rest += dy;
+    const whole = Math.trunc(roll.rest);
+    roll.rest -= whole;
+    if (whole) window.scrollBy({ top: whole, behavior: 'instant' });
+  }
+  function halt() { cancelAnimationFrame(roll.raf); roll.v = roll.rest = roll.raf = 0; }
+  function coast() {
+    let before = performance.now();
+    const step = (now) => {
+      const dt = clamp((now - before) / 1000, 0, 0.05), y = window.scrollY;
+      before = now;
+      scrollPage(roll.v * dt);
+      roll.v *= Math.exp(-dt * 2.1);
+      const stuck = Math.abs(roll.v * dt) > 2 && dt && window.scrollY === y;      // the page's end
+      if (Math.abs(roll.v) < 16 || stuck) halt(); else roll.raf = requestAnimationFrame(step);
+    };
+    roll.raf = requestAnimationFrame(step);
+  }
+  for (const type of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(type, halt, { capture: true, passive: true });
   const down = new Map();
   let dragged = false, lastMove = 0;
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button) return;
-    if (!down.size) dragged = false;
+    if (!down.size) { dragged = roll.ours = false; roll.from = [e.clientX, e.clientY]; }
     spin.lon = spin.z = 0;                 // a hand on it stops it
-    down.set(e.pointerId, spot(e));
+    down.set(e.pointerId, [...spot(e), e.clientY]);
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -680,16 +703,23 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
     canvas.style.cursor = 'grabbing';
     const spread = (pts) => (pts.length > 1 ? Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) : 0);
     const before = spread([...down.values()]);
-    down.set(e.pointerId, at);
+    down.set(e.pointerId, [...at, e.clientY]);
     const after = spread([...down.values()]);
     // the ground under the middle of the stage keeps up with the hand
     const per = 2 * cam.dist * Math.tan(FOV * DEG / 2) / H / UNIT / down.size;
-    const dx = (at[0] - was[0]) * per, dy = (at[1] - was[1]) * per / Math.sin(pitchOf(cam.dist));
+    const scrolls = e.pointerType === 'touch' && down.size < 2, up = was[2] - e.clientY;
+    const dx = (at[0] - was[0]) * per, dy = scrolls ? 0 : (at[1] - was[1]) * per / Math.sin(pitchOf(cam.dist));
     const y = cam.yaw * DEG * (1 - farOf(cam.dist));
     const dLon = -(Math.cos(y) * dx + Math.sin(y) * dy) / Math.max(0.35, cosAt(cam.z)), dZ = Math.sin(y) * dx - Math.cos(y) * dy;
     turn(dLon, dZ);
     const now = performance.now(), dt = clamp((now - lastMove) / 1000, 0.004, 0.1);
     lastMove = now;
+    // the browser takes a scroll of its own within the first pixels; past them this one is ours
+    if (scrolls && !roll.ours) roll.ours = Math.hypot(e.clientX - roll.from[0], e.clientY - roll.from[1]) > 24;
+    else if (scrolls) {
+      scrollPage(up);
+      roll.v += (clamp(up / dt, -4000, 4000) - roll.v) * 0.35;
+    } else roll.v = 0;
     if (down.size < 2 && !reduced) {
       spin.lon += (clamp(dLon / dt, -110, 110) - spin.lon) * 0.35;
       spin.z += (clamp(dZ / dt, -40, 40) - spin.z) * 0.35;
@@ -700,7 +730,8 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
   const release = (e) => {
     if (!down.delete(e.pointerId)) return;
     canvas.style.cursor = '';
-    if (performance.now() - lastMove > 80) spin.lon = spin.z = 0;      // held still before it was let go
+    if (performance.now() - lastMove > 80) spin.lon = spin.z = roll.v = 0;      // held still before it was let go
+    if (e.type === 'pointerup' && dragged && !down.size && Math.abs(roll.v) > 60) coast(); else halt();
     wake();
     if (e.type === 'pointercancel' || dragged || down.size) return;
     const h = hit(...spot(e));
