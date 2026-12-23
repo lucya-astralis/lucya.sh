@@ -4,6 +4,7 @@ import { initWeather, skyIcon } from '../js/weather.js?v=9bc22ac17a';
 import { initSpotify } from '../js/spotify.js?v=20261217-np3';
 import { initShelves } from '../js/shelves.js?v=20261217-case';
 import { shelves } from '../js/media-data.js?v=20261216-media';
+import { initTravel } from '../js/travel.js?v=87404a925b';
 import { createScrambler } from '../js/text-scramble.js';
 import { haptic, initHaptics } from '../js/haptics.js?v=c88ff05f68';
 import { buttons, concordia, friends } from './buttons.js?v=20261110-sc';
@@ -413,6 +414,7 @@ initSystems(statusFeed);
 initWeather();
 initSpotify(scrambleTo);
 initShelves(shelves, document.getElementById('shelfTabs'), document.getElementById('shelfPanels'));
+initTravel({ reduced: REDUCED, lite: !!window.LUCYA_LITE });
 
 // the manifest's first albums and artists beside the card; a click opens the whole sheet
 const peekFrom = (from, to, count, n) => {

@@ -37,6 +37,24 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   shelf with no items shows as "soon" until it has some.
 - `js/weather.js`: "I'm in" KPI card (where I am right now: local time and
   weather there), from `/weather.json`.
+- `js/travel-data.js` / `js/travel.js`: the travel section: the countries, Bundesländer,
+  prefectures and airports I have been to, and the index, counts and note made from them. A
+  new place is a line in the data and its flag as `images/flags/<ISO 3166 id>.svg`; the globe
+  already holds every region. The flags are public domain files from Wikimedia Commons, the
+  Bundesländer in their civil versions where there is one; Brandenburg's is drawn here, as Commons has it with
+  the arms only.
+- `concept/travel/`: its globe, loaded as the section comes near. `map.js` is a lacquered ball
+  in three.js (the intro's bundle) with the land as slabs, in a machined ring whose scale turns
+  with it: visited places stand up, and one pointed at or picked wears its flag. A drag turns it
+  and it runs on when let go; so do two fingers sideways on a trackpad; the plain wheel and a finger up or down stay the
+  page's. It draws
+  only while something moves, then with as many pixels as the machine manages in time (`quick`),
+  and once more in full when it rests (`sharp`). Its look is in the constants on top and in
+  "travel" in `concept.css`. `flat.js` is the same land as an SVG in Equal Earth, for Lite and
+  without WebGL 2 (`?travel=flat` shows it anywhere). `map.json` is Natural Earth's 1:10m land
+  (public domain), thinned by `node tools/travel/build.mjs <dir>`, which also bundles
+  `earcut.min.js`; it needs running again only for finer land or to cut up another country
+  (`SPLIT`).
 - `legal.html` / `legal.js` / `styles.css`: bilingual legal page, language
   selection and its base styles.
 - `concept/hero-planet.js`: the planet behind the hero, physically lit by @lucya/planet

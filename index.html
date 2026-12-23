@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=87ad656d5f" />
+<link rel="stylesheet" href="concept/concept.css?v=521f4ca672" />
 <script src="lite.js?v=4065cdbfe5"></script>
 <script src="intro/gate.js?v=cafe770008"></script>
 
@@ -97,6 +97,7 @@
       <a href="#spotify">Media</a>
       <a href="#work">Links</a>
       <a href="#buttons">Buttons</a>
+      <a href="#travel">Travel</a>
       <a href="#photos">Photos</a>
     </div>
     <button class="island__chip" type="button" data-island aria-expanded="false" aria-controls="islandLive" aria-label="Now playing" disabled><img id="islandCover" src="data:," alt="" /><span class="island__glyph" id="islandGlyph" aria-hidden="true"></span><span class="island__chiptext"><b><i id="islandChipTitle"></i></b><span><i id="islandChipArtist"></i></span></span><span class="island__wave"><i></i><i></i><i></i><i></i></span></button>
@@ -459,6 +460,28 @@
     </div>
   </section>
 
+  <!-- where I have been: the places are js/travel-data.js, the globe concept/travel/ -->
+  <section class="travel" id="travel">
+    <div class="travel__head">
+      <div class="travel__say rise">
+        <p class="tag">Travel log</p>
+        <h2>Places I've been.</h2>
+      </div>
+      <ul class="travel__count rise" id="atlasCount"></ul>
+    </div>
+    <div class="atlas rise" id="atlas">
+      <canvas aria-hidden="true"></canvas>
+      <div class="atlas__labels" aria-hidden="true"></div>
+      <div class="msort atlas__views" id="atlasViews" role="group" aria-label="What the globe shows"></div>
+      <div class="atlas__zoom" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="0.62" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="1.6" aria-label="Zoom out">−</button>
+      </div>
+      <p class="atlas__note" id="atlasNote" aria-live="polite"></p>
+    </div>
+    <div class="hosts travel__index rise" id="atlasIndex"></div>
+  </section>
+
   <section class="photos" id="photos">
     <div class="rise">
       <p class="tag">Exhibit</p>
@@ -502,7 +525,7 @@
   </div>
 </footer>
 
-<script type="module" src="concept/concept.js?v=a0784fb549"></script>
+<script type="module" src="concept/concept.js?v=c8f4ace7f7"></script>
 <script type="module" src="intro/loader.js?v=e25d886bc3"></script>
 </body>
 </html>

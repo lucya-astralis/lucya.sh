@@ -1088,6 +1088,87 @@ a.cta:hover i,:is(.house,.realm):hover .cta i{ transform:translate(2px,-2px); }
 .realm h3{ margin:auto 0 0; padding-top:18px; font-size:clamp(32px,4.4vw,64px); line-height:1.04; font-weight:500; letter-spacing:-.02em; }
 .realm p{ margin-top:12px; max-width:40ch; color:var(--dim); }
 
+/* ---- travel -------------------------------------------------------------- */
+/* The globe stands in a window let into the page: a dark well under glass, its lower edge
+   catching the lamp. What is worked by hand lies on the glass as keys. */
+.travel__head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:28px clamp(32px,6vw,110px); }
+.travel__count{ display:flex; flex-wrap:wrap; gap:16px clamp(22px,3vw,48px); margin:0; padding:0; list-style:none; }
+.travel__count li{ display:flex; flex-direction:column; gap:6px; }
+.travel__count b{ font-size:clamp(24px,2.6vw,38px); line-height:1.05; font-weight:500; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.travel__count small{ font-size:.55em; font-weight:400; letter-spacing:0; color:var(--dim); }
+.travel__count span{ font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+.atlas{
+  position:relative; height:clamp(460px,80vh,820px); margin-top:clamp(24px,4vh,44px);
+  border-radius:32px; overflow:hidden; isolation:isolate;
+  background:radial-gradient(90% 75% at 34% 12%,#1c1c21,#0d0d10 55%,#070708);
+}
+/* the glass and the well's edge, over everything but the keys */
+.atlas::after{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit;
+  background:linear-gradient(158deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 24%,transparent 24.3%);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.95),inset 0 22px 44px -18px rgba(0,0,0,.9),inset 0 0 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.8),inset 0 -1px 0 1px rgba(255,255,255,.09);
+}
+.atlas[hidden]{ display:none; }
+.atlas canvas,.atlas__flat{ position:absolute; inset:0; width:100%; height:100%; }
+.atlas canvas{ cursor:grab; touch-action:pan-y; opacity:0; transition:opacity 1.2s ease; -webkit-user-select:none; user-select:none; }
+.atlas.is-live canvas{ opacity:1; }
+.atlas.is-flat :is(canvas,.atlas__labels){ display:none; }
+.atlas__labels{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.atlas__label{
+  position:absolute; top:0; left:0;
+  display:flex; align-items:center; gap:6px;
+  padding:3px 9px; border-radius:7px;
+  background:linear-gradient(180deg,#2b2b2f,#17171a);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.5),0 0 0 .5px rgba(0,0,0,.9),0 3px 7px rgba(0,0,0,.6);
+  color:var(--ink); font-size:12px; line-height:1.35; white-space:nowrap; text-shadow:0 -1px 0 rgba(0,0,0,.7);
+  opacity:0; transition:opacity .25s ease;
+}
+.atlas__label.is-on{ opacity:1; }
+.atlas__label img,.flag{ flex:none; width:auto; height:10px; border-radius:1.5px; box-shadow:0 0 0 .5px rgba(255,255,255,.3); }
+.atlas__label.is-region{ font-size:11px; }
+.atlas__label.is-airport{ padding:2px 6px; font:500 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.06em; color:var(--lamp); }
+.atlas__label.is-active{ background:linear-gradient(180deg,#fff3d6,#dcc593); color:#000; text-shadow:none; }
+.atlas__label.is-tip{ color:var(--dim); }
+.atlas__views{ position:absolute; z-index:2; top:16px; left:16px; font-size:13px; }
+/* one rocker, pressed at either end */
+.atlas__zoom{ position:absolute; z-index:2; top:16px; right:16px; display:flex; border-radius:999px; box-shadow:0 0 0 3px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.07),0 8px 18px -6px #000; }
+.atlas__zoom button{
+  display:grid; place-items:center; width:44px; height:32px; padding:0; border:0; border-radius:999px 0 0 999px;
+  background:linear-gradient(180deg,#f1eee6,#c3beb1 92%,#a8a397); box-shadow:inset 0 1px 0 #fff,inset -1px 0 0 rgba(0,0,0,.22);
+  color:#1a1916; font:500 17px/1 "JetBrains Mono",monospace; text-shadow:0 1px 0 rgba(255,255,255,.6); cursor:pointer;
+}
+.atlas__zoom button + button{ border-radius:0 999px 999px 0; box-shadow:inset 0 1px 0 #fff,inset 1px 0 0 rgba(255,255,255,.5); }
+.atlas__zoom button:active{ background:linear-gradient(180deg,#a5a094,#cbc6b9); box-shadow:inset 0 2px 5px rgba(0,0,0,.45); }
+.atlas__zoom button:focus-visible{ z-index:1; }
+@media (pointer:coarse){ .atlas__views button{ padding:9px 13px; } .atlas__zoom button{ width:48px; height:42px; } }
+/* an engraved plate, screwed on at the foot of the window */
+.atlas__note{
+  position:absolute; z-index:2; left:16px; bottom:16px; max-width:calc(100% - 32px);
+  display:flex; flex-wrap:wrap; align-items:center; gap:3px 10px;
+  padding:10px 30px; border-radius:9px;
+  background:
+    radial-gradient(circle at 14px 50%,#5d594f 0 1px,#8f8a7d 1.4px 3px,rgba(0,0,0,.45) 3.4px,transparent 4.2px),
+    radial-gradient(circle at calc(100% - 14px) 50%,#5d594f 0 1px,#8f8a7d 1.4px 3px,rgba(0,0,0,.45) 3.4px,transparent 4.2px),
+    linear-gradient(172deg,#e4dfd4,#bdb7a9 55%,#cfcabe);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px #000,0 12px 24px -8px #000;
+  color:#191815; font-size:15px; line-height:1.4; text-shadow:0 1px 0 rgba(255,255,255,.45); pointer-events:none;
+}
+.atlas__note:empty{ display:none; }
+.atlas__note b{ font-weight:500; }
+.atlas__note span{ font-family:"Noto Sans JP",sans-serif; font-size:14px; color:#45423a; }
+.atlas__note em{ font:400 12px/1.5 "JetBrains Mono",monospace; color:#45423a; }
+.atlas__note .flag{ height:16px; }
+.travel__index{ margin-top:clamp(20px,3vh,32px); }
+/* the flat map (concept/travel/flat.js) */
+.atlas__flat path{ fill:#1d1d22; stroke:#000; stroke-width:1; vector-effect:non-scaling-stroke; }
+.atlas__flat .is-sea{ fill:#0a0b10; stroke:#2b2c35; }
+.atlas__flat .is-part{ fill:#34333b; }
+.atlas__flat .is-edge path{ fill:#6d675b; stroke:none; }
+.atlas__flat .is-visited{ fill:var(--champagne); stroke:#57524a; cursor:pointer; }
+.atlas__flat .is-visited.is-active{ fill:var(--lamp); }
+.atlas__flat .is-airport{ fill:#000; stroke:var(--lamp); stroke-width:2; vector-effect:non-scaling-stroke; cursor:pointer; }
+.atlas__flat .is-airport.is-active{ fill:var(--lamp); }
+
 .album{ margin-top:clamp(36px,6vh,64px); }
 .album[hidden]{ display:none; }
 .album__head{ display:flex; align-items:center; gap:12px; }
@@ -1288,6 +1369,16 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .house--flip img{ order:0; }
 }
 @media (max-width:560px){
+  .atlas{ height:min(128vw,76svh); min-height:400px; border-radius:26px; }
+  .atlas__views{ top:12px; left:12px; }
+  .atlas__views button{ padding-inline:10px; }
+  .atlas__zoom{ top:auto; right:14px; bottom:14px; }
+  .atlas__note{ left:12px; bottom:72px; max-width:calc(100% - 24px); }
+  .travel__count{ display:grid; grid-template-columns:repeat(2,auto); }
+  /* a phone would be all keys: each group is one line that scrolls sideways */
+  .travel__index .hosts__set{ flex-wrap:nowrap; margin-inline:calc(var(--gutter) * -1); padding:2px var(--gutter) 10px; overflow-x:auto; scrollbar-width:none; }
+  .travel__index .hosts__set::-webkit-scrollbar{ display:none; }
+  .travel__index .host{ flex:none; }
   /* the player and its earphones in the width there is */
   .player{ --w:min(250px,calc((100vw - 2 * var(--gutter)) * .5)); margin-right:calc(var(--w) * .92); }
   .hosts{ grid-template-columns:minmax(0,1fr); gap:6px; }
@@ -1360,7 +1451,7 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
     html.lite .hero__craft{ animation:sat-depth linear both; animation-timeline:scroll(root); animation-range:0 100lvh; }
     @keyframes sat-depth{ to{ transform:translate(var(--px), var(--py)) rotate(var(--pr)); } }
     /* the whole heading block moves as one: a lone h2 slides over the words around it */
-    :is(.fleet__lead,.inventory__head,.lid__text,.walls__say,.who__text,.spotify > .rise:first-child,.work > .rise:first-child,.photos > .rise:first-child){ animation:drift-up linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
+    :is(.fleet__lead,.inventory__head,.lid__text,.walls__say,.who__text,.spotify > .rise:first-child,.work > .rise:first-child,.photos > .rise:first-child,.travel__say){ animation:drift-up linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
     .photos{ overflow-x:clip; }
     .strip{ animation:slide-in linear both; animation-timeline:view(); animation-range:entry 0% cover 45%; }
     .strip.is-in{ animation:none; }
@@ -1467,4 +1558,6 @@ html.lite .island,html.lite .island.is-open{ background-image:var(--sheen); back
   :is(.host,.rack3d__ctl button,.tag,.island__home,.island a.island__open){ background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45); }
   .host.is-active{ background:var(--ink); color:#000; box-shadow:none; }
   .pill{ background:var(--ink); box-shadow:none; }
+  .atlas__note,.atlas__zoom button{ background:var(--ink); box-shadow:none; text-shadow:none; }
+  .atlas__label{ background:#000; box-shadow:0 0 0 1px var(--ink); }
 }
