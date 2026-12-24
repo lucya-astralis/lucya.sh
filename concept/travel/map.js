@@ -1,8 +1,10 @@
-/* The travel globe: a thing to turn by hand. A lacquered ball with the land as slabs on it,
-   held in a machined ring whose scale turns along with it. Where I have been stands up in pale
-   metal, the rest lies low and dark; a place pointed at or picked rises and puts its flag on,
-   and the airports are pins with their codes. The light is the page's, one lamp from the upper
-   left, and it stays with the viewer while the globe turns under it.
+/* The travel globe: a thing to turn by hand. A ball of dark, matt stone on the page's black,
+   with nothing round it, the land laid on it as thin plates. Where I have been is pale metal,
+   the rest low and dark; a place pointed at or picked rises and puts its flag on, and the
+   airports are small studs with their codes. The light is the page's, one lamp from the upper
+   left with a fine edge of light behind, and it stays with the viewer while the globe turns
+   under it. It is kept without sea blue or air on purpose: the planet with those is the hero's,
+   and that one is not the Earth.
 
    What counts as visited is js/travel-data.js, the land is map.json (land.js), and
    js/travel.js holds the index beside it and tells this file what to show. three.js is the
@@ -30,10 +32,9 @@ const LOW = 0.3, HIGH = 1, HOVER = 1.55, PICKED = 1.75;   // heights, in visited
 const DEEP = 9;                                       // how far the walls reach into the ball
 const NEAR = 9;                                       // how close the camera comes
 const NAMES = { DE: 68, JP: 95 };                     // closer than this the regions have names, not their country
-const RING = [1.075, 1.2];                            // the ring's inner and outer edge, in balls
 const HOME = { lon: 66, z: -50 };                     // the world's view: Europe on the left, Japan on the right
 const YAW = { europe: -6, germany: -8, japan: 16 };
-const COLORS = { sea: 0x0b1322, land: 0x3b3e4a, part: 0x62626e, visited: 0xcbc3b2, pin: 0xffdf9c, metal: 0xc6c1b5 };
+const COLORS = { sea: 0x0a0d14, land: 0x34353d, part: 0x51525d, visited: 0xd8d0c0 };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (k) => k * k * (3 - 2 * k);
@@ -41,7 +42,7 @@ const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 // 0 close over the ground, 1 when the globe is seen as a whole
 const farOf = (dist) => smooth(clamp(Math.log(dist / 120) / Math.log(330 / 120), 0, 1));
 const pitchOf = (dist) => (54 + 36 * farOf(dist)) * DEG;
-const liftAt = (dist) => 0.0135 * dist * clamp(1.15 - dist / 330, 0.42, 1);
+const liftAt = (dist) => 0.0085 * dist * clamp(1.15 - dist / 330, 0.42, 1);
 
 /* ---- shapes ---------------------------------------------------------------------------- */
 // the way out, east and south at a longitude and z (land.js)
@@ -51,7 +52,7 @@ function frameAt(lon, z) {
 }
 const cosAt = (z) => Math.cos(z * DEG);
 
-// flat triangles cut until none is longer than 2 degrees, or they would dive under the sea. An
+// flat triangles cut until none is longer than 3 degrees, or they would dive under the sea. An
 // edge is halved by its own length alone, so both its sides are cut alike and no gap opens.
 function bend(pts, tri) {
   const mids = new Map(), out = [], stack = [];
@@ -63,7 +64,7 @@ function bend(pts, tri) {
   while (stack.length) {
     const [a, b, c] = stack.pop();
     const [ab, bc, ca] = [long(a, b), long(b, c), long(c, a)], most = Math.max(ab, bc, ca);
-    if (most <= 2) { out.push(a, b, c); continue; }
+    if (most <= 3) { out.push(a, b, c); continue; }
     const [p, q, r] = most === ab ? [a, b, c] : most === bc ? [b, c, a] : [c, a, b];
     const key = p < q ? `${p},${q}` : `${q},${p}`;
     if (!mids.has(key)) { mids.set(key, pts.length); pts.push([(pts[p][0] + pts[q][0]) / 2, (pts[p][1] + pts[q][1]) / 2]); }
@@ -166,32 +167,6 @@ function ball(radius, w = 48, h = 24) {
   }
   return shape(pos, idx, nor);
 }
-// a profile [radius, height] turned round the z axis, each face flat across, as a lathe leaves it
-function turned(profile, n = 256) {
-  const pos = [], nor = [], idx = [];
-  for (let s = 0; s < profile.length - 1; s++) {
-    const [a, b] = [profile[s], profile[s + 1]];
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nr = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
-    for (let i = 0; i <= n; i++) {
-      const c = Math.cos(i / n * 2 * Math.PI), d = Math.sin(i / n * 2 * Math.PI), k = pos.length / 3;
-      for (const [r, z] of [a, b]) { pos.push(c * r, d * r, z); nor.push(c * nr, d * nr, nz); }
-      if (i < n) idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
-    }
-  }
-  return shape(pos, idx, nor);
-}
-// the ring's scale: a stroke every 2 degrees, longer at 10 and 30
-function scale(r, z) {
-  const pos = [], nor = [], idx = [];
-  for (let d = 0; d < 360; d += 2) {
-    const a = d * DEG, c = Math.cos(a), s = Math.sin(a), long = d % 30 === 0 ? 7 : d % 10 === 0 ? 4.6 : 2.6;
-    const w = d % 30 === 0 ? 0.34 : 0.17, k = pos.length / 3;
-    for (const [x, y] of [[r, -w], [r + long, -w], [r + long, w], [r, w]]) { pos.push(c * x - s * y, s * x + c * y, z); nor.push(0, 0, 1); }
-    idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
-  }
-  return shape(pos, idx, nor);
-}
-
 const within = (poly, x, z) => {
   let odd = false;
   for (const ring of poly) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -222,13 +197,26 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
   pmrem.dispose();
-  const lamp = new DirectionalLight(0xfff0d6, 2.5);
+  const lamp = new DirectionalLight(0xfff5e8, 2.5);
   lamp.castShadow = true;
-  lamp.shadow.mapSize.set(1536, 1536);
+  lamp.shadow.mapSize.set(1024, 1024);
   scene.add(lamp, lamp.target);
 
   /* ---- the ball ---- */
-  const sea = new Mesh(ball(R - 0.02, 128, 64), new MeshStandardMaterial({ color: COLORS.sea, roughness: 0.2, metalness: 0.25 }));
+  // the edge of light behind it, on the ball and on the tops of the plates alike
+  const edged = (plate) => (sh) => {
+    if (plate) sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aTop;\nvarying float vTop;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTop = aTop;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\n${plate ? 'varying float vTop;' : '#define vTop 1.0'}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+float edge = 1.0 - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
+totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step( 0.5, vTop );`);
+  };
+  const seaMaterial = new MeshStandardMaterial({ color: COLORS.sea, roughness: 0.78 });
+  seaMaterial.onBeforeCompile = edged(false);
+  const sea = new Mesh(ball(R - 0.04, 128, 64), seaMaterial);
   sea.receiveShadow = true;
   sea.renderOrder = 1;                 // after the land, which hides much of it
   const world = new Group();
@@ -245,7 +233,7 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
     };
     return m;
   };
-  world.add(new Mesh(graticule(), lineMaterial(0xaab4d8, 0.12)));
+  world.add(new Mesh(graticule(), lineMaterial(0xd8d4c8, 0.07)));
 
   // a place's middle on its flag; the parts of a country share one, since they share its flag
   for (const c of new Set(regions.map((r) => r.country))) {
@@ -256,8 +244,10 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
   const lows = [];
   function lay(list, color, line, opacity) {
     const g = new Group();
-    const body = new Mesh(slab(list), new MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.15 }));
-    body.receiveShadow = body.castShadow = true;
+    const material = new MeshStandardMaterial({ color, roughness: 0.82 });
+    material.onBeforeCompile = edged(true);
+    const body = new Mesh(slab(list), material);
+    body.receiveShadow = true;           // too low to throw one that shows
     g.add(body, new Mesh(rim(list), lineMaterial(line, opacity)));
     world.add(g);
     lows.push(g);
@@ -267,11 +257,11 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
   lay(low.filter((r) => r.id !== r.country), COLORS.part, 0x05060a, 0.6);
 
   const blank = new CanvasTexture(document.createElement('canvas'));
-  const rimPale = lineMaterial(0xfffaf0, 0.75);
+  const rimPale = lineMaterial(0xffffff, 0.6);
   const slabs = new Map();
   for (const r of regions.filter((x) => isVisited(x.id))) {
     const u = { uFlag: { value: blank }, uBox: { value: new Vector3() }, uSize: { value: new Vector3(1, 1, 0) }, uMix: { value: 0 } };
-    const mat = new MeshStandardMaterial({ color: COLORS.visited, roughness: 0.42, metalness: 0.35 });
+    const mat = new MeshStandardMaterial({ color: COLORS.visited, roughness: 0.36, metalness: 0.45 });
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = sh.vertexShader
@@ -291,19 +281,6 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
     const wait = Math.min(1.5, Math.hypot(r.at[0] - 11.6, r.at[1] + 48.1) ** 0.6 * 0.09);
     slabs.set(r.id, { r, g, u, h: reduced ? HIGH : LOW, mix: 0, flag: null, wait });
   }
-
-  /* ---- the ring ---- */
-  // It stays square to the viewer, like the bezel of an instrument; its scale turns with the
-  // globe, under a fixed mark at the top. Coming closer one goes through it.
-  const ring = new Group(), dial = new Group();
-  const [r0, r1] = RING.map((k) => k * R);
-  const metal = new MeshStandardMaterial({ color: COLORS.metal, metalness: 1, roughness: 0.32 });
-  const ringBody = new Mesh(turned([[r0, -5], [r0, 1.4], [r0 + 1.3, 2.6], [r1 - 1.6, 2.6], [r1, 1], [r1, -5]]), metal);
-  dial.add(new Mesh(scale(r0 + 2.4, 2.66), new MeshStandardMaterial({ color: 0x14130f, roughness: 0.8 })));
-  const mark = new Mesh(new CylinderGeometry(0.8, 0.8, 6.5, 20), new MeshBasicMaterial({ color: COLORS.pin, toneMapped: false }));
-  mark.position.set(0, r1 - 4.6, 2.5);
-  ring.add(ringBody, dial, mark);
-  scene.add(ring);
 
   /* ---- flags ---- */
   const flags = new Map();
@@ -362,13 +339,13 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
     return el;
   };
   const vec = (a) => new Vector3(a[0], a[1], a[2]);
-  const pins = airports.map((a, i) => {
+  const pins = airports.map((a) => {
     const f = frameAt(...place(a.at)), n = vec(f.n);
     const pin = new Mesh(pinGeo, pinMat), head = new Mesh(headGeo, headMat);
     pin.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(vec(f.e), n, vec(f.s)));
     pin.castShadow = head.castShadow = true;
     scene.add(pin, head);
-    return { id: a.id, a, n, pin, head, tall: 0.032 + (i % 2) * 0.012, el: label('is-airport', a.id), side: a.side };
+    return { id: a.id, a, n, pin, head, el: label('is-airport', a.id), side: a.side };
   });
   const names = [
     ...countries.map((c) => ({ id: c.id, n: vec(frameAt(...(c.at ? place(c.at) : regions.find((r) => r.id === c.id).at)).n), country: true, el: label('is-country', c.name, c.id) })),
@@ -445,8 +422,8 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
     quick = Math.min(quick, sharp);
     ratio = 0;
     camera.aspect = w / h;
-    // the ring just fits
-    worldDist = RING[1] * R / (Math.tan(FOV * DEG / 2) * Math.min(0.95, camera.aspect * 0.96)) - R;
+    // the ball just fits, with its shine and the names at its edge
+    worldDist = R / (Math.sin(Math.atan(Math.tan(FOV * DEG / 2) * Math.min(0.9, camera.aspect * 0.93)))) - R;
     if (!risen) Object.assign(cam, HOME, { dist: worldDist, yaw: 0 });     // the whole globe, until it is in view
     else if (shown) { flight = null; Object.assign(cam, target()); } else cam.dist = Math.min(cam.dist, worldDist);
     for (const l of [...pins, ...names]) l.size = null;
@@ -530,7 +507,7 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
       p.at = project(p.n, p.up);
       p.el.classList.toggle('is-active', p.id === picked);
       const left = p.side === 'l';
-      set(p, [p.at[0] + (left ? -9 : 9), p.at[1], p.at[2]], left ? -1 : 0, -0.5, cam.dist < 210 || p.id === picked, p.id === picked);
+      set(p, [p.at[0] + (left ? -8 : 8), p.at[1], p.at[2]], left ? -1 : 0, -0.5, cam.dist < 210 || p.id === picked, p.id === picked);
     }
     for (const l of names) {
       if (l.id === pointed || l.id === picked) continue;
@@ -544,7 +521,7 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
   function draw() {
     const lift = liftAt(cam.dist), far = farOf(cam.dist);
     aim(cam, lean.x);
-    scene.environmentIntensity = 0.16 + 0.26 * far;     // up close the room's lights would lie on the sea as glare
+    scene.environmentIntensity = 0.2 + 0.14 * far;
     uWide.value = 2 * cam.dist * Math.tan(FOV * DEG / 2) / H * 1.2;
     for (const g of lows) g.scale.setScalar(1 + LOW * lift / R);
     for (const s of slabs.values()) s.g.scale.setScalar(1 + s.h * lift / R);
@@ -565,19 +542,13 @@ export async function startMap(stage, { visited, countries, airports, nameOf, fl
     lamp.shadow.normalBias = cam.dist * 0.0006;
     scene.environmentRotation.setFromQuaternion(camera.quaternion);
 
-    ring.visible = far > 0.02;
-    if (ring.visible) {
-      ring.quaternion.copy(camera.quaternion);
-      ring.scale.setScalar(1 + (1 - far) * 2.2);
-      dial.rotation.z = cam.lon * DEG;
-    }
     for (const p of pins) {
-      const base = (slabs.get(p.a.in)?.h ?? LOW) * lift, hot = p.id === picked ? 1.5 : 1;
-      const tall = cam.dist * p.tall * hot * (1 - 0.35 * far), wide = cam.dist * 0.0011;
+      const base = (slabs.get(p.a.in)?.h ?? LOW) * lift, hot = p.id === picked ? 1.6 : 1;
+      const tall = cam.dist * 0.006 * hot, wide = cam.dist * 0.0011;
       p.up = base + tall;
       p.pin.scale.set(wide, tall, wide);
       p.pin.position.copy(p.n).multiplyScalar(R + base + tall / 2);
-      p.head.scale.setScalar(cam.dist * 0.0036 * hot * (1 - 0.3 * far));
+      p.head.scale.setScalar(cam.dist * 0.0034 * hot * (1 - 0.3 * far));
       p.head.position.copy(p.n).multiplyScalar(R + p.up);
     }
     renderer.render(scene, camera);

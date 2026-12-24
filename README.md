@@ -43,9 +43,10 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
   already holds every region. The flags are public domain files from Wikimedia Commons, the
   Bundesländer in their civil versions where there is one; Brandenburg's is drawn here, as Commons has it with
   the arms only.
-- `concept/travel/`: its globe, loaded as the section comes near. `map.js` is a lacquered ball
-  in three.js (the intro's bundle) with the land as slabs, in a machined ring whose scale turns
-  with it: visited places stand up, and one pointed at or picked wears its flag. A drag turns it
+- `concept/travel/`: its globe, loaded as the section comes near. `map.js` is a dark matt ball
+  in three.js (the intro's bundle) with the land as low slabs, free on the page's black; no blue
+  and no air round it, those are the hero planet's, which is another one. Visited places stand
+  up in pale metal, and one pointed at or picked wears its flag. A drag turns it
   and it runs on when let go; so do two fingers sideways on a trackpad; the plain wheel and a finger up or down stay the
   page's. It draws
   only while something moves, then with as many pixels as the machine manages in time (`quick`),
