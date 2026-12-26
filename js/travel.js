@@ -1,7 +1,7 @@
 // The travel section: how many of what, the index of every place, the views, and what is
 // said about the one picked. The map itself (concept/travel/) loads when the section comes
 // near: a globe, or flat on a Lite device and without WebGL 2.
-import { airports, countries, regions } from './travel-data.js?v=34aba57d36';
+import { airports, countries, regions } from './travel-data.js?v=8d941b5b44';
 
 const flagOf = (id) => `images/flags/${id}.svg`;
 const VIEWS = [['world', 'World'], ['europe', 'Europe'], ['germany', 'Germany'], ['japan', 'Japan']];
@@ -133,7 +133,7 @@ export function initTravel({ reduced = false, lite = false } = {}) {
     onPick: pick,
     onHover: (id) => { for (const [key, b] of keys) b.classList.toggle('is-hover', key === id); },
   };
-  const flat = () => import('../concept/travel/flat.js?v=64c230e672').then(({ startFlat }) => startFlat(stage, options));
+  const flat = () => import('../concept/travel/flat.js?v=884ca2f93f').then(({ startFlat }) => startFlat(stage, options));
   // ?travel=flat shows the flat one anywhere
   const plain = lite || new URLSearchParams(location.search).get('travel') === 'flat';
   const start = async () => {
@@ -141,7 +141,7 @@ export function initTravel({ reduced = false, lite = false } = {}) {
     try { gl2 = !plain && !!document.createElement('canvas').getContext('webgl2'); } catch { /* none */ }
     try {
       map = await (gl2
-        ? import('../concept/travel/map.js?v=325627feb3').then(({ startMap }) => startMap(stage, options)).catch((err) => {
+        ? import('../concept/travel/map.js?v=3928ad978f').then(({ startMap }) => startMap(stage, options)).catch((err) => {
           console.warn('[travel] the flat map instead:', err);
           return flat();
         })

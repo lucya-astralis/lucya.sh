@@ -1,5 +1,5 @@
-import { pad2, escHtml } from './utils.js';
-import { songs, albums, artists } from './music-data.js?v=20261102-library';
+import { pad2, escHtml } from './utils.js?v=1352577186';
+import { songs, albums, artists } from './music-data.js?v=498582edb4';
 
 export function initSpotify(scrambleTo) {
   // ---------- SPOTIFY TOP SONGS ROTATION -------------------------

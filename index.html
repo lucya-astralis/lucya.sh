@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=cd5afc9a1c" />
+<link rel="stylesheet" href="concept/concept.css?v=f7244c8d97" />
 <script src="lite.js?v=4065cdbfe5"></script>
 <script src="intro/gate.js?v=cafe770008"></script>
 
@@ -125,8 +125,8 @@
   <header class="hero" id="hero">
     <canvas class="hero__planet" id="heroPlanet" aria-hidden="true"></canvas>
     <!-- after the planet: they come in when it rises (concept.css), built by tools/satellites -->
-    <span class="hero__sat hero__sat--relay" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-relay.webp?v=fab74fa5c1" alt="" width="760" height="229" decoding="async" /><span class="hero__glint"><img src="concept/sat-relay-glint.webp?v=86afea58cd" alt="" width="760" height="229" decoding="async" fetchpriority="low" /></span></span></span>
-    <span class="hero__sat hero__sat--observer" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-observer.webp?v=8d72773280" alt="" width="560" height="296" decoding="async" /><span class="hero__glint"><img src="concept/sat-observer-glint.webp?v=a788139b0e" alt="" width="560" height="296" decoding="async" fetchpriority="low" /></span></span></span>
+    <span class="hero__sat hero__sat--relay" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-relay.webp?v=2878384b11" alt="" width="760" height="229" decoding="async" /><span class="hero__glint"><img src="concept/sat-relay-glint.webp?v=0ed095d1b6" alt="" width="760" height="229" decoding="async" fetchpriority="low" /></span></span></span>
+    <span class="hero__sat hero__sat--observer" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-observer.webp?v=fd843a7555" alt="" width="560" height="296" decoding="async" /><span class="hero__glint"><img src="concept/sat-observer-glint.webp?v=cde2b80b7f" alt="" width="560" height="296" decoding="async" fetchpriority="low" /></span></span></span>
     <h1 class="hero__word"><span class="sr">lucya</span></h1>
     <div class="hero__foot">
       <p class="hero__lede">Building homelabs, reviving retro hardware, and running more servers than one bedroom should hold.</p>
@@ -184,6 +184,12 @@
         <span>Services OK</span>
         <b id="fleetSvc">- / -</b>
         <div class="meter"><i id="fleetSvcBar"></i></div>
+      </div>
+      <!-- js/uptime.js shows it once there is a history -->
+      <div class="fleet__stat days" id="fleetDays" hidden>
+        <span>Last 30 days</span>
+        <b>-</b>
+        <div class="days__bars" role="img" aria-label="Hosts up over the last 30 days"></div>
       </div>
     </div>
 
@@ -501,7 +507,7 @@
 
 <footer class="foot street" id="footer">
   <div class="street__scene" aria-hidden="true">
-    <img class="street__still" data-src="concept/street/still.webp?v=e28cb32086" alt="" width="2400" height="1350" decoding="async" />
+    <img class="street__still" data-src="concept/street/still.webp?v=0d1cfe1c13" alt="" width="2400" height="1350" decoding="async" />
     <canvas class="street__stage"></canvas>
   </div>
   <div class="foot__body rise">
@@ -525,7 +531,7 @@
   </div>
 </footer>
 
-<script type="module" src="concept/concept.js?v=87a59b2537"></script>
-<script type="module" src="intro/loader.js?v=e25d886bc3"></script>
+<script type="module" src="concept/concept.js?v=b4a4b55e09"></script>
+<script type="module" src="intro/loader.js?v=7d850a7518"></script>
 </body>
 </html>

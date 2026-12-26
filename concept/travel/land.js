@@ -4,7 +4,7 @@
 export const place = ([lon, lat]) => [lon, -lat];
 
 export async function loadLand() {
-  const r = await fetch(new URL('map.json?v=6220e36d2a', import.meta.url));
+  const r = await fetch(new URL('map.json?v=478553dcb3', import.meta.url));
   if (!r.ok) throw new Error(`map.json: http ${r.status}`);
   const { q, regions } = await r.json();
   for (const region of regions) {

@@ -34,9 +34,11 @@ const LINKS = [
   ['steam', 'https://steamcommunity.com/id/lucya_systems/'],
 ];
 
+// the card's own line: the page dropped it from data.json, so it cannot come from there
+const UP_SINCE = '2007-08-26';
+
 const FALLBACK = {
   kpis: [
-    { key: 'uptime', since: '2007-08-26' },
     { key: 'services', value: '15 / 15' },
     { key: 'domains', value: '21' },
   ],
@@ -167,7 +169,7 @@ function card(data, color) {
   info.push(c(MAG, 'lucya', true) + c(DIM, '@') + c(CY, 'lucya.sh', true) + c(DIM, '  ルシア'));
   info.push(c(DIM, '─'.repeat(30)));
   row('ROLE', 'Sysadmin · Bavaria, DE');
-  if (kpi.uptime) row('UPTIME', `${yearsMonthsSince(kpi.uptime.since, now)} (since ${kpi.uptime.since})`);
+  row('UPTIME', yearsMonthsSince(UP_SINCE, now));
   for (const s of data.spec || []) row(s.k, s.v);
   if (kpi.services) row('WEBSERVICES', `${kpi.services.value} self-hosted`, OK);
   if (kpi.domains) row('DOMAINS', `${kpi.domains.value} registered`);

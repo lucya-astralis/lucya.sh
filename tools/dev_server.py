@@ -7,6 +7,7 @@ refuses connections on a cold load, when the page asks for dozens of files at on
 tools/status.test.json, stamped with the current time so the page reads it as live.
 /nowplaying.json is written by the Spotify puller; here it plays the tracks of
 tools/nowplaying.test.json in turn, TRACK_S each, so the island shows a track change.
+/uptime.json, from server/uptime.py, is 30 made-up days.
 /weather.json, from server/weather.py, comes from tools/weather.test.json. Set
 NOWPLAYING_OFF=1 to see the island without music, with the time and weather.
 TEST_DATE=2027-01-02 moves the clock to that day at the current time of day: the
@@ -16,7 +17,7 @@ import json
 import os
 import sys
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -72,7 +73,15 @@ def nowplaying_feed():
     return feed
 
 
-FEEDS = {"/status.json": stamped(STATUS), "/weather.json": stamped(WEATHER), "/nowplaying.json": nowplaying_feed}
+def uptime_feed():
+    now = clock()
+    ups = {4: 0.9721, 11: 0.8812, 12: 0.9973}
+    days = [{"d": datetime.fromtimestamp(now - i * 86400, timezone.utc).date().isoformat(),
+             "up": ups.get(i, 1), "n": 1440} for i in range(26, -1, -1)]
+    return {"ts": int(now), "days": days}
+
+
+FEEDS = {"/uptime.json": uptime_feed, "/status.json": stamped(STATUS), "/weather.json": stamped(WEATHER), "/nowplaying.json": nowplaying_feed}
 
 
 class Server(ThreadingHTTPServer):

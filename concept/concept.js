@@ -1,14 +1,15 @@
-import { rackData } from '../js/systems-data.js?v=6064f53d5d';
-import { initSystems } from '../js/systems.js?v=d2c408a419';
-import { initWeather, skyIcon } from '../js/weather.js?v=9bc22ac17a';
-import { initSpotify } from '../js/spotify.js?v=20261217-np3';
-import { initShelves } from '../js/shelves.js?v=20261217-case';
-import { shelves } from '../js/media-data.js?v=20261216-media';
-import { initTravel } from '../js/travel.js?v=4d4800efb7';
-import { createScrambler } from '../js/text-scramble.js';
-import { haptic, initHaptics } from '../js/haptics.js?v=c88ff05f68';
-import { buttons, concordia, friends } from './buttons.js?v=20261110-sc';
-import { seasons } from './seasons.js';
+import { rackData } from '../js/systems-data.js?v=46fda98897';
+import { initSystems } from '../js/systems.js?v=6480f44896';
+import { initWeather, skyIcon } from '../js/weather.js?v=59e7d72afd';
+import { initSpotify } from '../js/spotify.js?v=f162bbc214';
+import { initShelves } from '../js/shelves.js?v=599e53bbb5';
+import { shelves } from '../js/media-data.js?v=5f25edfa10';
+import { initTravel } from '../js/travel.js?v=043f4c8c84';
+import { initUptime } from '../js/uptime.js?v=dc31cf5a3b';
+import { createScrambler } from '../js/text-scramble.js?v=6727611876';
+import { haptic, initHaptics } from '../js/haptics.js?v=30542443b5';
+import { buttons, concordia, friends } from './buttons.js?v=1e354f34b1';
+import { seasons } from './seasons.js?v=1977b584f1';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
@@ -31,7 +32,7 @@ logo.className = 'deck__logo';
 deck.append(logo);
 for (const [name, x, y, width, rotation] of STICKERS) {
   const img = new Image();
-  img.src = `tools/laptop/stickers/${name}.png`;
+  img.src = `concept/stickers/${name}.webp`;
   img.alt = '';
   img.loading = 'lazy';
   img.style.cssText = `left:${x / 2.73}%;top:${y / 2.092}%;width:${width / 2.73}%;--r:${rotation}deg`;
@@ -149,7 +150,7 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
     started = true;
     near.disconnect();
     ahead.disconnect();
-    import('./rack/rack3d.js?v=e37814c1d5')
+    import('./rack/rack3d.js?v=36440bc8d0')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
         rack3d = rack;
@@ -415,6 +416,7 @@ initWeather();
 initSpotify(scrambleTo);
 initShelves(shelves, document.getElementById('shelfTabs'), document.getElementById('shelfPanels'));
 initTravel({ reduced: REDUCED, lite: !!window.LUCYA_LITE });
+initUptime();
 
 // the manifest's first albums and artists beside the card; a click opens the whole sheet
 const peekFrom = (from, to, count, n) => {
@@ -689,7 +691,7 @@ navLinks.forEach((_, section) => spy.observe(section));
 // ---- start-up: picks up from the intro's last frame ------------------------
 // Loads behind the intro, near 800 KB of maps, so it is ready when the boot lifts;
 // it stays out of sight and draws nothing until show().
-const planet = import('./hero-planet.js?v=47129d43f4')
+const planet = import('./hero-planet.js?v=4b07e74ee5')
   .then(({ startPlanet }) => startPlanet($('hero'), $('heroPlanet'), REDUCED))
   .catch((err) => {
     console.warn('[planet] standing in the render:', err);
@@ -702,7 +704,7 @@ if (street) {
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
-    import('./street/street.js?v=f37c9b9e21')
+    import('./street/street.js?v=8d81455923')
       .then(({ startStreet }) => startStreet(street, { reduced: REDUCED, lite: !!window.LUCYA_LITE }))
       .catch((err) => console.warn('[street] keeping the sky:', err));
   }, { rootMargin: '200% 0px' });

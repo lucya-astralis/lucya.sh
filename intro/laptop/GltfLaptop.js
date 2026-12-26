@@ -1,13 +1,13 @@
 import {
   AdditiveBlending, Box3, CanvasTexture, GLTFLoader, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3,
-} from '../vendor/three.bundle.min.js?v=3500c89a37';
-import { Laptop } from './Laptop.js?v=a643bb913d';
+} from '../vendor/three.bundle.min.js?v=e30641a573';
+import { Laptop } from './Laptop.js?v=af84710778';
 
 // Separate .gltf + .bin + .webp on purpose: a .glb's embedded images go through
 // blob: URLs, which the site's CSP refuses.
 // The version belongs to the model: bump it whenever the .gltf is exported again, or a returning
 // visitor keeps the old one. The lid textures carry their own hash inside the .gltf (export_gltf.py).
-const MODEL_URL = 'intro/laptop/cf-qv9/cf-qv9.gltf?v=20261201-isar2';
+const MODEL_URL = 'intro/laptop/cf-qv9/cf-qv9.gltf?v=2da17e2fac';
 const METRES_TO_CM = 100;
 const GRAIN_STRENGTH = 0.35;
 const LED_GREEN = 0x4dff7c;
