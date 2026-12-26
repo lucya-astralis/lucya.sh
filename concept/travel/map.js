@@ -20,9 +20,9 @@ import {
   Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   NeutralToneMapping, PMREMGenerator, PerspectiveCamera, RoomEnvironment, SRGBColorSpace, Scene,
   Vector3, WebGLRenderer,
-} from '../../intro/vendor/three.bundle.min.js?v=3500c89a37';
-import earcut from './earcut.min.js?v=dcd3425844';
-import { boxOf, loadLand, place, placePoints, viewPoints } from './land.js?v=eb2b04d1a6';
+} from '../../intro/vendor/three.bundle.min.js?v=e30641a573';
+import earcut from './earcut.min.js?v=c94a82aba1';
+import { boxOf, loadLand, place, placePoints, viewPoints } from './land.js?v=5585834b7e';
 
 const DEG = Math.PI / 180;
 const R = 100;                                        // the ball

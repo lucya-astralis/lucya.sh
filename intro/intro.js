@@ -1,11 +1,11 @@
-import * as THREE from './vendor/three.bundle.min.js?v=3500c89a37';
-import { gsap, ScrollTrigger } from './vendor/gsap.bundle.min.js';
-import { createProceduralLaptop } from './laptop/ProceduralLaptop.js?v=757b479dc2';
-import { createGltfLaptop } from './laptop/GltfLaptop.js?v=c27f715be5';
-import { TIMELINE } from './intro.timeline.js?v=20261031-leds2';
-import { curve } from './curve.js?v=20261031-leds2';
+import * as THREE from './vendor/three.bundle.min.js?v=e30641a573';
+import { gsap, ScrollTrigger } from './vendor/gsap.bundle.min.js?v=00b87fa926';
+import { createProceduralLaptop } from './laptop/ProceduralLaptop.js?v=c9c9d9da2c';
+import { createGltfLaptop } from './laptop/GltfLaptop.js?v=130d78cf23';
+import { TIMELINE } from './intro.timeline.js?v=4516164492';
+import { curve } from './curve.js?v=23e852bd34';
 
-const SCREEN_URL = 'intro/boot-screen.webp?v=20261031-leds2';
+const SCREEN_URL = 'intro/boot-screen.webp?v=e278a1414d';
 const FADE_MS = 1000;  // the fade in intro.css
 const SETTLE_MS = 250; // the wheel has to rest this long before the page takes it
 const SETTLE_CAP_MS = 1000; // the logo flies in at 1.35 s, the page moves by then at the latest

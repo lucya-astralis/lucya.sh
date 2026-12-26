@@ -2,7 +2,7 @@
    Equal Earth (Šavrič, Patterson and Jenny, 2018), each visited place drawn twice, the lower
    copy its edge. Up close the middle meridian goes to the place looked at, or Japan, far out
    on the right, would lie slanted. It answers to the same calls as map.js. */
-import { boxOf, loadLand, place, placePoints, viewPoints } from './land.js?v=eb2b04d1a6';
+import { boxOf, loadLand, place, placePoints, viewPoints } from './land.js?v=5585834b7e';
 
 const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, DEG = Math.PI / 180;
 function project(lon, z) {

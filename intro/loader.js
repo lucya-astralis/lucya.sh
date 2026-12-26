@@ -1,12 +1,11 @@
 /* Pulls the laptop intro in when gate.js decided it runs. three.js and GSAP are
    behind the dynamic import, so nothing heavy loads otherwise. */
-const VERSION = '?v=20261209-skip';
 
 if (window.LUCYA_INTRO) {
   window.LUCYA_INTRO_LOADING = true;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'intro/intro.css' + VERSION;
+  css.href = 'intro/intro.css?v=01261c3ba9';
   const cover = document.createElement('div');
   cover.className = 'lintro lintro--cover';
 
@@ -56,7 +55,7 @@ if (window.LUCYA_INTRO) {
     label.textContent = `Loading ${Math.round(shown * 100)}%`;
   };
 
-  import('./intro.js?v=14d34af528')   // (written out, so projects/planet's vendor script can keep it in step)
+  import('./intro.js?v=4d83bfef98')   // (written out, so projects/planet's vendor script can keep it in step)
     .then(({ runIntro }) => runIntro(cover, { skip, leave, load, report }))
     .catch((err) => {
       console.warn('laptop intro skipped:', err);

@@ -22,10 +22,10 @@ import {
   AdditiveBlending, AgXToneMapping, Box3, CanvasTexture, Color, DirectionalLight, Float32BufferAttribute, GLTFLoader, Matrix4,
   Mesh, MeshBasicMaterial, PMREMGenerator, PerspectiveCamera, PlaneGeometry, RoomEnvironment, SRGBColorSpace, Scene,
   Vector3, WebGLRenderer,
-} from '../../intro/vendor/three.bundle.min.js?v=3500c89a37';
+} from '../../intro/vendor/three.bundle.min.js?v=e30641a573';
 
 // the version belongs to the model: export_web.py prints it after every export
-const MODEL_URL = new URL('stack.gltf?v=3c08062496', import.meta.url).href;
+const MODEL_URL = new URL('stack.gltf?v=5ef3364e54', import.meta.url).href;
 const DEG = Math.PI / 180;
 const ENV = 0.54;   // how strongly the room's reflection shows
 // how far up the room's light goes once it is in: the key, the fill and the reflections
@@ -205,11 +205,11 @@ const INTROS = {
 };
 
 // The Acer on the upper table is chimera's console, on the end of the VGA cable from the
-// Supermicro: SUBSTRAT's screen for it (substrat.png beside this file, 1280 x 1024 as its
+// Supermicro: SUBSTRAT's screen for it (substrat.webp beside this file, 1280 x 1024 as its
 // panel is; substrat.html is the same screen as a page of its own, moving).
 const CONSOLE = {
   node: 'al1716',
-  image: new URL('substrat.png?v=8ef7e6a401', import.meta.url).href,
+  image: new URL('substrat.webp?v=22838efd88', import.meta.url).href,
   size: [1280, 1024],               // the panel's 5:4
   glow: 1.1,
 };
@@ -292,17 +292,17 @@ const MAC = { fill: 'rgba(40,42,54,.97)', head: '#21222c', ink: '#f8f8f2' };
 const LAPTOP = { hinge: 112, pitch: 21, margin: 1.08, sway: 0.7 };
 const ASIDE = {
   'cf-qv9': { ...LAPTOP, open: letsnote },
-  a2141: { ...LAPTOP, open: model('a2141.gltf?v=bf8e5469da', macScreen(MAC)) },
-  a1534: { ...LAPTOP, open: model('a1534.gltf?v=3c67e81ec2',
+  a2141: { ...LAPTOP, open: model('a2141.gltf?v=5ec397a5f1', macScreen(MAC)) },
+  a1534: { ...LAPTOP, open: model('a1534.gltf?v=8fb136fa16',
     macScreen({ fill: 'rgba(40,44,52,.97)', head: '#21252b', ink: '#ffffff' }), 2.797) },
-  a1502: { ...LAPTOP, open: model('a1502.gltf?v=1c7135a625', plasmaScreen) },
-  elitebook2570p: { ...LAPTOP, hinge: 116, open: model('elitebook2570p.gltf?v=931cc643d9', plasmaScreen) },
-  yogabook: { ...LAPTOP, hinge: 116, open: model('yogabook.gltf?v=04851fc2a1', windowsScreen) },
-  surfacepro7: { pitch: 18, margin: 1.1, sway: 0.7, open: model('surfacepro7.gltf?v=60ae9efb1c', windowsScreen) },
-  a1311: { pitch: 9, margin: 1.12, sway: 0.6, open: model('a1311.gltf?v=de76c56864',
+  a1502: { ...LAPTOP, open: model('a1502.gltf?v=e5497ec98d', plasmaScreen) },
+  elitebook2570p: { ...LAPTOP, hinge: 116, open: model('elitebook2570p.gltf?v=db52b605b7', plasmaScreen) },
+  yogabook: { ...LAPTOP, hinge: 116, open: model('yogabook.gltf?v=985b2a5843', windowsScreen) },
+  surfacepro7: { pitch: 18, margin: 1.1, sway: 0.7, open: model('surfacepro7.gltf?v=5f25bb49c2', windowsScreen) },
+  a1311: { pitch: 9, margin: 1.12, sway: 0.6, open: model('a1311.gltf?v=ddd97e93a8',
     macScreen({ fill: 'rgba(30,30,30,.97)', head: '#2b2b2b', ink: '#f2f2f2' })) },
 };
-const LAPTOP_URL = '../../intro/laptop/GltfLaptop.js?v=0ba2b4176a';
+const LAPTOP_URL = '../../intro/laptop/GltfLaptop.js?v=130d78cf23';
 const SWAP = 280;   // ms the stage takes to dim before it changes what it shows
 
 const ease = {

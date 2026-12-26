@@ -17,7 +17,7 @@ import {
   AdditiveBlending, AgXToneMapping, BufferGeometry, CanvasTexture, Color, DirectionalLight,
   Float32BufferAttribute, GLTFLoader, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PerspectiveCamera, PlaneGeometry, SRGBColorSpace, Scene, SpotLight, Vector3, WebGLRenderer,
-} from '../../intro/vendor/three.bundle.min.js?v=3500c89a37';
+} from '../../intro/vendor/three.bundle.min.js?v=e30641a573';
 
 const asset = (path) => new URL(path, import.meta.url).href;
 const DEG = Math.PI / 180;
@@ -340,8 +340,8 @@ export function startStreet(foot, { reduced = false, lite = false } = {}) {
 
   // load: the pole, then its lines
   Promise.all([
-    fetch(asset('mast.lines.json?v=4ec1255853')).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    new GLTFLoader().loadAsync(asset('mast.gltf?v=acf90613c9')),
+    fetch(asset('mast.lines.json?v=7cee7a006d')).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    new GLTFLoader().loadAsync(asset('mast.gltf?v=3c6b560f80')),
   ]).then(([spec, gltf]) => {
     base.pos.copy(v3(spec.camera.pos));
     base.target.copy(v3(spec.camera.target));

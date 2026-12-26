@@ -1,5 +1,5 @@
-import { escHtml } from './utils.js';
-import { neofetchData, rackData } from './systems-data.js?v=6064f53d5d';
+import { escHtml } from './utils.js?v=1352577186';
+import { neofetchData, rackData } from './systems-data.js?v=46fda98897';
 
 export function initSystems(statusFeed) {
   // ---------- THE MACHINES : one index, one terminal ------------

@@ -1,4 +1,4 @@
-import { Group, Vector3 } from '../vendor/three.bundle.min.js?v=3500c89a37';
+import { Group, Vector3 } from '../vendor/three.bundle.min.js?v=e30641a573';
 
 /* The contract between the intro and any laptop model. intro.js only ever
    touches what is defined here, so a glTF can replace the placeholder by

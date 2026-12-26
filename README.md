@@ -11,6 +11,16 @@ python3 -m http.server 8000
 Open `http://localhost:8000`. Use an HTTP server: the main page uses native
 JavaScript modules, which browsers do not load reliably from `file://` URLs.
 
+## Before a commit
+
+```sh
+npm run stamp   # sets every ?v= to its file's hash
+npm run check   # versions, links, and the test of worker/ (CI runs the same)
+```
+
+Files under a `?v=` are cached for a year, so one that changes without `npm run stamp` stays old
+for everyone who has been here before. Both run on Node 24 alone, without `npm install`.
+
 ## Code map
 
 - `lite.js`: synchronous, pre-paint device detection and saved Lite preference.
@@ -102,12 +112,15 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
 - `data.json`: profile, KPI, ticker, and specification content.
 - `worker/`: Cloudflare Worker serving the terminal card for curl clients.
 - `server/`: server-side pullers that write JSON into the web root.
-- `tools/`: asset generation scripts.
+- `tools/`: asset generation scripts, and `stamp.mjs` / `links.mjs` (above). `npm run images`
+  (`webp.mjs`) makes `concept/stickers/` and the rack's WebP textures; run it, then
+  `npm run stamp`, after forma's `npm run vendor`. Nothing in here is needed on the server.
 - The rack's hardware and the machines off the rack are modelled in forma
   (`projects/ls/forma`, a repository of its own; it was `tools/rack/` here): one Blender
   script per machine, to the makers' own drawings. Its `npm run vendor` copies the exports
   into `concept/rack/` (`stack.gltf` + `.bin` with `stack.ports.json`, and a model per
-  machine off the rack), byte for byte; they are committed here and served as they are.
+  machine off the rack). They are committed here and served as they are, except the stack's
+  textures, which `npm run images` turns into WebP.
   How to build and export a model is in forma's README.
 - `concept/rack/rack3d.js`: the stack in 3D in place of the rack photo in #inventory. It
   loads when the section comes near and opens in the dark, close on the switch: its power
