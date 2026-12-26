@@ -624,11 +624,27 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
     cam.z = clamp(cam.z + dZ, -80, 80);
   }
 
-  // A finger up or down is the page's scroll, and the browser's own (touch-action in
-  // concept.css). But a swipe that starts a little sideways it hands over whole, and then the
-  // page would stick: so of one finger only the way across turns the globe, and the way up or
-  // down scrolls the page from here, running on when let go. Two fingers turn and zoom.
+  // A finger that sets out more up or down than across is the page's scroll, and the browser's
+  // own. One that sets out more across the browser would hold to that line, and the page would
+  // stick: it is taken over in its first touchmove (later the browser no longer gives it back)
+  // and turns the globe, while its way up or down scrolls the page from here, running on when
+  // let go. Two fingers turn and zoom.
   const roll = { v: 0, rest: 0, raf: 0, ours: false, from: null };        // v in pixels a second
+  const touch = { from: null, asked: false };
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) { if (e.cancelable) e.preventDefault(); return; }
+    touch.from = [e.touches[0].clientX, e.touches[0].clientY];
+    touch.asked = roll.ours = false;
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length < 2 && !touch.asked && touch.from) {
+      const x = Math.abs(e.touches[0].clientX - touch.from[0]), y = Math.abs(e.touches[0].clientY - touch.from[1]);
+      if (!x && !y) return;
+      touch.asked = true;
+      roll.ours = e.cancelable && x > y;
+    }
+    if ((roll.ours || e.touches.length > 1) && e.cancelable) e.preventDefault();
+  }, { passive: false });
   function scrollPage(dy) {
     roll.rest += dy;
     const whole = Math.trunc(roll.rest);
@@ -653,7 +669,7 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
   let dragged = false, lastMove = 0;
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button) return;
-    if (!down.size) { dragged = roll.ours = false; roll.from = [e.clientX, e.clientY]; }
+    if (!down.size) { dragged = false; roll.from = [e.clientX, e.clientY]; }
     spin.lon = spin.z = 0;                 // a hand on it stops it
     down.set(e.pointerId, [...spot(e), e.clientY]);
     canvas.setPointerCapture(e.pointerId);
@@ -669,6 +685,7 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
       }
       return;
     }
+    if (e.pointerType === 'touch' && down.size < 2 && !roll.ours) return;       // the page's
     if (!dragged && down.size < 2 && Math.hypot(at[0] - was[0], at[1] - was[1]) < 6) return;
     if (!dragged) { dragged = true; steer(); point(null); }
     canvas.style.cursor = 'grabbing';
@@ -685,9 +702,7 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
     turn(dLon, dZ);
     const now = performance.now(), dt = clamp((now - lastMove) / 1000, 0.004, 0.1);
     lastMove = now;
-    // the browser takes a scroll of its own within the first pixels; past them this one is ours
-    if (scrolls && !roll.ours) roll.ours = Math.hypot(e.clientX - roll.from[0], e.clientY - roll.from[1]) > 24;
-    else if (scrolls) {
+    if (scrolls) {
       scrollPage(up);
       roll.v += (clamp(up / dt, -4000, 4000) - roll.v) * 0.35;
     } else roll.v = 0;
@@ -705,6 +720,7 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
     if (e.type === 'pointerup' && dragged && !down.size && Math.abs(roll.v) > 60) coast(); else halt();
     wake();
     if (e.type === 'pointercancel' || dragged || down.size) return;
+    if (Math.hypot(e.clientX - roll.from[0], e.clientY - roll.from[1]) > 12) return;      // a swipe, no tap
     const h = hit(...spot(e));
     if (h?.id) { point(null); onPick(h.id); } else point(null, h?.hint);
   };

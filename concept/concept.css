@@ -1105,7 +1105,7 @@ a.cta:hover i,:is(.house,.realm):hover .cta i{ transform:translate(2px,-2px); }
   content:""; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(90deg,#000,transparent 9%,transparent 91%,#000),linear-gradient(#000,transparent 5%,transparent 90%,#000);
 }
-.atlas canvas{ cursor:grab; touch-action:pan-y; opacity:0; transition:opacity 1.2s ease; -webkit-user-select:none; user-select:none; }
+.atlas canvas{ cursor:grab; touch-action:pan-x pan-y; opacity:0; transition:opacity 1.2s ease; -webkit-user-select:none; user-select:none; }
 .atlas.is-live canvas{ opacity:1; }
 .atlas.is-flat :is(canvas,.atlas__labels){ display:none; }
 .atlas__labels{ position:absolute; z-index:1; inset:0; overflow:hidden; pointer-events:none; }
