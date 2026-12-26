@@ -624,54 +624,34 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
     cam.z = clamp(cam.z + dZ, -80, 80);
   }
 
-  // A finger that sets out more up or down than across is the page's scroll, and the browser's
-  // own. One that sets out more across the browser would hold to that line, and the page would
-  // stick: it is taken over in its first touchmove (later the browser no longer gives it back)
-  // and turns the globe, while its way up or down scrolls the page from here, running on when
-  // let go. Two fingers turn and zoom.
-  const roll = { v: 0, rest: 0, raf: 0, ours: false, from: null };        // v in pixels a second
-  const touch = { from: null, asked: false };
+  // One finger belongs to the page or to the globe, for the whole of its swipe. More up or down
+  // than across at the start is the page's scroll, and the browser's own; more across is taken
+  // from it in the first touchmove (later the browser no longer gives it back) and turns the
+  // globe any way. The page is never scrolled from here: that moves it under the finger, whose
+  // place on it is what the next step would be reckoned from, and the page jumps to and fro.
+  // Two fingers turn and zoom.
+  const touch = { from: null, asked: false, ours: false };
   canvas.addEventListener('touchstart', (e) => {
     if (e.touches.length > 1) { if (e.cancelable) e.preventDefault(); return; }
     touch.from = [e.touches[0].clientX, e.touches[0].clientY];
-    touch.asked = roll.ours = false;
+    touch.asked = touch.ours = false;
   }, { passive: false });
   canvas.addEventListener('touchmove', (e) => {
     if (e.touches.length < 2 && !touch.asked && touch.from) {
       const x = Math.abs(e.touches[0].clientX - touch.from[0]), y = Math.abs(e.touches[0].clientY - touch.from[1]);
       if (!x && !y) return;
       touch.asked = true;
-      roll.ours = e.cancelable && x > y;
+      touch.ours = e.cancelable && x > y;
     }
-    if ((roll.ours || e.touches.length > 1) && e.cancelable) e.preventDefault();
+    if ((touch.ours || e.touches.length > 1) && e.cancelable) e.preventDefault();
   }, { passive: false });
-  function scrollPage(dy) {
-    roll.rest += dy;
-    const whole = Math.trunc(roll.rest);
-    roll.rest -= whole;
-    if (whole) window.scrollBy({ top: whole, behavior: 'instant' });
-  }
-  function halt() { cancelAnimationFrame(roll.raf); roll.v = roll.rest = roll.raf = 0; }
-  function coast() {
-    let before = performance.now();
-    const step = (now) => {
-      const dt = clamp((now - before) / 1000, 0, 0.05), y = window.scrollY;
-      before = now;
-      scrollPage(roll.v * dt);
-      roll.v *= Math.exp(-dt * 2.1);
-      const stuck = Math.abs(roll.v * dt) > 2 && dt && window.scrollY === y;      // the page's end
-      if (Math.abs(roll.v) < 16 || stuck) halt(); else roll.raf = requestAnimationFrame(step);
-    };
-    roll.raf = requestAnimationFrame(step);
-  }
-  for (const type of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(type, halt, { capture: true, passive: true });
   const down = new Map();
-  let dragged = false, lastMove = 0;
+  let dragged = false, lastMove = 0, began = [0, 0];
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button) return;
-    if (!down.size) { dragged = false; roll.from = [e.clientX, e.clientY]; }
+    if (!down.size) { dragged = false; began = [e.clientX, e.clientY]; }
     spin.lon = spin.z = 0;                 // a hand on it stops it
-    down.set(e.pointerId, [...spot(e), e.clientY]);
+    down.set(e.pointerId, spot(e));
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -685,27 +665,22 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
       }
       return;
     }
-    if (e.pointerType === 'touch' && down.size < 2 && !roll.ours) return;       // the page's
+    if (e.pointerType === 'touch' && down.size < 2 && !touch.ours) return;       // the page's
     if (!dragged && down.size < 2 && Math.hypot(at[0] - was[0], at[1] - was[1]) < 6) return;
     if (!dragged) { dragged = true; steer(); point(null); }
     canvas.style.cursor = 'grabbing';
     const spread = (pts) => (pts.length > 1 ? Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) : 0);
     const before = spread([...down.values()]);
-    down.set(e.pointerId, [...at, e.clientY]);
+    down.set(e.pointerId, at);
     const after = spread([...down.values()]);
     // the ground under the middle of the stage keeps up with the hand
     const per = 2 * cam.dist * Math.tan(FOV * DEG / 2) / H / UNIT / down.size;
-    const scrolls = e.pointerType === 'touch' && down.size < 2, up = was[2] - e.clientY;
-    const dx = (at[0] - was[0]) * per, dy = scrolls ? 0 : (at[1] - was[1]) * per / Math.sin(pitchOf(cam.dist));
+    const dx = (at[0] - was[0]) * per, dy = (at[1] - was[1]) * per / Math.sin(pitchOf(cam.dist));
     const y = cam.yaw * DEG * (1 - farOf(cam.dist));
     const dLon = -(Math.cos(y) * dx + Math.sin(y) * dy) / Math.max(0.35, cosAt(cam.z)), dZ = Math.sin(y) * dx - Math.cos(y) * dy;
     turn(dLon, dZ);
     const now = performance.now(), dt = clamp((now - lastMove) / 1000, 0.004, 0.1);
     lastMove = now;
-    if (scrolls) {
-      scrollPage(up);
-      roll.v += (clamp(up / dt, -4000, 4000) - roll.v) * 0.35;
-    } else roll.v = 0;
     if (down.size < 2 && !reduced) {
       spin.lon += (clamp(dLon / dt, -110, 110) - spin.lon) * 0.35;
       spin.z += (clamp(dZ / dt, -40, 40) - spin.z) * 0.35;
@@ -716,11 +691,10 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
   const release = (e) => {
     if (!down.delete(e.pointerId)) return;
     canvas.style.cursor = '';
-    if (performance.now() - lastMove > 80) spin.lon = spin.z = roll.v = 0;      // held still before it was let go
-    if (e.type === 'pointerup' && dragged && !down.size && Math.abs(roll.v) > 60) coast(); else halt();
+    if (performance.now() - lastMove > 80) spin.lon = spin.z = 0;      // held still before it was let go
     wake();
     if (e.type === 'pointercancel' || dragged || down.size) return;
-    if (Math.hypot(e.clientX - roll.from[0], e.clientY - roll.from[1]) > 12) return;      // a swipe, no tap
+    if (Math.hypot(e.clientX - began[0], e.clientY - began[1]) > 12) return;      // a swipe, no tap
     const h = hit(...spot(e));
     if (h?.id) { point(null); onPick(h.id); } else point(null, h?.hint);
   };

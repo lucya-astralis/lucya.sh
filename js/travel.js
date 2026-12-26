@@ -141,7 +141,7 @@ export function initTravel({ reduced = false, lite = false } = {}) {
     try { gl2 = !plain && !!document.createElement('canvas').getContext('webgl2'); } catch { /* none */ }
     try {
       map = await (gl2
-        ? import('../concept/travel/map.js?v=3928ad978f').then(({ startMap }) => startMap(stage, options)).catch((err) => {
+        ? import('../concept/travel/map.js?v=bba102478d').then(({ startMap }) => startMap(stage, options)).catch((err) => {
           console.warn('[travel] the flat map instead:', err);
           return flat();
         })
