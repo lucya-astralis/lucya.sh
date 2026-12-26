@@ -15,11 +15,11 @@ JavaScript modules, which browsers do not load reliably from `file://` URLs.
 
 ```sh
 npm run stamp   # sets every ?v= to its file's hash
-npm run check   # versions, links, and the tests of worker/ and server/ (CI runs the same)
+npm run check   # versions, links, and the test of worker/ (CI runs the same)
 ```
 
 Files under a `?v=` are cached for a year, so one that changes without `npm run stamp` stays old
-for everyone who has been here before. Neither needs `npm install`; Node 24 and Python 3 do.
+for everyone who has been here before. Both run on Node 24 alone, without `npm install`.
 
 ## Code map
 
@@ -66,7 +66,6 @@ for everyone who has been here before. Neither needs `npm install`; Node 24 and 
   (public domain), thinned by `node tools/travel/build.mjs <dir>`, which also bundles
   `earcut.min.js`; it needs running again only for finer land or to cut up another country
   (`SPLIT`).
-- `js/uptime.js`: the fleet's last 30 days, from `/uptime.json`; no file, no row.
 - `legal.html` / `legal.js` / `styles.css`: bilingual legal page, language
   selection and its base styles.
 - `concept/hero-planet.js`: the planet behind the hero, physically lit by @lucya/planet
@@ -112,8 +111,7 @@ for everyone who has been here before. Neither needs `npm install`; Node 24 and 
   `intro/README.md`. Only `index.html` loads it. `package.json` is dev tooling for it.
 - `data.json`: profile, KPI, ticker, and specification content.
 - `worker/`: Cloudflare Worker serving the terminal card for curl clients.
-- `server/`: server-side pullers that write JSON into the web root: now playing, weather, and the
-  uptime history, counted from the Checkmk puller's `status.json`.
+- `server/`: server-side pullers that write JSON into the web root.
 - `tools/`: asset generation scripts, and `stamp.mjs` / `links.mjs` (above). `npm run images`
   (`webp.mjs`) makes `concept/stickers/` and the rack's WebP textures; run it, then
   `npm run stamp`, after forma's `npm run vendor`. Nothing in here is needed on the server.

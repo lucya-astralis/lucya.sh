@@ -301,7 +301,7 @@ html.is-dawn .hero__sat--observer{ --delay:2.6s; --glint-at:6.2s; }
 @keyframes dawn-in{ from{ opacity:0; } }
 .hero.is-still .hero__planet{ display:none; }
 /* the still carries its content's ?v= (set by npm run vendor in projects/planet), so a cached old one never stands in */
-.hero.is-still::before{ content:""; background:url("hero-planet.webp?v=7bd6716dec") center top / cover no-repeat; }
+.hero.is-still::before{ content:""; background:url("hero-planet.webp?v=b8d4f3ccaf") center top / cover no-repeat; }
 /* Two satellites keep station over the name, the relay above the gap after the eagle, the
    observer higher over the Y. They rise with the planet, each from its own edge of the
    screen on an arc: across first (translate), up a beat later (transform). Sizes and
@@ -1541,12 +1541,3 @@ html.lite .island,html.lite .island.is-open{ background-image:var(--sheen); back
   .pill{ background:var(--ink); box-shadow:none; }
   .atlas__label{ background:#000; box-shadow:0 0 0 1px var(--ink); }
 }
-
-/* ---- the last 30 days, under the fleet's numbers (js/uptime.js) ----------- */
-.days{ grid-column:1 / -1; }
-.days[hidden]{ display:none; }
-.days__bars{ grid-column:1 / -1; display:flex; gap:3px; height:22px; margin-top:4px; }
-.days__bars i{ flex:1; min-width:0; border-radius:2px; background:rgba(255,255,255,.08); }
-.days__bars i[data-day="full"]{ background:var(--champagne); }
-.days__bars i[data-day="most"]{ background:linear-gradient(to top,var(--champagne) 62%,rgba(255,255,255,.1) 62%); }
-.days__bars i[data-day="low"]{ background:linear-gradient(to top,#d0482f 34%,rgba(255,255,255,.1) 34%); }

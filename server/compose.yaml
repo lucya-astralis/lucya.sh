@@ -1,6 +1,5 @@
 # Pullers that write JSON into the web root: Spotify now-playing
-# (nowplaying.json), Open-Meteo weather (weather.json) and the fleet's last
-# 30 days (uptime.json, from the status.json already there).
+# (nowplaying.json) and Open-Meteo weather (weather.json).
 #
 #   cp .env.example .env        # fill in client id + secret
 #   mkdir -p data
@@ -29,15 +28,4 @@ services:
     entrypoint: ["python3", "/app/weather.py"]
     user: "${PUID:-1000}:${PGID:-1000}"
     volumes:
-      - /srv/websites/lucya.sh:/out
-
-  uptime:
-    build: .
-    restart: unless-stopped
-    entrypoint: ["python3", "/app/uptime.py"]
-    # it asks nobody anything, it only reads and writes files
-    network_mode: none
-    user: "${PUID:-1000}:${PGID:-1000}"
-    volumes:
-      - ./data:/data
       - /srv/websites/lucya.sh:/out

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { files, resolve, root, texts } from './files.mjs';
 
-const LIVE = /^\/?(status|weather|nowplaying|uptime)\.json$/;    // written on the server
+const LIVE = /^\/?(status|weather|nowplaying)\.json$/;    // written on the server
 const EXT = 'js|css|html|xml|json|webmanifest|png|jpe?g|webp|gif|svg|ico|cur|woff2|gltf|bin';
 const read = (f) => readFileSync(join(root, f), 'utf8');
 const bad = [];

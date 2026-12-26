@@ -6,7 +6,7 @@
     "intro:vendor": "node scripts/vendor-intro.mjs",
     "images": "node tools/webp.mjs",
     "stamp": "node tools/stamp.mjs",
-    "check": "node tools/stamp.mjs --check && node tools/links.mjs && node --test tools/*.test.mjs && python3 -m unittest discover -s server -p '*_test.py'"
+    "check": "node tools/stamp.mjs --check && node tools/links.mjs && node --test tools/*.test.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

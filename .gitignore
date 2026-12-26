@@ -15,8 +15,6 @@ nowplaying.json
 nowplaying-cover.jpg
 # and the weather puller (server/weather.py)
 weather.json
-# and the uptime history (server/uptime.py)
-uptime.json
 # puller secrets and its refresh token
 server/.env
 server/data/
