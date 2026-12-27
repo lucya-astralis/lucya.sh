@@ -838,18 +838,18 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 .peek .mtile:hover{ position:relative; z-index:2; }
 .peek__artists{ grid-template-columns:repeat(8,minmax(0,1fr)); }
 /* top and bottom edges level with the player beside it */
-.spotify__side{ display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(28px,5vh,48px); align-content:center; min-width:0; }
+.spotify__side{ display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(22px,3.4vh,32px); align-content:center; min-width:0; }
 .peek .mface{ width:auto; min-width:0; }
 .peek .mface__img{ width:min(100%,62px); height:auto; aspect-ratio:1; }
 .peek .mtile__title,.peek .mface__name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .peek .mtile__year,.peek .mtile__artist,.peek .mface__tag{ display:none; }
-/* one row of nine; a longer shelf scrolls instead of growing the page */
-.shelves{ --gap:12px; margin-top:clamp(32px,5vh,56px); }
+/* one row, the seventh cut off to say that it scrolls */
+.shelves{ --gap:12px; min-width:0; }
 .shelves__tabs{ margin-bottom:14px; font:400 11px/1.4 "JetBrains Mono",monospace; }
 .shelves__tabs button span{ margin-left:3px; opacity:.6; }
 .shelves__tabs button:disabled{ cursor:default; opacity:.55; }
 .shelves__tabs button:disabled:hover{ color:var(--dim); }
-.posters{ display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 8 * var(--gap)) / 9); gap:var(--gap); margin:0; padding:12px 0 0; list-style:none; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.2) transparent; }
+.posters{ display:grid; grid-auto-flow:column; grid-auto-columns:max(88px,calc((100% - 6 * var(--gap)) / 6.4)); gap:var(--gap); margin:0; padding:12px 0 0; list-style:none; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.2) transparent; }
 .posters[hidden]{ display:none; }
 .poster{ position:relative; isolation:isolate; min-width:0; scroll-snap-align:start; transition:opacity .3s var(--calm),filter .3s var(--calm); }
 /* each one a case: the cover under its plastic, the hinge down the left, a shadow on the board */
@@ -1305,7 +1305,8 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
 @media (max-width:900px){
   .realm::after{ background:linear-gradient(to top,rgba(5,5,5,.94) 40%,rgba(5,5,5,.4)); }
   .spotify__deck{ grid-template-columns:minmax(0,1fr); justify-items:center; }
-  .spotify__side{ display:none; }
+  .spotify__side{ width:100%; }
+  .peek{ display:none; }
   .posters{ grid-auto-columns:112px; margin-inline:calc(var(--gutter) * -1); padding-inline:var(--gutter); scroll-padding-inline:var(--gutter); scrollbar-width:none; }
   .posters::-webkit-scrollbar{ display:none; }
   /* no backdrop to speak of on a small screen, so it stays reachable while the sheet scrolls */

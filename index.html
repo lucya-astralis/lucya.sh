@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=40e21725f9" />
+<link rel="stylesheet" href="concept/concept.css?v=48729ce9b8" />
 <script src="lite.js?v=4065cdbfe5"></script>
 <script src="intro/gate.js?v=cafe770008"></script>
 
@@ -332,13 +332,12 @@
         <p class="peek__head"><span>Artists</span><b id="peekArtistCount"></b></p>
         <ul class="peek__artists" id="peekArtists"></ul>
       </div>
+      <!-- games, tv shows and films; the shelves come from content.json (js/content.js) -->
+      <div class="shelves">
+        <div class="msort shelves__tabs" id="shelfTabs" role="tablist" aria-label="Games, TV shows and films"></div>
+        <div id="shelfPanels"></div>
+      </div>
     </div>
-    </div>
-
-    <!-- games, tv shows and films; the shelves come from content.json (js/content.js) -->
-    <div class="shelves rise">
-      <div class="msort shelves__tabs" id="shelfTabs" role="tablist" aria-label="Games, TV shows and films"></div>
-      <div id="shelfPanels"></div>
     </div>
 
     <div class="manifest" id="spotifyManifest" role="dialog" aria-modal="true" aria-labelledby="manifestTitle" hidden>
