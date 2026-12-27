@@ -1,7 +1,6 @@
 import { pad2, escHtml } from './utils.js?v=1352577186';
-import { songs, albums, artists } from './music-data.js?v=498582edb4';
 
-export function initSpotify(scrambleTo) {
+export function initSpotify(scrambleTo, { songs, albums, artists }) {
   // ---------- SPOTIFY TOP SONGS ROTATION -------------------------
   const spotifyCard = document.getElementById('spotifyCard');
   if (spotifyCard) {
@@ -184,7 +183,7 @@ export function initSpotify(scrambleTo) {
       const stagePart = (name) => stage.querySelector('[data-stage="' + name + '"]');
       const fmtLength = (sec) => Math.floor(sec / 60) + ':' + pad2(sec % 60);
       const fmtDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-      const linked = (html, url) => url ? '<a class="mlink" href="' + url + '" target="_blank" rel="noopener">' + html + '</a>' : html;
+      const linked = (html, url) => url ? '<a class="mlink" href="' + escHtml(url) + '" target="_blank" rel="noopener">' + html + '</a>' : html;
 
       // tracks — dense list, the only interactive one (jumps the rotation)
       const trackFrag = document.createDocumentFragment();
@@ -194,7 +193,7 @@ export function initSpotify(scrambleTo) {
         li.innerHTML =
           '<button type="button" class="manifest__row" data-idx="' + i + '">' +
             '<span class="manifest__idx mono">' + pad2(i + 1) + '</span>' +
-            '<span class="manifest__thumb"><img src="' + s.cover + '" alt="" loading="lazy" decoding="async" /></span>' +
+            '<span class="manifest__thumb"><img src="' + escHtml(s.cover) + '" alt="" loading="lazy" decoding="async" /></span>' +
             '<span class="manifest__txt">' +
               '<span class="manifest__title">' + escHtml(s.title) + '</span>' +
               '<span class="manifest__artist">' + escHtml(s.artist) + '</span>' +
@@ -218,7 +217,7 @@ export function initSpotify(scrambleTo) {
               // a jewel case: the booklet under the lid, the disc in it behind (it slides
               // out when pointed at)
               '<span class="mtile__case">' +
-                '<img src="' + a.cover + '" alt="" loading="lazy" decoding="async" />' +
+                '<img src="' + escHtml(a.cover) + '" alt="" loading="lazy" decoding="async" />' +
                 '<span class="mtile__corner" aria-hidden="true"></span>' +
               '</span>' +
               '<span class="mtile__txt">' +
@@ -238,7 +237,7 @@ export function initSpotify(scrambleTo) {
           const li = document.createElement('li');
           li.className = 'mface';
           li.innerHTML = linked(
-            '<span class="mface__img"><img src="' + a.cover + '" alt="" loading="lazy" decoding="async" /></span>' +
+            '<span class="mface__img"><img src="' + escHtml(a.cover) + '" alt="" loading="lazy" decoding="async" /></span>' +
             '<span class="mface__txt">' +
               '<span class="mface__name">' + escHtml(a.title) + '</span>' +
               '<span class="mface__tag">' + escHtml(a.artist) + '</span>' +

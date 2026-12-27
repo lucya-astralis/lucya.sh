@@ -1,9 +1,12 @@
 // The travel section: how many of what, the index of every place, the views, and what is
 // said about the one picked. The map itself (concept/travel/) loads when the section comes
 // near: a globe, or flat on a Lite device and without WebGL 2.
-import { airports, countries, regions } from './travel-data.js?v=8d941b5b44';
 
-const flagOf = (id) => `images/flags/${id}.svg`;
+// the countries the map cuts up: how many parts, what one is called, where the country's name goes
+const SPLIT = {
+  DE: { of: 16, part: 'Bundesland', at: [10.2, 51] },
+  JP: { of: 47, part: 'Prefecture', at: [138, 36.4] },
+};
 const VIEWS = [['world', 'World'], ['europe', 'Europe'], ['germany', 'Germany'], ['japan', 'Japan']];
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -11,20 +14,27 @@ const el = (tag, cls, text) => {
   if (text != null) node.textContent = text;
   return node;
 };
-const flag = (id) => {
+const flagImage = (src) => {
   const img = new Image();
   img.className = 'flag';
   img.alt = '';
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.src = flagOf(id);
+  img.src = src;
   return img;
 };
 
-export function initTravel({ reduced = false, lite = false } = {}) {
+/** `places` are countries (DE) and parts of the ones in SPLIT (DE-BY), by ISO 3166; `airports`
+ *  stand `in` one of them, `at` their longitude and latitude, their code to the `side` ('l', 'r')
+ *  where neighbours keep clear of each other */
+export function initTravel({ places, airports }, { reduced = false, lite = false } = {}) {
   const $ = (id) => document.getElementById(id);
   const stage = $('atlas'), index = $('atlasIndex'), note = $('atlasNote'), views = $('atlasViews');
   if (!stage) return;
+  const countries = places.filter((p) => !p.id.includes('-')).map((p) => ({ ...p, ...SPLIT[p.id] }));
+  const regions = places.filter((p) => p.id.includes('-'));
+  const flagOf = (id) => all.get(id)?.flag || `images/flags/${id}.svg`;
+  const flag = (id) => flagImage(flagOf(id));
   const partsOf = (id) => regions.filter((r) => r.id.startsWith(`${id}-`));
   const all = new Map([...countries, ...regions, ...airports].map((p) => [p.id, p]));
   let map = null, picked = null;
@@ -141,7 +151,7 @@ export function initTravel({ reduced = false, lite = false } = {}) {
     try { gl2 = !plain && !!document.createElement('canvas').getContext('webgl2'); } catch { /* none */ }
     try {
       map = await (gl2
-        ? import('../concept/travel/map.js?v=bba102478d').then(({ startMap }) => startMap(stage, options)).catch((err) => {
+        ? import('../concept/travel/map.js?v=c83d5ea268').then(({ startMap }) => startMap(stage, options)).catch((err) => {
           console.warn('[travel] the flat map instead:', err);
           return flat();
         })

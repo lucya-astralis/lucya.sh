@@ -1,7 +1,12 @@
 import { escHtml } from './utils.js?v=1352577186';
 
-export function initShelves(shelves, tabsEl, panelsEl) {
+// One tab per shelf, in this order. A shelf without items shows as "soon".
+const SHELVES = [['games', 'Games'], ['shows', 'TV shows'], ['films', 'Films']];
+
+/** `items`: { shelf, title, cover } each, a cover a 2:3 poster */
+export function initShelves(items, tabsEl, panelsEl) {
   // ---------- SHELVES : games / tv shows / films -----------------
+  const shelves = SHELVES.map(([id, label]) => ({ id, label, items: items.filter((i) => i.shelf === id) }));
   const filled = shelves.filter((s) => s.items.length);
   if (!filled.length) return;
 
@@ -41,7 +46,7 @@ export function initShelves(shelves, tabsEl, panelsEl) {
       li.style.setProperty('--i', i);
       li.title = item.title;   // the row cuts the long ones short
       li.innerHTML =
-        '<span class="poster__case"><img src="' + item.cover + '" alt="" width="170" height="256" loading="lazy" decoding="async" /></span>' +
+        '<span class="poster__case"><img src="' + escHtml(item.cover) + '" alt="" width="170" height="256" loading="lazy" decoding="async" /></span>' +
         '<span class="poster__title">' + escHtml(item.title) + '</span>';
       panel.appendChild(li);
     });

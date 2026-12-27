@@ -40,17 +40,16 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
   live host readings, and under it where a rack machine sits and what it is for. A rack
   unit with no sheet yet gets a short one from `rackData`. Each sheet's type is set by
   its widest line, and a terminal too narrow for logo and info sets the logo above.
-- `js/music-data.js`: tracks, albums and artists. New tracks go here, sorted by
-  release date (newest first), with title, credits, date and length from Spotify.
+- `content.example.json` / `js/content.js`: the content that changes, see "Content" below.
+- `js/about.js`: the words about me and the profile picture.
 - `js/spotify.js`: music rotation and the library dialog.
-- `js/media-data.js` / `js/shelves.js`: the games, TV shows and films tabs. A
-  shelf with no items shows as "soon" until it has some.
+- `js/shelves.js`: the games, TV shows and films tabs. A shelf with no items shows as
+  "soon" until it has some.
 - `js/weather.js`: "I'm in" KPI card (where I am right now: local time and
   weather there), from `/weather.json`.
-- `js/travel-data.js` / `js/travel.js`: the travel section: the countries, Bundesländer,
-  prefectures and airports I have been to, and the index, counts and note made from them. A
-  new place is a line in the data and its flag as `images/flags/<ISO 3166 id>.svg`; the globe
-  already holds every region. The flags are public domain files from Wikimedia Commons, the
+- `js/travel.js`: the travel section: the index, counts and note made from the countries,
+  Bundesländer, prefectures and airports I have been to. A place without a `flag` of its own
+  has it as `images/flags/<ISO 3166 id>.svg`; the globe already holds every region. The flags are public domain files from Wikimedia Commons, the
   Bundesländer in their civil versions where there is one; Brandenburg's is drawn here, as Commons has it with
   the arms only.
 - `concept/travel/`: its globe, loaded as the section comes near. `map.js` is a dark matt ball
@@ -103,10 +102,10 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
   After an export, set the `?v=` of `mast.gltf` and `mast.lines.json` in `street.js`.
 - `index.html` / `concept/`: the site. It opens with the laptop intro
   and reuses `js/systems.js`, `js/weather.js` and the same live JSON files.
-- `concept/buttons.js`: the 88 × 31 walls. `concordia` is the group of the Shinsei Concordia
+- `images/88x31 buttons/`: the 88 × 31 walls' pictures. `concordia` is the group of the Shinsei Concordia
   sites' own buttons; their GIFs are copies of `sc/branding/buttons/<site>-88x31.gif`
   (rendered there by `export.py`), saved as `images/88x31 buttons/<site>.gif`. Re-copy them when
-  a button changes, and bump the `?v=` on the `buttons.js` import.
+  a button changes.
 - `intro/`: 3D laptop intro with its own committed vendor bundles, see
   `intro/README.md`. Only `index.html` loads it. `package.json` is dev tooling for it.
 - `data.json`: profile, KPI, ticker, and specification content.
@@ -159,6 +158,17 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
 - `tools/connectors.py`: the ports the laptop's sides take (`tools/laptop/ports.py`), built
   to the standards' sizes. The original moved to forma with the rack's models; this copy
   stays until the laptop follows, and a change to one goes to the other.
+
+## Content
+
+Music, shelves, buttons, places, airports and the words about me are edited in Lucent, with the
+tool lucyash (`projects/ls/lucya.sh-tools`). It writes `content.json` into the web root and its
+uploads into `images/lucent/`. Neither is in git, and a deployment must leave both alone.
+
+`content.example.json` is what the repository ships: `js/content.js` takes it when there is no
+`content.json`, or for a part that is missing there, and lucyash starts from it. Once lucyash has
+written, a change here no longer shows on the site. The words about me also stand in `index.html`;
+`npm run check` fails when the two differ.
 
 Feature modules expose initialization functions. `concept/concept.js` calls
 them in order and passes the shared status feed and text renderer explicitly.

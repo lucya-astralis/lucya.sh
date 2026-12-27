@@ -129,7 +129,7 @@
     <span class="hero__sat hero__sat--observer" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-observer.webp?v=fd843a7555" alt="" width="560" height="296" decoding="async" /><span class="hero__glint"><img src="concept/sat-observer-glint.webp?v=cde2b80b7f" alt="" width="560" height="296" decoding="async" fetchpriority="low" /></span></span></span>
     <h1 class="hero__word"><span class="sr">lucya</span></h1>
     <div class="hero__foot">
-      <p class="hero__lede">Building homelabs, reviving retro hardware, and running more servers than one bedroom should hold.</p>
+      <p class="hero__lede" id="aboutLede">Building homelabs, reviving retro hardware, and running more servers than one bedroom should hold.</p>
       <a class="pill" href="#about">Meet lucya<i>↓</i></a>
     </div>
   </header>
@@ -137,7 +137,7 @@
   <section class="who" id="about">
     <div class="who__id rise">
       <div class="who__pfp">
-        <img src="images/profile/pfp/regra.webp" alt="lucya's profile picture" width="320" height="320" loading="lazy" decoding="async" />
+        <img id="aboutPicture" src="images/profile/pfp/regra.webp" alt="lucya's profile picture" width="320" height="320" loading="lazy" decoding="async" />
         <img class="who__frame" src="images/profile/pfp/pfprahmen.webp" alt="" width="288" height="288" loading="lazy" decoding="async" />
       </div>
       <ul class="who__reach">
@@ -148,8 +148,8 @@
     <div class="who__text rise">
       <p class="tag">Off the terminal</p>
       <h2>Hi, I'm lucya.</h2>
-      <p class="who__line">he/they/usb-c · 19y/o nerd &amp; sysadmin</p>
-      <div class="who__body">
+      <p class="who__line" id="aboutLine">he/they/usb-c · 19y/o nerd &amp; sysadmin</p>
+      <div class="who__body" id="aboutBody">
         <p>Old computers, photographs and imaginary worlds: I like things with a history, whether I am bringing them back to life or inventing it.</p>
         <p>The homelab is where I tinker; the camera is my excuse to go outside.</p>
       </div>
@@ -157,7 +157,7 @@
     <div class="who__more rise">
       <div>
         <h3>Fun facts</h3>
-        <ol class="who__facts">
+        <ol class="who__facts" id="aboutFacts">
           <li>Autistic + ADHD combo platter</li>
           <li>Listens to music 24/7, silence is not an option</li>
           <li>Drops everything for a rocket launch</li>
@@ -244,7 +244,7 @@
     <div class="lid__text rise">
       <p class="tag">Behavioral index</p>
       <h2>The lid says most of it.</h2>
-      <ul class="interests">
+      <ul class="interests" id="aboutInterests">
         <li><b>Homelabs &amp; Servers</b> Racks, switches, servers. Everything that hums and beeps.</li>
         <li><b>Space &amp; Spaceflight</b> ESA, JAXA and Isar Aerospace: missions, launches, satellites and orbital mechanics. Elite: Dangerous after hours.</li>
         <li><b>Retro Tech</b> CRTs, old ThinkPads, and Apple hardware older than me.</li>
@@ -335,7 +335,7 @@
     </div>
     </div>
 
-    <!-- games, tv shows and films; the shelves come from js/media-data.js -->
+    <!-- games, tv shows and films; the shelves come from content.json (js/content.js) -->
     <div class="shelves rise">
       <div class="msort shelves__tabs" id="shelfTabs" role="tablist" aria-label="Games, TV shows and films"></div>
       <div id="shelfPanels"></div>
@@ -460,7 +460,7 @@
     </div>
   </section>
 
-  <!-- where I have been: the places are js/travel-data.js, the globe concept/travel/ -->
+  <!-- where I have been: the places come from content.json (js/content.js), the globe concept/travel/ -->
   <section class="travel" id="travel">
     <div class="travel__head">
       <div class="travel__say rise">
@@ -525,7 +525,7 @@
   </div>
 </footer>
 
-<script type="module" src="concept/concept.js?v=8c18acafca"></script>
+<script type="module" src="concept/concept.js?v=c333b3a12c"></script>
 <script type="module" src="intro/loader.js?v=7d850a7518"></script>
 </body>
 </html>

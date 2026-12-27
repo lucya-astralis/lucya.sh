@@ -1,13 +1,13 @@
 import { rackData } from '../js/systems-data.js?v=46fda98897';
 import { initSystems } from '../js/systems.js?v=6480f44896';
 import { initWeather, skyIcon } from '../js/weather.js?v=59e7d72afd';
-import { initSpotify } from '../js/spotify.js?v=f162bbc214';
-import { initShelves } from '../js/shelves.js?v=599e53bbb5';
-import { shelves } from '../js/media-data.js?v=5f25edfa10';
-import { initTravel } from '../js/travel.js?v=67a767fbee';
+import { initSpotify } from '../js/spotify.js?v=d232f075b5';
+import { initShelves } from '../js/shelves.js?v=74081bcda7';
+import { loadContent } from '../js/content.js?v=7d7826d694';
+import { initAbout } from '../js/about.js?v=b2cfa704e7';
+import { initTravel } from '../js/travel.js?v=281ee3fe61';
 import { createScrambler } from '../js/text-scramble.js?v=6727611876';
 import { haptic, initHaptics } from '../js/haptics.js?v=30542443b5';
-import { buttons, concordia, friends } from './buttons.js?v=1e354f34b1';
 import { seasons } from './seasons.js?v=1977b584f1';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -412,10 +412,6 @@ const scrambleTo = createScrambler(!!window.LUCYA_LITE);
 initHaptics();
 initSystems(statusFeed);
 initWeather();
-initSpotify(scrambleTo);
-initShelves(shelves, document.getElementById('shelfTabs'), document.getElementById('shelfPanels'));
-initTravel({ reduced: REDUCED, lite: !!window.LUCYA_LITE });
-
 // the manifest's first albums and artists beside the card; a click opens the whole sheet
 const peekFrom = (from, to, count, n) => {
   const items = [...document.querySelectorAll(`#${from} > li`)];
@@ -424,11 +420,9 @@ const peekFrom = (from, to, count, n) => {
   for (const a of document.querySelectorAll(`#${to} a`)) a.removeAttribute('href');
   document.getElementById(count).textContent = items.length;
 };
-peekFrom('manifestAlbums', 'peekAlbums', 'peekAlbumCount', 6);
-peekFrom('manifestArtists', 'peekArtists', 'peekArtistCount', 8);
 for (const peek of document.querySelectorAll('[data-peek]')) peek.addEventListener('click', () => document.getElementById('spotifyCard').click());
 
-const wallButton = (file, name, href) => {
+const wallButton = ({ src, name, url: href }) => {
   const el = document.createElement(href ? 'a' : 'span');
   el.className = 'b81';
   el.dataset.name = name;   // shown as a label under it; a title would add a second, later one
@@ -438,16 +432,27 @@ const wallButton = (file, name, href) => {
     el.rel = 'noopener';
   }
   const img = new Image(88, 31);
-  img.src = `images/88x31 buttons/${file}`;
+  img.src = src;
   img.alt = name;
   img.loading = 'lazy';
   el.append(img);
   return el;
 };
-document.getElementById('buttonWall').append(...buttons.map(([file, name]) => wallButton(file, name)));
-document.getElementById('concordiaWall').append(...concordia.map(([file, name, href]) => wallButton(file, name, href)));
-document.getElementById('friendWall').append(...friends.map(([file, name, href]) => wallButton(file, name, href)));
-number(document.querySelectorAll('.walls__set .b81'));
+
+// ---- what is edited in Lucent (js/content.js) ---------------------------------
+loadContent().then((content) => {
+  initAbout(content.about);
+  initSpotify(scrambleTo, content);
+  peekFrom('manifestAlbums', 'peekAlbums', 'peekAlbumCount', 6);
+  peekFrom('manifestArtists', 'peekArtists', 'peekArtistCount', 8);
+  initShelves(content.shelves, document.getElementById('shelfTabs'), document.getElementById('shelfPanels'));
+  for (const [id, wall] of [['buttonWall', 'wall'], ['concordiaWall', 'concordia'], ['friendWall', 'friends']]) {
+    document.getElementById(id).append(...content.buttons.filter((b) => b.wall === wall).map(wallButton));
+  }
+  number(document.querySelectorAll('.walls__set .b81'));
+  initTravel(content, { reduced: REDUCED, lite: !!window.LUCYA_LITE });
+}).catch((err) => console.error('[content]', err));
+
 const snippet = document.getElementById('friendSnippet');
 snippet.addEventListener('click', () => {
   navigator.clipboard?.writeText(snippet.textContent.trim()).then(() => {

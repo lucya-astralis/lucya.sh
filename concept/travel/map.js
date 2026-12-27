@@ -6,7 +6,7 @@
    under it. It is kept without sea blue or air on purpose: the planet with those is the hero's,
    and that one is not the Earth.
 
-   What counts as visited is js/travel-data.js, the land is map.json (land.js), and
+   What counts as visited is content.json's places (js/travel.js), the land is map.json (land.js), and
    js/travel.js holds the index beside it and tells this file what to show. three.js is the
    page's one copy, the intro's bundle, imported by the same URL; this asks it for nothing it
    does not already export.

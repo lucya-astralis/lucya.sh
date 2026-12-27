@@ -15,6 +15,9 @@ nowplaying.json
 nowplaying-cover.jpg
 # and the weather puller (server/weather.py)
 weather.json
+# written by Lucent's lucyash tool (js/content.js): the content, and the pictures uploaded there
+/content.json
+/images/lucent/
 # puller secrets and its refresh token
 server/.env
 server/data/
