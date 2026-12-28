@@ -88,9 +88,11 @@ const VIEW = {
   swaySeconds: 28,  // one full sway
   drag: 0.35,       // degrees a pixel of sideways drag turns it
   idleFps: 30,      // once everything stands still but the sway and the lamps
-  // a picked machine: the camera frames its front from this near, turned less
-  focusMargin: 1.3,
-  focusNear: 0.95,  // metres: the small ones are not blown up past this
+  // a picked machine: the camera leans in on it, turned less, and the stack stays a stack.
+  // How near it comes, of the distance the whole is seen from, and how far its look goes
+  // from the middle of the stack to the machine
+  focusNear: 0.76,
+  focusLean: 0.6,
   focusSway: 0.5,
   settle: 3.2,      // how quickly the camera and the dimming follow, per second
   dim: 0.22,        // what the others keep of their colour and shine while one is in question
@@ -1787,10 +1789,8 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     }
     const m = focus && byName.get(focus);
     if (m) {
-      const front = m.front.getCenter(new Vector3());
-      goal.target.copy(front);
-      goal.distance = Math.max(VIEW.focusNear, fitDistance(m.front, front, camera.aspect, VIEW.focusMargin,
-        VIEW.yaw - VIEW.sway, VIEW.yaw + VIEW.sway));
+      goal.target.lerpVectors(middle, m.front.getCenter(new Vector3()), VIEW.focusLean);
+      goal.distance = wholeDistance * VIEW.focusNear;
       goal.sway = VIEW.focusSway;
       goal.pitch = VIEW.pitch;
     } else {

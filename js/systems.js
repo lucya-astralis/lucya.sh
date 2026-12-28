@@ -1,4 +1,4 @@
-import { bringIn, escHtml } from './utils.js?v=7bd5cc8e6f';
+import { escHtml, picker } from './utils.js?v=858ad11972';
 import { neofetchData, rackData } from './systems-data.js?v=46fda98897';
 
 export function initSystems(statusFeed) {
@@ -437,6 +437,26 @@ export function initSystems(statusFeed) {
     return { model: host.sheet.model, name: host.id, lines: text.split('\n'), runs: runsOf(host.sheet.content || '') };
   };
 
+  // on a phone or a tablet one line stands in for the index (concept.css); it steps in the same order
+  const order = buckets.flatMap(b => b.items);
+  const line = picker({
+    label: 'Machine',
+    groups: buckets.map(b => [b.label, b.items.map(h => ({
+      id: h.id,
+      text: h.unit && h.unit.state !== 'on' && STATE_LABEL[h.unit.state] ? `${h.label} · ${STATE_LABEL[h.unit.state]}` : h.label,
+    }))]),
+    onPick: (id) => select(id, { hand: true }),
+    onStep: (by) => select(order[(order.findIndex(h => h.id === currentId) + by + order.length) % order.length].id, { hand: true }),
+  });
+  hostIndex.after(line.root);
+  const nameOn = (host) => {
+    const name = document.createElement('b');
+    name.textContent = host.label;
+    const group = document.createElement('small');
+    group.textContent = buckets.find(b => b.items.includes(host)).label;
+    line.show(host.id, name, group);
+  };
+
   let currentId = null;
   // opts.focus follows keyboard stepping and opts.hand says a person picked it here,
   // which the 3D stack turns to (for a machine outside the rack, it shows that one's
@@ -453,10 +473,10 @@ export function initSystems(statusFeed) {
         const on = el.dataset.host === id;
         el.classList.toggle('is-active', on);
         el.setAttribute('aria-pressed', on ? 'true' : 'false');
-        if (on) bringIn(el);
       });
       panes.forEach(p => p.classList.toggle('is-active', p.dataset.pane === id));
       renderNote(host);
+      nameOn(host);
     }
     if (o.focus) hostEls.find(el => el.dataset.host === id)?.focus();
     if (o.hand) emit('rack:select', { unit: host.unit, aside: asideOf(host) });
