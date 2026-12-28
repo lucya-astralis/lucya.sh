@@ -170,8 +170,7 @@ uploads into `images/lucent/`. Neither is in git, and a deployment must leave bo
 `content.example.json` is what the repository ships: `js/content.js` takes it when there is no
 `content.json`, or for a part that is missing there, and lucyash starts from it. Once lucyash has
 written, a change here no longer shows on the site. The words about me also stand in `index.html`;
-`npm run check` fails when the two differ. The page no longer shows `facts`,
-but lucyash still asks for them.
+`npm run check` fails when the two differ.
 
 Feature modules expose initialization functions. `concept/concept.js` calls
 them in order and passes the shared status feed and text renderer explicitly.

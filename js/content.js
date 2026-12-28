@@ -1,7 +1,7 @@
 // What the page shows of music, shelves, buttons, places and the words about me. It is edited
 // in Lucent (the lucyash tool), which writes /content.json on the server; that file is not in
 // git. Without it, or without one of its parts, the page takes content.example.json, which is.
-const SHIPPED = 'content.example.json?v=3dda4d2861';
+const SHIPPED = 'content.example.json?v=cc894b2c5b';
 const PATIENCE = 4000;   // ms for the live file before the shipped one stands in
 
 const read = async (url, options) => {

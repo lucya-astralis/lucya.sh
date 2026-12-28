@@ -1,9 +1,9 @@
 import { rackData } from '../js/systems-data.js?v=46fda98897';
-import { initSystems } from '../js/systems.js?v=e5332afa54';
+import { initSystems } from '../js/systems.js?v=5878f2a805';
 import { initWeather, skyIcon } from '../js/weather.js?v=50f633551f';
 import { initSpotify } from '../js/spotify.js?v=d232f075b5';
 import { initShelves } from '../js/shelves.js?v=74081bcda7';
-import { loadContent } from '../js/content.js?v=7d7826d694';
+import { loadContent } from '../js/content.js?v=af28d39c8b';
 import { initAbout } from '../js/about.js?v=ecf74c9a07';
 import { initTravel } from '../js/travel.js?v=65fef88f56';
 import { createScrambler } from '../js/text-scramble.js?v=6727611876';
