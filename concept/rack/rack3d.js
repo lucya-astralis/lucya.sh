@@ -130,8 +130,6 @@ const POST = {
   dark: 0.3,
   colors: { amber: '#ffae2a', system: '#ffffff' },   // amber as the palette's led_link-100
 };
-// how near the pullback starts, of the distance the whole stack is then seen from
-const OPENING = 0.9;
 const inOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 const span = (t, [a, b]) => clamp01((t - a) / (b - a));
 // a fixed shuffle, so the cascade comes on the same way every time
@@ -146,21 +144,24 @@ const shuffled = (n, seed) => {
   return order;
 };
 const INTROS = {
-  // dead ahead on the whole stack, in its place on the page and only a little nearer than it
-  // will be (OPENING), drifting back while the switch runs its self test (POST); while it
-  // runs, the rest of the stack and the towers already come on round it from the switch out,
-  // it last, and the camera eases back and swings round, still in the dark, before the room's
-  // light comes up
-  pullback: ({ byName, machines }) => {
+  // dead ahead on the switch, all of it in frame, drifting back a little while it runs its
+  // self test (POST); while it runs, the rest of the stack and the towers already come on
+  // round it from the switch out, it last, and the camera pulls straight back and swings
+  // round to the whole, still in the dark, before the room's light comes up
+  pullback: ({ byName, machines, camera }) => {
     const sw = byName.get(POST.node);
     const front = sw.front.getCenter(new Vector3());
     const up = POST.green[1] + POST.trail + POST.dark;
     const away = (m) => m.front.getCenter(new Vector3()).distanceTo(front);
     const near = machines.filter((m) => m !== sw).sort((a, b) => away(a) - away(b));
+    const halfWidth = ((sw.front.max.x - sw.front.min.x) / 2) * 1.14;
     return {
       post: sw,
       powerAt: (m) => (m === sw ? up : POST.amber[0] + 0.5 + near.indexOf(m) * 0.08),
-      shot: (t, whole) => ({ target: whole.target, distance: whole.distance * (OPENING + 0.03 * inOut(span(t, [0, up]))), yaw: 0, pitch: 4 }),
+      shot: (t) => {
+        const fit = halfWidth / (Math.tan((VIEW.fov / 2) * DEG) * Math.min(camera.aspect, 1.6));
+        return { target: front, distance: Math.max(0.75, fit) * (1 + 0.08 * inOut(span(t, [0, up]))), yaw: 0, pitch: 0 };
+      },
       // the pull starts in the dark, so the whole stack and the towers beside it show as
       // their lamps first; the room's light only comes up once it is all in frame
       pull: [up + 0.2, up + 3.4],
@@ -1874,8 +1875,9 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     // the opening's close shot, eased into the whole: the distance by its ratio, so the
     // pull back starts slow and keeps its pace as it widens
     const pulled = intro && !shown ? inOut(span(t, intro.pull)) : 1;
+    stage.classList.toggle('is-near', pulled < 1);
     if (pulled < 1) {
-      const shot = intro.shot(t, cam);
+      const shot = intro.shot(t);
       shotTarget.lerpVectors(shot.target, cam.target, pulled);
       distance = shot.distance * (cam.distance / shot.distance) ** pulled;
       yaw = shot.yaw + (yaw - shot.yaw) * pulled;

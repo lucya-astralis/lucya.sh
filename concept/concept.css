@@ -571,9 +571,9 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
           mask:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent);
 }
 .rack3d__stage.is-swapping canvas{ opacity:0; }
-/* a machine seen close is wider than its place: it ends before the words beside it */
+/* a machine seen close, or the opening's close start, is wider than its place: it ends before the words beside it */
 @media (min-width:1141px){
-  .rack3d__stage.is-focus canvas{
+  .rack3d__stage:is(.is-focus,.is-near) canvas{
     --edge:calc(var(--start) + var(--rack) + var(--gap));
     -webkit-mask:linear-gradient(90deg,#000 calc(var(--edge) - 100px),transparent calc(var(--edge) - 6px)),linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent); -webkit-mask-composite:source-in;
             mask:linear-gradient(90deg,#000 calc(var(--edge) - 100px),transparent calc(var(--edge) - 6px)),linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent); mask-composite:intersect;
@@ -630,9 +630,10 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 [data-state="standby"] .host__led{ background:linear-gradient(to top,var(--lamp) 45%,rgba(255,255,255,.1) 45%); box-shadow:none; }
 .host[data-live="down"] .host__led{ background:#e0524d; box-shadow:none; animation:none !important; }
 
-/* in the rack's room the names are words, not keys: only the one picked has a body */
+/* in the rack's room the names are words, not keys: only the one picked has a body. On a
+   phone they are keys, in rows (below) */
 .rackview .host{ padding:6px 9px; }
-.rackview .host:not(.is-active,.is-hover,:hover,:active){ background:none; box-shadow:none; }
+@media (min-width:561px){ .rackview .host:not(.is-active,.is-hover,:hover,:active){ background:none; box-shadow:none; } }
 .rackview .hosts__set{ gap:2px; }
 .rackview .hosts__grp{ padding-top:7px; }
 
@@ -655,18 +656,12 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 /* a split sheet: the logo and the info side by side, lined up as the dump had them */
 .nterm__body.is-split{ display:flex; }
 .nterm__logo{ flex:none; width:calc(var(--head) * 1ch); }
-/* too narrow to print both at one size: the logo stays on the left as a small picture, and
-   the info beside it keeps its lines and swipes sideways where one runs on, so the sheet
-   stays as low as it is; the lines that only lined the two up go */
+/* too narrow for both: the logo over the info, the info sized to its own width and
+   wrapping where a line is still too long, and the lines that only lined them up gone */
 @container (max-width:560px){
-  .nterm__bar{ padding:11px 14px; }
-  .nterm__body.is-split{ gap:14px; padding:14px 0 16px 14px; font-size:clamp(9.5px,2.2cqi,12px); overflow:hidden; }
-  .nterm__body.is-split .nterm__logo{ width:27cqi; font-size:calc(27cqi / (var(--head,40) * .605)); line-height:1.25; }
-  .nterm__body.is-split .nterm__info{
-    flex:1; min-width:0; padding-right:24px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
-    -webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent); mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);
-  }
-  .nterm__body.is-split .nterm__info::-webkit-scrollbar{ display:none; }
+  .nterm__body.is-split{ flex-direction:column; gap:1.3em; font-size:clamp(9.5px,calc((100cqi - 40px) / (var(--info,60) * .62)),12px); white-space:normal; }
+  .nterm__body.is-split .nterm__logo{ width:auto; font-size:.8em; white-space:pre; }
+  .nterm__body.is-split .nterm__info{ white-space:pre-wrap; overflow-wrap:anywhere; }
   .nterm__body.is-split .nterm__pad{ display:none; }
 }
 .nterm[data-live-state="on"] .nlive{ border-bottom:1px dotted rgba(236,235,231,.4); }
@@ -1411,33 +1406,52 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .hero{ order:-2; }
 }
 @media (max-width:560px){
-  /* the words above it again: a phone has no room for them on the globe */
-  .travel__head{ padding-top:clamp(72px,12vh,110px); }
-  .atlas{ --sky:0; grid-area:auto; height:min(128vw,76svh); min-height:400px; }
-  .atlas::after{ background:linear-gradient(#000,transparent 6%,transparent 90%,#000); }
-  .atlas__views{ top:8px; bottom:auto; left:var(--gutter); right:auto; }
+  /* a phone has no room for words on the globe: the counts in one line over it, the views
+     right under it, then only the places of the view that is on */
+  .travel__head{ gap:20px; padding-top:clamp(56px,8vh,80px); }
+  .travel__count{ display:grid; grid-template-columns:repeat(4,auto); justify-content:space-between; gap:0; width:100%; }
+  .travel__count li{ gap:3px; }
+  .travel__count b{ font-size:23px; }
+  .travel__count span{ font-size:9.5px; letter-spacing:0; }
+  .atlas{ --sky:0; grid-area:auto; height:clamp(320px,min(104vw,58svh),520px); margin-bottom:60px; }
+  .atlas::after{ background:linear-gradient(#000,transparent 9%,transparent 84%,#000); }
+  .atlas__views{ top:calc(100% + 4px); bottom:auto; left:var(--gutter); right:var(--gutter); display:grid; grid-template-columns:repeat(4,1fr); }
+  .atlas__zoom{ bottom:14px; flex-direction:column; }
+  .atlas__zoom button{ width:42px; height:42px; border-radius:21px 21px 0 0; }
+  .atlas__zoom button + button{ border-radius:0 0 21px 21px; }
+  .atlas__note{ bottom:12px; gap:2px 10px; max-width:calc(100% - 60px - 2 * var(--gutter)); }
+  .atlas__note b{ font-size:22px; }
+  .atlas__note em{ font-size:11px; }
+  .travel__foot{ gap:24px; margin-top:14px; }
+  .travel__index .is-away{ display:none !important; }
   .houses{ grid-template-columns:minmax(0,1fr); }
   .realm::after{ background:linear-gradient(#000,transparent 16%,transparent 34%,rgba(var(--night),.86) 66%,#000); }
-  .atlas__views button{ padding-inline:10px; }
-  .atlas__zoom{ bottom:8px; }
-  .atlas__note{ bottom:8px; max-width:calc(100% - 108px - 2 * var(--gutter)); }
-  .travel__count{ display:grid; grid-template-columns:repeat(2,auto); }
-  /* a phone would be all keys: each group is one line that scrolls sideways */
-  .travel__index .hosts__set{ flex-wrap:nowrap; margin-inline:calc(var(--gutter) * -1); padding:2px var(--gutter) 10px; overflow-x:auto; scrollbar-width:none; }
-  .travel__index .hosts__set::-webkit-scrollbar{ display:none; }
-  .travel__index .host{ flex:none; }
+  .atlas__views button{ padding:11px 4px; letter-spacing:0; }
   /* the player and its earphones in the width there is */
   .player{ --w:min(250px,calc((100vw - 2 * var(--gutter)) * .5)); margin-right:calc(var(--w) * .92); }
   .hosts{ grid-template-columns:minmax(0,1fr); gap:6px; }
   .who{ padding-bottom:28px; }
-  .rackview{ --l:0px; --r:0px; --t:0px; --b:78px; gap:14px; padding-block:52px 40px; }   /* the stack turns in the whole width */
-  .rackphoto{ height:clamp(400px,min(70svh,142vw),700px); }
-  /* one line per group, running off the right edge, so rack, names and terminal stay close */
-  .rackview .hosts{ grid-template-columns:auto minmax(0,1fr); gap:0 12px; align-items:center; }
-  .rackview .hosts__grp{ padding:0; letter-spacing:.1em; }
-  .rackview .hosts__set{ flex-wrap:nowrap; margin-right:calc(var(--gutter) * -1); padding-right:var(--gutter); overflow-x:auto; scrollbar-width:none; -webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 22px),transparent); mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 22px),transparent); }
-  .rackview .hosts__set::-webkit-scrollbar{ display:none; }
-  .rackview .host{ flex:none; padding:13px 11px; }
+  .rackview{ --l:0px; --r:0px; --t:0px; --b:88px; gap:16px; padding-block:52px 40px; }   /* the stack turns in the whole width */
+  .rackphoto{ height:clamp(400px,min(72svh,146vw),710px); }
+  /* what can be pressed stands in one list under what it acts on, for the rack and for the
+     globe: a line per group, its name on the left, its keys running off the right edge */
+  .rackview .hosts,.travel__index{ --name:74px; display:block; }
+  .rackview .hosts{ margin-top:-16px; }
+  :is(.rackview .hosts,.travel__index) .hosts__grp{ float:left; width:var(--name); padding:0; font-size:10px; line-height:56px; letter-spacing:.06em; }
+  :is(.rackview .hosts,.travel__index) .hosts__set{
+    display:flex; flex-wrap:nowrap; align-items:center; gap:4px; height:56px; margin:0 calc(var(--gutter) * -1) 0 0; padding:0 var(--gutter) 0 0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+    -webkit-mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent); mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent);
+  }
+  :is(.rackview .hosts,.travel__index) .hosts__set::-webkit-scrollbar{ display:none; }
+  :is(.rackview .hosts,.travel__index) .host{ flex:none; height:38px; padding:0 11px; }
+  :is(.rackview .hosts,.travel__index) .hosts__grp{ position:relative; }
+  /* the line over a row, drawn from its name across the page */
+  :is(.rackview .hosts,.travel__index) .hosts__grp::before,.rack3d__ctl::before{ content:""; position:absolute; top:0; left:0; width:calc(100vw - 2 * var(--gutter)); height:1px; background:var(--faint); }
+  /* the stack's own keys are the list's first row */
+  .rack3d__hint{ bottom:72px; }
+  .rack3d__ctl{ left:var(--gutter); right:var(--gutter); bottom:0; height:56px; justify-content:flex-start; align-items:center; }
+  .rack3d__ctl::after{ content:"View"; order:-1; flex:none; width:calc(74px - 6px); font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  .rack3d__ctl button{ height:38px; padding:0 13px; font-size:12px; letter-spacing:0; }
   .rackside{ gap:12px; }
   .hostnote{ padding:0; }
   /* the state on its own line, what it is made of under it */
@@ -1449,10 +1463,8 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .manifest__sheet{ --safe-top:env(safe-area-inset-top,0px); width:100%; height:100%; border-radius:0; padding-bottom:max(var(--pad),env(safe-area-inset-bottom)); }
   .manifest__row{ grid-template-columns:20px 42px minmax(0,1fr) 36px; gap:10px; padding-inline:4px; }
   .manifest__length{ display:none; }
-  /* the outer columns stand on the page's edges, on every wall; a name under one there would
-     widen the page, and nothing hovers on a phone */
-  .b81::after{ display:none; }
-  .wall,.walls__group .wall{ display:grid; grid-template-columns:repeat(auto-fill,88px); justify-content:space-between; gap:12px 8px; }
+  .wall{ justify-content:center; gap:10px 8px; }
+  .b81::after{ display:none; }   /* nothing hovers on a phone, and a name at the edge would widen the page */
   .metric > span{ font-size:10px; letter-spacing:.06em; }
   .metrics{ padding:16px; border-radius:18px; }
 }

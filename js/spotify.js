@@ -1,4 +1,4 @@
-import { pad2, escHtml } from './utils.js?v=1352577186';
+import { pad2, escHtml } from './utils.js?v=7bd5cc8e6f';
 
 export function initSpotify(scrambleTo, { songs, albums, artists }) {
   // ---------- SPOTIFY TOP SONGS ROTATION -------------------------
