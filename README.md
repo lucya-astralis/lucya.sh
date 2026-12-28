@@ -37,7 +37,7 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
   place a machine, `model` names its node in `concept/rack/stack.gltf`.
 - `js/systems.js`: the machines beside the 3D stack: one short index (the rack top to
   bottom, then the desks and the bags), the neofetch sheet of the one picked with its
-  live host readings, and under it where a rack machine sits and what it is for. A rack
+  live host readings, and under it what a rack machine is for. A rack
   unit with no sheet yet gets a short one from `rackData`. Each sheet's type is set by
   its widest line, and a terminal too narrow for logo and info sets the logo above.
 - `content.example.json` / `js/content.js`: the content that changes, see "Content" below.
@@ -46,13 +46,14 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
 - `js/shelves.js`: the games, TV shows and films tabs. A shelf with no items shows as
   "soon" until it has some.
 - `js/weather.js`: "I'm in" KPI card (where I am right now: local time and
-  weather there), from `/weather.json`.
+  weather there), from `/weather.json`. It stands beside the travel section's index.
 - `js/travel.js`: the travel section: the index, counts and note made from the countries,
   Bundesländer, prefectures and airports I have been to. A place without a `flag` of its own
   has it as `images/flags/<ISO 3166 id>.svg`; the globe already holds every region. The flags are public domain files from Wikimedia Commons, the
   Bundesländer in their civil versions where there is one; Brandenburg's is drawn here, as Commons has it with
   the arms only.
-- `concept/travel/`: its globe, loaded as the section comes near. `map.js` is a dark matt ball
+- `concept/travel/`: its globe, loaded as the section comes near. It fills the screen with the
+  section's heading lying on it; `--sky` on `.atlas` is the height kept free for those words. `map.js` is a dark matt ball
   in three.js (the intro's bundle) with the land as low slabs, free on the page's black; no blue
   and no air round it, those are the hero planet's, which is another one. Visited places stand
   up in pale metal, and one pointed at or picked wears its flag. A drag turns it
@@ -121,8 +122,10 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
   machine off the rack). They are committed here and served as they are, except the stack's
   textures, which `npm run images` turns into WebP.
   How to build and export a model is in forma's README.
-- `concept/rack/rack3d.js`: the stack in 3D in place of the rack photo in #inventory. It
-  loads when the section comes near and opens in the dark, close on the switch: its power
+- `concept/rack/rack3d.js`: the stack in 3D in place of the rack photo in #inventory. The section
+  is one pair in the middle of the page: the stack, on a canvas that runs from edge to edge and
+  frames it in what the stage's padding leaves free, and the terminal beside it ("the rack's room" in `concept.css`). It
+  loads when the section comes near and opens in the dark, in its place and hardly larger (`OPENING`), with the faintest blue on it (`WAKE`), on the switch: its power
   light, then its power-on self test, a run of amber and green right behind it once across
   every jack's light (the ES-48-Lite's lights are one per jack in two colours, `led_link`
   for 1000 Mbps, `led_link-100` for 100, `led_link-off` dark, as forma's `--speed` builds
@@ -144,8 +147,7 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
   Breeze Dark with Konsole for rubicon and delta, Windows 11 with Windows Terminal for
   motte and kolibri, in the accent colour the sheet gives and the shell it names; each
   loaded the first time it is picked, by the sheet's `model` in `js/systems-data.js`),
-  the legend's filter under it dims both, a
-  tag names
+  a tag names
   the machine in question, and each machine's lamps show its power state (on, on demand
   with its power light breathing, reserve dark), live from /status.json where the probe
   reports the host. The Surface on top is the rack's status screen: the machines with
@@ -168,7 +170,8 @@ uploads into `images/lucent/`. Neither is in git, and a deployment must leave bo
 `content.example.json` is what the repository ships: `js/content.js` takes it when there is no
 `content.json`, or for a part that is missing there, and lucyash starts from it. Once lucyash has
 written, a change here no longer shows on the site. The words about me also stand in `index.html`;
-`npm run check` fails when the two differ.
+`npm run check` fails when the two differ. The page no longer shows `facts`,
+but lucyash still asks for them.
 
 Feature modules expose initialization functions. `concept/concept.js` calls
 them in order and passes the shared status feed and text renderer explicitly.
@@ -227,8 +230,9 @@ travelling. It comes from `server/.env`:
 
 To change it, edit `.env` and run `docker compose up -d weather` (the
 container is recreated with the new environment); `docker compose logs weather`
-prints the place it resolved. Only the label reaches the page, never the
-coordinates, but the weather itself narrows things down, so prefer a town over
+prints the place it resolved. The page gets the label and, as `at`, the middle of the
+town that label names, which the travel map marks with a blue dot; never the coordinates
+the weather is asked for, but the weather itself narrows things down, so prefer a town over
 your exact address.
 
 ## Checks
@@ -241,6 +245,10 @@ for file in *.js js/*.js worker/src/*.js; do
 done
 git diff --check
 ```
+
+`tools/dev_server.py` serves the page with test feeds; `TEST_DATE` moves its clock, and on a day
+outside the trip in `data.json` the weather is Munich's. `.claude/launch.json` starts it at
+2027-01-10, back home; without `TEST_DATE` it is today.
 
 For browser checks, cover desktop (at least 1100px), tablet, and phone (below
 768px), with Lite mode both on and off. Check the boot handoff, navigation,

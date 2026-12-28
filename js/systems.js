@@ -10,13 +10,12 @@ export function initSystems(statusFeed) {
   // unit with no sheet yet (the reserves) gets a short one made from its entry,
   // so a pick never lands on an empty screen.
   // The stack hears about it through events on #rackView: this sends rack:select
-  // (a machine picked by hand), rack:hover and rack:filter, and takes rack:pick (a
+  // (a machine picked by hand) and rack:hover, and takes rack:pick (a
   // machine clicked in 3D) and rack:point (one under the pointer there).
   const rackView  = document.getElementById('rackView');
   const hostIndex = document.getElementById('hostIndex');
   const nPanes    = document.getElementById('nPanes');
   const hostNote  = document.getElementById('hostNote');
-  const rackLegend = document.getElementById('rackLegend');
   if (!hostIndex || !nPanes) return;
 
   // raw sheets use inline <span style="color:..."> and occasionally a
@@ -393,27 +392,17 @@ export function initSystems(statusFeed) {
     });
   }
 
-  // under the stage: how many machines there are in all, and how full the rack is
-  const countEl = document.getElementById('rackCount');
-  if (countEl) {
-    const racked = rackData.filter(u => u.table !== 'top');
-    countEl.textContent = `${hosts.length} MACHINES · RACK ${racked.reduce((s, u) => s + u.u, 0)} / ${2 * UNITS}U`;
-  }
-
-  // ---- under the terminal: where a rack machine sits, and what it is for ----
-  // (a made-up sheet already says where and what, so it only gets the note)
+  // ---- under the terminal: what a rack machine is for ----
   const renderNote = (host) => {
     if (!hostNote) return;
-    const { unit, sheet } = host;
+    const { unit } = host;
     if (!unit) {
       hostNote.removeAttribute('data-state');
       hostNote.textContent = '';
       return;
     }
     hostNote.dataset.state = unit.state;
-    hostNote.innerHTML =
-      (sheet ? `<span class="hostnote__meta"><span class="host__led"></span><span>${escHtml(STATE_LABEL[unit.state])} · ${escHtml(where(unit))} · ${escHtml(unit.chassis || 'spec pending')}</span></span>` : '') +
-      (unit.note ? escHtml(unit.note) : '');
+    hostNote.textContent = unit.note || '';
   };
 
   // the whole sheet, logo and all, a line at a time: each line its pieces of text with
@@ -501,41 +490,9 @@ export function initSystems(statusFeed) {
     e.preventDefault();
     e.stopPropagation();
     let i = hostEls.findIndex(el => el.dataset.host === currentId);
-    // walk past machines the legend filter has dimmed out
-    for (let n = i + step; n >= 0 && n < hostEls.length; n += step) {
-      if (!hostEls[n].classList.contains('is-dim')) { i = n; break; }
-    }
+    i = Math.min(hostEls.length - 1, Math.max(0, i + step));
     select(hostEls[i].dataset.host, { focus: true, hand: true });
   });
-
-  // ---- the legend under the stack doubles as a state filter ----
-  if (rackLegend) {
-    const active = new Set(['on', 'standby', 'off']);
-    ['on', 'standby', 'off'].forEach(state => {
-      const n = rackData.filter(u => u.state === state).length;
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'rackchip';
-      chip.dataset.state = state;
-      chip.setAttribute('aria-pressed', 'true');
-      chip.innerHTML = `<span class="rackchip__led"></span>${STATE_LABEL[state]} <b>${n}</b>`;
-      rackLegend.appendChild(chip);
-    });
-    rackLegend.addEventListener('click', (e) => {
-      const chip = e.target.closest('.rackchip');
-      if (!chip) return;
-      const state = chip.dataset.state;
-      if (active.has(state)) active.delete(state); else active.add(state);
-      if (!active.size) ['on', 'standby', 'off'].forEach(s => active.add(s));
-      rackLegend.querySelectorAll('.rackchip').forEach(c => {
-        const on = active.has(c.dataset.state);
-        c.classList.toggle('is-off', !on);
-        c.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      rackEls.forEach(el => el.classList.toggle('is-dim', !active.has(el.dataset.state)));
-      emit('rack:filter', { states: new Set(active) });
-    });
-  }
 
   select(hosts.some(h => h.id === OPEN) ? OPEN : hosts[0].id);
 }

@@ -15,8 +15,9 @@ own compose service. Settings come from the environment (server/.env):
   WEATHER_LABEL     name shown on the page (default: the looked-up name)
   WEATHER_OUT       path of weather.json
 
-Coordinates never end up in the JSON: the page only gets the label, so
-pick a town rather than your street.
+The coordinates the weather is asked for never end up in the JSON. The page
+gets the label, and for its map the middle of the town that label names, looked
+up by that name: it says no more than the label does. Pick a town all the same.
 """
 
 import json
@@ -69,16 +70,8 @@ def get_json(url, params):
         return json.load(r)
 
 
-def locate():
-    """Returns (lat, lon, label) from the environment."""
-    label = os.environ.get('WEATHER_LABEL', '').strip()
-    lat, lon = os.environ.get('WEATHER_LAT', '').strip(), os.environ.get('WEATHER_LON', '').strip()
-    if lat and lon:
-        return float(lat), float(lon), label or 'here'
-
-    place = os.environ.get('WEATHER_PLACE', '').strip()
-    if not place:
-        sys.exit('set WEATHER_PLACE, or WEATHER_LAT and WEATHER_LON')
+def search(place):
+    """The first place of this name in WEATHER_COUNTRY, or None."""
     country = os.environ.get('WEATHER_COUNTRY', '').strip().upper()
     params = {'name': place, 'count': 10, 'language': 'en', 'format': 'json'}
     if country:
@@ -87,15 +80,33 @@ def locate():
     while True:
         try:
             hits = get_json('https://geocoding-api.open-meteo.com/v1/search', params).get('results') or []
-            break
+            return hits[0] if hits else None
         except Exception as e:
             print(f'geocoding failed: {e}; retrying in 60s', file=sys.stderr, flush=True)
             time.sleep(60)
-    if not hits:
-        sys.exit(f'no place found for {place!r}' + (f' in {country}' if country else ''))
-    hit = hits[0]
-    print(f"location: {hit.get('name')}, {hit.get('admin1', '')}, {hit.get('country_code', '')}", flush=True)
-    return hit['latitude'], hit['longitude'], label or hit.get('name') or place
+
+
+def locate():
+    """Returns (lat, lon, label, at) from the environment; `at` is the longitude and
+    latitude of the place the label names, for the map, or None if there is none."""
+    label = os.environ.get('WEATHER_LABEL', '').strip()
+    lat, lon = os.environ.get('WEATHER_LAT', '').strip(), os.environ.get('WEATHER_LON', '').strip()
+    named = search(label) if label else None
+    if lat and lon:
+        lat, lon = float(lat), float(lon)
+    else:
+        place = os.environ.get('WEATHER_PLACE', '').strip()
+        if not place:
+            sys.exit('set WEATHER_PLACE, or WEATHER_LAT and WEATHER_LON')
+        hit = search(place)
+        if not hit:
+            sys.exit(f'no place found for {place!r}')
+        print(f"location: {hit.get('name')}, {hit.get('admin1', '')}, {hit.get('country_code', '')}", flush=True)
+        lat, lon = hit['latitude'], hit['longitude']
+        if not label:
+            label, named = hit.get('name') or place, hit
+    at = [round(named['longitude'], 2), round(named['latitude'], 2)] if named else None
+    return lat, lon, label or 'here', at
 
 
 def fetch(lat, lon):
@@ -108,8 +119,8 @@ def fetch(lat, lon):
     })
 
 
-def shape(payload, label):
-    """Reduce the API payload to what the page shows — no coordinates."""
+def shape(payload, label, at=None):
+    """Reduce the API payload to what the page shows; `at` is the label's town."""
     cur = payload.get('current') or {}
     day = payload.get('daily') or {}
     first = lambda k: (day.get(k) or [None])[0]
@@ -119,6 +130,7 @@ def shape(payload, label):
         'source': 'open-meteo',
         'ts': int(time.time()),
         'place': label,
+        'at': at,
         'tz': payload.get('timezone'),
         'is_day': bool(cur.get('is_day')),
         'code': code,
@@ -140,12 +152,12 @@ def main():
     out = os.environ.get('WEATHER_OUT') or (sys.argv[1] if len(sys.argv) > 1 else None)
     if not out:
         sys.exit('no output path: set WEATHER_OUT or pass it as the argument')
-    lat, lon, label = locate()
+    lat, lon, label, at = locate()
     print('polling open-meteo, writing ' + out, flush=True)
     while True:
         wait = POLL
         try:
-            data = shape(fetch(lat, lon), label)
+            data = shape(fetch(lat, lon), label, at)
             write_atomic(out, json.dumps(data, ensure_ascii=False, separators=(',', ':')))
         except urllib.error.HTTPError as e:
             if e.code == 429:

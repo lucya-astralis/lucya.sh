@@ -1,14 +1,13 @@
 /* The stack from forma (models/ there) in place of the rack photo in #inventory: the two LACK
    tables, everything under and on them and the two towers beside them, opened in the dark
-   close on the switch as it runs its self test, then lit and pulled back from (INTROS,
+   in their place, the switch running its self test, then eased back from and lit (INTROS,
    POST; ?rackintro=build has them come together from the bottom up instead), and then
    swaying slowly; a sideways drag turns them. The photo stays underneath: it is
    what shows until the model is in, and one press brings it back.
 
    It shows what the elevation beside it says (concept.js wires the two): every machine's
    lamps as its power state has them (power()), the one picked turned to and lit while the
-   rest dim (focus()), the one pointed at in the list lit (hover()), the ones the legend
-   filters out dimmed (mute()), and a tag over whichever is in question. The Surface on
+   rest dim (focus()), the one pointed at in the list lit (hover()), and a tag over whichever is in question. The Surface on
    top shows all of it on its display, the rack's status screen (SCREEN). A click on a
    machine fires rack3d:pick on the figure, the pointer resting on one rack3d:point, both
    with its node's name. A machine from outside the rack that has a model of its own takes
@@ -29,7 +28,7 @@ const MODEL_URL = new URL('stack.gltf?v=5ef3364e54', import.meta.url).href;
 const DEG = Math.PI / 180;
 const ENV = 0.54;   // how strongly the room's reflection shows
 // how far up the room's light goes once it is in: the key, the fill and the reflections
-const ROOM = 0.8;
+const ROOM = 0.58;
 // ?rackt=2.5 holds the build at that second, to look at one moment of it while tuning
 const HOLD = Number.parseFloat(new URLSearchParams(location.search).get('rackt'));
 
@@ -99,10 +98,10 @@ const VIEW = {
 
 // The cinematic openings, in place of the build (INTRO, or ?rackintro=pullback|crane|cascade
 // to see another; ?rackintro=build is the build above). The stack stands from the first frame, in
-// the dark, the camera close on its front; its lamps come on, then the room's light, and
+// the dark, the camera on its front; its lamps come on, then the room's light, and
 // the camera pulls back to the whole (VIEW). Each is made for the stack once it is in:
-// powerAt(m, i) when machine m's lamps come on (i its place bottom up), shot(t, ctx) the
-// close camera at t ({ target, distance, yaw, pitch }), pull [from, to] the seconds the
+// powerAt(m, i) when machine m's lamps come on (i its place bottom up), shot(t, whole) the
+// camera at t ({ target, distance, yaw, pitch }; whole is where it ends), pull [from, to] the seconds the
 // camera takes from the shot to the whole, light [from, to] those the room's light takes
 // to come up (the violet rim first). Halos glow round the lamps, strongest in the dark.
 const INTRO_PARAM = new URLSearchParams(location.search).get('rackintro');
@@ -114,7 +113,10 @@ const INTRO = INTRO_PARAM || 'pullback';
 const HALO = { dark: 1, lit: 0, size: [0.011, 0.045], grow: 4, biggest: 0.03, gap: 0.0015, most: 160, hot: 1.4, edge: 0.1, ramp: 0.5 };
 // how far the room's light is already up by the end of the pull back: a little of it
 // comes in with the camera, so the stack is more than its lamps while it widens
-const DUSK = 0.22;
+const DUSK = 0.28;
+// the faintest blue on the fronts while the lamps come on, up over these seconds, so the stack
+// is there to be seen being switched on; it goes as the room's light comes
+const WAKE = { color: '#8fb0ff', light: 0.09, over: [0.2, 1.4] };
 // The switch's power-on self test, which the pullback opens on: its power light comes on,
 // then a run of amber goes once across every port light from the left, green right
 // behind it, each light holding a moment (trail) after the run has passed; then all dark
@@ -128,6 +130,8 @@ const POST = {
   dark: 0.3,
   colors: { amber: '#ffae2a', system: '#ffffff' },   // amber as the palette's led_link-100
 };
+// how near the pullback starts, of the distance the whole stack is then seen from
+const OPENING = 0.9;
 const inOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 const span = (t, [a, b]) => clamp01((t - a) / (b - a));
 // a fixed shuffle, so the cascade comes on the same way every time
@@ -142,26 +146,21 @@ const shuffled = (n, seed) => {
   return order;
 };
 const INTROS = {
-  // close on the middle of the stack, dead ahead; the lamps run up from the bottom, then
-  // the camera pulls straight back and swings round to the whole
-  // dead ahead on the switch, all of it in frame, drifting back a little while it runs its
-  // self test (POST); while it runs, the rest of the stack and the towers already come on
-  // round it from the switch out, it last, and the camera pulls straight back and swings round to the whole, still in the
-  // dark, before the room's light comes up
-  pullback: ({ byName, machines, camera }) => {
+  // dead ahead on the whole stack, in its place on the page and only a little nearer than it
+  // will be (OPENING), drifting back while the switch runs its self test (POST); while it
+  // runs, the rest of the stack and the towers already come on round it from the switch out,
+  // it last, and the camera eases back and swings round, still in the dark, before the room's
+  // light comes up
+  pullback: ({ byName, machines }) => {
     const sw = byName.get(POST.node);
     const front = sw.front.getCenter(new Vector3());
     const up = POST.green[1] + POST.trail + POST.dark;
     const away = (m) => m.front.getCenter(new Vector3()).distanceTo(front);
     const near = machines.filter((m) => m !== sw).sort((a, b) => away(a) - away(b));
-    const halfWidth = ((sw.front.max.x - sw.front.min.x) / 2) * 1.14;
     return {
       post: sw,
       powerAt: (m) => (m === sw ? up : POST.amber[0] + 0.5 + near.indexOf(m) * 0.08),
-      shot: (t) => {
-        const fit = halfWidth / (Math.tan((VIEW.fov / 2) * DEG) * Math.min(camera.aspect, 1.6));
-        return { target: front, distance: Math.max(0.75, fit) * (1 + 0.08 * inOut(span(t, [0, up]))), yaw: 0, pitch: 0 };
-      },
+      shot: (t, whole) => ({ target: whole.target, distance: whole.distance * (OPENING + 0.03 * inOut(span(t, [0, up]))), yaw: 0, pitch: 4 }),
       // the pull starts in the dark, so the whole stack and the towers beside it show as
       // their lamps first; the room's light only comes up once it is all in frame
       pull: [up + 0.2, up + 3.4],
@@ -1619,7 +1618,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   key.position.set(1.6, 2.6, 2.4);
   // the room's violet, from the side behind and low: it edges the sides, and the lids,
   // which mirror anything at their grazing angle, only catch a sheen of it
-  const rim = new DirectionalLight(new Color('#8f72ff'), 1.05);
+  const rim = new DirectionalLight(new Color('#8f72ff'), 0.85);
   rim.position.set(-2.4, 0.5, -1.1);
   const fill = new DirectionalLight(new Color('#b9c6ff'), 0.38 * ROOM);
   fill.position.set(-2.2, 0.6, 1.2);
@@ -1680,18 +1679,21 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
       glows.push(...mine);
     });
   }
+  const wake = new DirectionalLight(new Color(WAKE.color), 0);   // the opening's alone
+  wake.position.set(-1.5, 2, 5);
+  scene.add(wake);
   const lights = [[key, key.intensity], [rim, rim.intensity], [fill, fill.intensity]];
+  const section = frame.closest('section');
   let room = 1;   // how far the room's light is up, 0 to 1 (the rim runs ahead of it)
   const lastStep = Math.max(...machines.map((m) => m.start + m.length));
   const settled = Math.max(lastStep, ...machines.map((m) => m.powerAt + POWER.ramp),
     intro ? Math.max(intro.pull[1], intro.light[1]) : 0);
 
   // ---- what is in question: picked (focus), pointed at in the list (hover) or here
-  // under the pointer (point), and what the legend leaves out (muted)
+  // under the pointer (point)
   let focus = null;
   let hover = null;
   let point = null;
-  let muted = new Set();
 
   // ---- a machine from outside the rack in the stack's place (ASIDE): loaded once, on
   // the first ask; `wanted` is what was asked for, `shown` what the stage has up
@@ -1814,7 +1816,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   const shotTarget = new Vector3();
   function pose(t, k) {
     const lit = hover || focus;
-    // the room's light: some of it (DUSK) with the pull back, then the violet rim first,
+    // the room's light: some of it (DUSK) with the pull back, after a hint of blue (WAKE), then the violet rim first,
     // the key, the fill, the reflections and the stage's own glow behind the canvas
     const dusk = DUSK * inOut(span(t, intro?.pull ?? [0, 1]));
     const up = intro && !shown ? dusk + (1 - dusk) * inOut(span(t, intro.light)) : 1;
@@ -1825,11 +1827,13 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
       lights[0][0].intensity = lights[0][1] * up;
       lights[1][0].intensity = lights[1][1] * edge;
       lights[2][0].intensity = lights[2][1] * up;
+      wake.intensity = WAKE.light * inOut(span(t, WAKE.over)) * (1 - up);
       if (up !== room) {
         room = up;
         for (const m of machines) shade(m, m.glow, room);
         floor.material.opacity = room;
         renderer.setClearColor(0x000000, 1 - room);
+        section?.style.setProperty('--room', room.toFixed(3));   // the glow behind it is the section's (concept.css)
       }
     }
     if (cables) cables.visible = !(intro && !shown && t < intro.pull[0]);
@@ -1852,7 +1856,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
       for (const lamp of m.lamps) {
         lamp.m.emissiveIntensity = lamp.base * hot * power * lampLevel(lamp, m.state, m.load, t, reduced);
       }
-      const glow = (lit && m.name !== lit) || muted.has(m.name) ? VIEW.dim : 1;
+      const glow = lit && m.name !== lit ? VIEW.dim : 1;
       if (m.glow !== glow) shade(m, Math.abs(glow - m.glow) < 0.004 ? glow : m.glow + (glow - m.glow) * k, room);
     }
     cam.target.lerp(goal.target, k);
@@ -1871,7 +1875,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     // pull back starts slow and keeps its pace as it widens
     const pulled = intro && !shown ? inOut(span(t, intro.pull)) : 1;
     if (pulled < 1) {
-      const shot = intro.shot(t);
+      const shot = intro.shot(t, cam);
       shotTarget.lerpVectors(shot.target, cam.target, pulled);
       distance = shot.distance * (cam.distance / shot.distance) ** pulled;
       yaw = shot.yaw + (yaw - shot.yaw) * pulled;
@@ -1977,8 +1981,11 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     const h = stage.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    // the canvas is the whole stage, the picture is framed in what its padding leaves free
+    // (concept.css): camera.aspect is that part's, and the view runs on past it on all sides
+    const pad = getComputedStyle(stage);
+    const [left, right, top, bottom] = ['Left', 'Right', 'Top', 'Bottom'].map((side) => parseFloat(pad[`padding${side}`]) || 0);
+    camera.setViewOffset(Math.max(80, w - left - right), Math.max(80, h - top - bottom), -left, -top, w, h);
     frameWhole();
     if (shown) shown.distance = asideDistance(shown);
     aim();
@@ -2147,11 +2154,6 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     /** Lights the machine as long as the list points at it; null lets it go. */
     hover(name) {
       hover = byName.has(name) ? name : null;
-      kick();
-    },
-    /** Dims these machines, the ones the legend filters out. */
-    mute(names) {
-      muted = new Set(names);
       kick();
     },
     /** 'on', 'standby', 'off' or 'down', and how busy the probe says it is (0 to 1), or

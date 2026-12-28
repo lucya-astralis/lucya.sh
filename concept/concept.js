@@ -1,11 +1,11 @@
 import { rackData } from '../js/systems-data.js?v=46fda98897';
-import { initSystems } from '../js/systems.js?v=6480f44896';
-import { initWeather, skyIcon } from '../js/weather.js?v=59e7d72afd';
+import { initSystems } from '../js/systems.js?v=e5332afa54';
+import { initWeather, skyIcon } from '../js/weather.js?v=50f633551f';
 import { initSpotify } from '../js/spotify.js?v=d232f075b5';
 import { initShelves } from '../js/shelves.js?v=74081bcda7';
 import { loadContent } from '../js/content.js?v=7d7826d694';
-import { initAbout } from '../js/about.js?v=b2cfa704e7';
-import { initTravel } from '../js/travel.js?v=281ee3fe61';
+import { initAbout } from '../js/about.js?v=ecf74c9a07';
+import { initTravel } from '../js/travel.js?v=65fef88f56';
 import { createScrambler } from '../js/text-scramble.js?v=6727611876';
 import { haptic, initHaptics } from '../js/haptics.js?v=30542443b5';
 import { seasons } from './seasons.js?v=1977b584f1';
@@ -92,7 +92,7 @@ reading.observe(document.querySelector('.rackside'));
 // rackData's `model`: a machine picked in the index is turned to and its sheet shown,
 // one clicked in the stack is picked in the index, a machine outside the rack shows its
 // own model in the stack's place if it has one (the laptops, the tablet, the iMac) and
-// otherwise turns the stack back to the whole, the legend's filter dims both, and every
+// otherwise turns the stack back to the whole, and every
 // machine's lamps show its state, live from /status.json where the probe reports it.
 const RACK_3D = true;
 const rackParam = new URLSearchParams(location.search).get('rack');
@@ -100,7 +100,6 @@ const rackPhoto = document.querySelector('.rackphoto');
 const rackView = document.getElementById('rackView');
 const racked = rackData.filter((u) => u.model);
 let rack3d = null;
-let rackMuted = [];
 
 // a host the probe reports up is on, however the inventory lists it; one it reports
 // down is down if it should be up, and otherwise just as the inventory says
@@ -121,10 +120,6 @@ rackView.addEventListener('rack:select', ({ detail }) => {
   else rack3d?.focus(detail.unit?.model || null);
 });
 rackView.addEventListener('rack:hover', ({ detail }) => rack3d?.hover(detail.unit?.model || null));
-rackView.addEventListener('rack:filter', ({ detail }) => {
-  rackMuted = racked.filter((u) => !detail.states.has(u.state)).map((u) => u.model);
-  rack3d?.mute(rackMuted);
-});
 const unitOf = (model) => racked.find((u) => u.model === model);
 // a tap that picks a machine in the stack: told from inside the stage's pointerup, still
 // the visitor's gesture, so it can be felt (js/haptics.js gives the buttons theirs)
@@ -149,11 +144,10 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
     started = true;
     near.disconnect();
     ahead.disconnect();
-    import('./rack/rack3d.js?v=36440bc8d0')
+    import('./rack/rack3d.js?v=5d60155ffd')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
         rack3d = rack;
-        rack.mute(rackMuted);
         powerRack();
       })
       .catch((err) => console.warn('[rack3d] keeping the photo:', err));
@@ -210,11 +204,8 @@ const islandToggles = [...island.querySelectorAll('[data-island]')];
 const islandProgress = byId('islandProgress');
 const islandOpenLink = byId('islandOpen');
 let clock = null;      // { start, total }: performance.now() at 0:00, and the length in s
-let peeking = false;   // opened by a new track, not by the visitor: it closes itself
-let peekTimer = 0;
 let tickTimer = 0;
 let openedAt = 0;      // scrollY when it opened; scrolling well away closes it
-let peekWaiting = false;
 
 const isOpen = () => island.classList.contains('is-open');
 const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -241,14 +232,10 @@ const runProgress = () => {
   islandProgress.classList.add('is-run');
 };
 
-function setIsland(open, peek = false) {
+// it opens for the visitor alone: a new track only changes the chip
+function setIsland(open) {
   open = open && island.classList.contains('is-live');
   const was = isOpen();
-  clearTimeout(peekTimer);
-  // the visitor opened it: a new track leaves it to them
-  if (open && peek && was && !peeking) return;
-  peeking = open && peek;
-  if (peeking) peekTimer = setTimeout(() => setIsland(false), 4500);
   if (open === was) return;
   island.classList.toggle('is-open', open);
   islandSheet.inert = !open;
@@ -261,18 +248,6 @@ function setIsland(open, peek = false) {
   tickTimer = setInterval(() => document.hidden || tick(), 1000);
   requestAnimationFrame(() => ['islandTitle', 'islandArtist'].forEach((id) => readAlong(byId(id))));
 }
-
-// a new track shows itself, once the page is up and someone is looking
-const peekIsland = () => {
-  if (document.hidden) return;
-  if (!document.body.classList.contains('is-ready')) { peekWaiting = true; return; }
-  setIsland(true, true);
-};
-// after the island itself has come in (concept.css: 2.8s + 1.2s)
-window.addEventListener('lucya:ready', () => {
-  if (peekWaiting) setTimeout(peekIsland, REDUCED ? 600 : 4300);
-  peekWaiting = false;
-});
 
 // the waveform and the progress take the cover's most vivid colour, lifted for the dark
 const rgbToHsl = (r, g, b) => {
@@ -383,7 +358,6 @@ window.addEventListener('lucya:track', ({ detail: track }) => {
   if (track.url) islandOpenLink.href = track.url;
   tintIsland(cover);
   if (isOpen()) requestAnimationFrame(() => ['islandTitle', 'islandArtist'].forEach((id) => readAlong(byId(id))));
-  peekIsland();
 });
 window.addEventListener('lucya:clock', ({ detail }) => {
   clock = detail;
@@ -399,10 +373,6 @@ islandToggles.forEach((b) => b.addEventListener('click', () => {
 island.querySelector('.island__chip').addEventListener('transitionend', (e) => {
   if (e.propertyName === 'max-width') ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id)));
 });
-// a hand on it holds a peek open; it goes a little after the hand does
-island.addEventListener('pointerenter', () => clearTimeout(peekTimer));
-island.addEventListener('pointerleave', () => { if (peeking) peekTimer = setTimeout(() => setIsland(false), 1800); });
-island.addEventListener('focusin', () => clearTimeout(peekTimer));
 document.addEventListener('pointerdown', (e) => { if (isOpen() && !island.contains(e.target)) setIsland(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) setIsland(false); });
 addEventListener('scroll', () => { if (isOpen() && Math.abs(scrollY - openedAt) > 140) setIsland(false); }, { passive: true });
@@ -450,7 +420,7 @@ loadContent().then((content) => {
     document.getElementById(id).append(...content.buttons.filter((b) => b.wall === wall).map(wallButton));
   }
   number(document.querySelectorAll('.walls__set .b81'));
-  initTravel(content, { reduced: REDUCED, lite: !!window.LUCYA_LITE });
+  initTravel(content, { reduced: REDUCED, lite: !!window.LUCYA_LITE, here });
 }).catch((err) => console.error('[content]', err));
 
 const snippet = document.getElementById('friendSnippet');
@@ -480,9 +450,6 @@ function paintFleet() {
 
   $('fleetHosts').textContent = `${up} / ${hosts}`;
   $('fleetSvc').textContent = `${ok} / ${services}`;
-  $('fleetHostsBar').style.transform = `scaleX(${percent(up, hosts) / 100})`;
-  $('fleetSvcBar').style.transform = `scaleX(${percent(ok, services) / 100})`;
-  $('fleetTag').textContent = stale ? 'Checkmk · stale' : 'Checkmk · live';
   $('fleetSummary').textContent = stale ? 'Telemetry outdated.' : healthy ? 'All systems operational.' : 'Systems require attention.';
   for (const h of fleet.hosts || []) {
     document.querySelector(`.host[data-host="${h?.name}"]`)?.setAttribute('data-live', String(h.state).toLowerCase());

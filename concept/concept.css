@@ -52,17 +52,6 @@ h2{ font-size:clamp(34px,5.4vw,84px); line-height:1.02; font-weight:500; letter-
 }
 .skip:focus-visible{ transform:none; }
 
-.tag{
-  display:inline-block;
-  margin-bottom:22px; padding:5px 13px;
-  border-radius:999px;
-  font:500 10px/1.4 "JetBrains Mono",monospace;
-  letter-spacing:.2em; text-transform:uppercase;
-  color:var(--champagne);
-  background:rgba(255,255,255,.05);
-  box-shadow:inset 0 0 0 1px var(--faint);
-}
-
 /* ---- handover: the dark between the intro and the page ----------------- */
 /* The intro's last frame, the display, fades away on plain black, and it stays black
    until the dawn comes up out of it (html.is-dawn). */
@@ -388,9 +377,17 @@ html.lite{ --glint-n:1; }   /* weak machines see it once */
 /* the gaps follow the shorter of the two sides: by height alone a tablet held upright
    (iPad mini: 744 x 1133) opens holes of a third of its screen between them */
 section{ padding:clamp(88px,min(15vh,15vw),190px) var(--gutter); }
+/* A picture and the words beside it stand in the middle of the page as a pair; everything else
+   starts at the left edge. The portrait and the rack below share their columns, so the words
+   of both begin on one line. */
+.who,.rackview{ --rack:clamp(270px,min(23.5vw,40svh),430px); --side:clamp(640px,50vw,820px); --gap:clamp(28px,3vw,60px); }
 .who{
   display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:clamp(36px,4vw,64px) clamp(48px,8vw,130px); align-items:center;
   padding:clamp(70px,12vh,130px) var(--gutter);
+}
+@media (min-width:1141px){
+  .who{ grid-template-columns:var(--rack) var(--side); column-gap:var(--gap); justify-content:center; padding-inline:0; }
+  .who .who__pfp{ width:min(100%,clamp(250px,18.5vw,290px)); }
 }
 .who__id{ display:grid; gap:34px; justify-items:center; }
 /* stuck on like the ones on the lid */
@@ -412,24 +409,15 @@ section{ padding:clamp(88px,min(15vh,15vw),190px) var(--gutter); }
 .who__line{ margin-top:14px; font:400 clamp(12px,1vw,14px)/1.5 "JetBrains Mono",monospace; color:var(--champagne); }
 .who__body{ margin-top:clamp(20px,3vh,32px); max-width:56ch; color:var(--dim); font-size:clamp(17px,1.4vw,21px); line-height:1.5; }
 .who__body p + p{ margin-top:.8em; }
-.who__more{ grid-column:1 / -1; padding-top:clamp(26px,4vh,40px); border-top:1px solid var(--faint); }
-.who__more h3{ margin:0 0 14px; font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-/* a short list: across the width in two columns, so it does not leave half the row empty */
-.who__facts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(32px,6vw,110px); margin:0; padding:0; list-style:none; counter-reset:fact; }
-.who__facts li{ counter-increment:fact; display:flex; gap:14px; padding:7px 0; font-size:15px; line-height:1.4; }
-.who__facts li::before{ content:counter(fact,decimal-leading-zero); flex:none; padding-top:2px; font:400 11px/1.4 "JetBrains Mono",monospace; color:var(--champagne); }
-.who__facts a{ text-decoration:underline; text-underline-offset:3px; }
 
-.telemetry{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:clamp(24px,4vw,72px); align-items:end; padding-block:clamp(56px,min(10vh,10vw),110px); }
-.telemetry h2{ font-size:clamp(26px,3vw,44px); }
-.fleet__more{ display:inline-block; margin-top:12px; font:400 12px/1.4 "JetBrains Mono",monospace; color:var(--champagne); }
-.fleet{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(16px,2.4vw,36px); }
-.fleet__stat{ display:flex; flex-direction:column; gap:6px; min-width:0; }
-.fleet__stat span,.metric > span{ font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-.fleet__stat b{ font-size:clamp(24px,2.6vw,38px); line-height:1.05; font-weight:500; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.metric > span{ font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
 .metric em{ font:400 11px/1.5 "JetBrains Mono",monospace; font-style:normal; color:var(--dim); }
 
-.metrics{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:clamp(16px,2.4vw,36px); padding-top:clamp(18px,2.4vh,26px); border-top:1px solid rgba(255,255,255,.09); }
+.metrics{
+  padding:clamp(18px,2vw,26px); border-radius:24px;
+  background:linear-gradient(170deg,#0d0d0e 0%,#050505 60%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.1);
+}
 .metric{ display:flex; flex-direction:column; gap:6px; min-width:0; }
 .metric b{ font-size:clamp(24px,2.6vw,38px); line-height:1.05; font-weight:500; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
 .metric b span{ font:inherit; color:inherit; letter-spacing:inherit; }
@@ -446,7 +434,7 @@ section{ padding:clamp(88px,min(15vh,15vw),190px) var(--gutter); }
    up: these use the system's mincho, not the subset, and cost no font bytes */
 #wxMetric{ --jp-serif:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Serif JP",serif; --vermilion:#d0482f; }
 .wx__trip small{ margin-left:2px; font:600 .5em/1 var(--jp-serif); letter-spacing:.04em; color:var(--champagne); }
-/* one row beside the stamps, so the card stays level with the fleet next to it */
+/* one row beside the stamps, so the card stays low */
 .wx__road{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-top:14px; }
 .wx__road[hidden]{ display:none; }
 .wx__road .meter{ flex:0 0 100%; order:1; margin-top:0; }
@@ -534,39 +522,86 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
   background:linear-gradient(170deg,#0d0d0e 0%,#050505 60%);
 }
 
-.inventory__head{ margin-bottom:clamp(36px,6vh,72px); }
-.inventory__lede{ max-width:54ch; margin-top:clamp(16px,2.4vh,26px); color:var(--dim); font-size:clamp(16px,1.25vw,18px); line-height:1.5; }
-.rackview{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:clamp(24px,3vw,48px); align-items:start; }
-.rackphoto{ position:sticky; top:96px; margin:0; }
-.rackphoto img{ display:block; width:100%; height:auto; border-radius:18px; box-shadow:0 0 0 1px rgba(255,255,255,.1); }
-.rackphoto figcaption{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; margin-top:10px; padding:0 4px; font:400 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.14em; color:var(--dim); }
-/* the stack in 3D over the photo (rack/rack3d.js): upright as the stack is, as tall as the
-   screen leaves room for; the photo fills the same frame and is what shows until the
-   model is in */
-.rack3d{ position:relative; aspect-ratio:3 / 4; max-height:calc(100svh - 136px); }
-.rack3d > img{ position:absolute; inset:0; height:100%; object-fit:cover; transition:opacity .8s ease; }
+/* ---- the rack's room ------------------------------------------------------ */
+/* The stack and the terminal beside it are one pair in the middle of the page, a screen high,
+   with the machines by name over the terminal and the fleet in a line under both. --rack is as
+   wide as the stack looks at rest; it turns in --zone, which is centred on it and wider. The
+   stage runs from edge to edge, and its padding (--l --r --t --b) leaves the zone free, which
+   rack3d.js reads. */
+.inventory{ position:relative; isolation:isolate; padding-block:0; scroll-margin-top:-96px; }
+.inventory::before{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(60% 62% at 50% 52%,rgba(124,96,230,.26),rgba(124,96,230,0) 74%),linear-gradient(#000,#0a0813 20%,#0b0914 78%,#000);
+  opacity:var(--room,1);   /* dark while the stack's opening is (rack3d.js) */
+}
+.inventory:has(.rack3d:not(.is-3d))::before{ opacity:1; }
+.rackview{
+  --zone:calc(var(--rack) * 1.75);
+  --start:calc(50vw - (var(--rack) + var(--gap) + var(--side)) / 2);
+  --l:max(0px,calc(var(--start) - (var(--zone) - var(--rack)) / 2)); --r:calc(100vw - var(--l) - var(--zone));
+  --t:clamp(96px,11vh,120px); --b:112px;
+  display:grid; grid-template:auto auto 1fr auto / var(--rack) var(--side);
+  column-gap:var(--gap); row-gap:0; justify-content:center;
+  min-height:max(100svh,680px); padding:max(116px,calc(50svh - 330px)) 0 26px;
+}
+.rackphoto{ position:absolute; inset:0; margin:0; }
+.rackview > :not(.rackphoto){ z-index:1; }
+.rackhead{ grid-area:1 / 2; max-width:none; font-size:clamp(40px,min(4vw,6.6svh),60px); white-space:nowrap; }
+.rackview .hosts{ grid-area:2 / 2; gap:2px 14px; margin-top:clamp(12px,2vh,22px); }
+.rackside{ grid-area:3 / 2; margin-top:clamp(12px,2vh,24px); }
+.fleet{ grid-area:4 / 1 / auto / -1; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:6px 26px; margin:20px 0 0; color:var(--dim); font-size:14px; line-height:1.4; }
+.fleet b{ font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums; }
+.fleet a{ color:inherit; text-decoration:underline; text-underline-offset:3px; }
+@media (min-width:1141px){
+  .rackside .nterm__body{ font-size:clamp(8.5px,calc((100cqi - 40px) / (var(--cols,100) * .62)),clamp(9.5px,1.2svh,13px)); }
+}
+.rackphoto img{ display:block; border-radius:18px; box-shadow:0 0 0 1px rgba(255,255,255,.1); object-fit:cover; }
+.rackphoto > img,.rack3d > img{ position:absolute; top:var(--t); left:var(--start); width:calc(var(--rack) + var(--gap) - 20px); height:calc(100% - var(--t) - var(--b)); }
+/* the stack in 3D over the photo (rack/rack3d.js); the photo stands where the stack will and
+   is what shows until the model is in */
+.rack3d{ position:absolute; inset:0; }
+.rack3d > img{ transition:opacity .8s ease; }
 .rack3d.is-3d > img{ opacity:0; }
-.rack3d__stage{ position:absolute; inset:0; overflow:hidden; border-radius:18px; box-shadow:0 0 0 1px rgba(255,255,255,.1); background:radial-gradient(70% 55% at 50% 64%,rgba(124,96,230,.2),rgba(124,96,230,0) 70%),linear-gradient(#08070d,#110f1a 72%,#0b0a10); opacity:0; visibility:hidden; transition:opacity .8s ease,visibility 0s .8s; touch-action:pan-y; cursor:grab; }
+.rack3d__stage{ position:absolute; inset:0; padding:var(--t) var(--r) var(--b) var(--l); overflow:hidden; opacity:0; visibility:hidden; transition:opacity .8s ease,visibility 0s .8s; touch-action:pan-y; cursor:grab; }
 .rack3d.is-3d .rack3d__stage{ opacity:1; visibility:visible; transition:opacity .8s ease; }
 .rack3d__stage.is-dragging{ cursor:grabbing; }
-.rack3d__stage canvas{ display:block; width:100%; height:100%; transition:opacity .28s ease; }
+.rack3d__stage canvas{
+  position:absolute; inset:0; display:block; width:100%; height:100%; transition:opacity .28s ease;
+  -webkit-mask:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent);
+          mask:linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent);
+}
 .rack3d__stage.is-swapping canvas{ opacity:0; }
+/* a machine seen close is wider than its place: it ends before the words beside it */
+@media (min-width:1141px){
+  .rack3d__stage.is-focus canvas{
+    --edge:calc(var(--start) + var(--rack) + var(--gap));
+    -webkit-mask:linear-gradient(90deg,#000 calc(var(--edge) - 100px),transparent calc(var(--edge) - 6px)),linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent); -webkit-mask-composite:source-in;
+            mask:linear-gradient(90deg,#000 calc(var(--edge) - 100px),transparent calc(var(--edge) - 6px)),linear-gradient(transparent,#000 90px,#000 calc(100% - 90px),transparent); mask-composite:intersect;
+  }
+}
 .rack3d__stage.is-over{ cursor:pointer; }
-.rack3d__hint{ position:absolute; top:16px; left:18px; font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); pointer-events:none; transition:opacity .4s ease; }
+.rack3d__hint{ position:absolute; bottom:88px; left:var(--l); right:var(--r); text-align:center; font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); pointer-events:none; transition:opacity .4s ease; }
 .rack3d__stage.is-focus .rack3d__hint{ opacity:0; }
 /* the tag over the machine in question, on a stem down to the top of its front */
 .rack3d__pin{ position:absolute; top:0; left:0; display:flex; align-items:baseline; gap:8px; padding:7px 12px 7px 11px; border-radius:999px; background:rgba(8,7,13,.74); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.06em; color:var(--dim); white-space:nowrap; pointer-events:none; translate:-50% calc(-100% - 12px); opacity:0; transition:opacity .25s ease; }
 .rack3d__pin b{ font:500 13px/1 "Space Grotesk",sans-serif; letter-spacing:0; color:var(--ink); }
 .rack3d__pin::after{ content:""; position:absolute; top:100%; left:50%; width:1px; height:12px; background:linear-gradient(rgba(236,235,231,.55),rgba(236,235,231,0)); }
 .rack3d__pin.is-on{ opacity:1; }
-.rack3d__ctl{ position:absolute; right:12px; bottom:12px; display:flex; gap:6px; }
+.rack3d__ctl{ position:absolute; left:var(--l); right:var(--r); bottom:78px; display:flex; justify-content:center; gap:6px; pointer-events:none; }
+.rack3d__ctl button{ pointer-events:auto; }
+/* with a mouse the keys stay away until it is over the stack, and stand where the hint was */
+@media (hover:hover) and (min-width:1141px){
+  .rack3d.is-3d .rack3d__ctl{ opacity:0; transition:opacity .3s ease; }
+  .rack3d.is-3d .rack3d__ctl:has(button:not([hidden])[data-act="all"]),.rack3d:is(:hover,:focus-within) .rack3d__ctl{ opacity:1; }
+  .rack3d:is(:hover,:focus-within) .rack3d__hint{ opacity:0; }
+}
 .rack3d__ctl button{ padding:8px 12px; border:0; border-radius:999px; background:rgba(8,7,13,.6); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); color:var(--ink); font:400 11px/1 "JetBrains Mono",monospace; letter-spacing:.04em; cursor:pointer; transition:background .3s; }
 .rack3d__ctl button:hover{ background:rgba(40,34,62,.75); }
 .rack3d__ctl button[hidden],.rack3d:not(.is-3d) .rack3d__ctl :is([data-act="replay"],[data-act="all"]){ display:none; }
 
 /* beside the stack: every machine by name, the neofetch of the one picked under them,
-   and under that where a rack machine sits and what it is for */
-.rackside{ display:grid; gap:clamp(14px,2.2vh,22px); min-width:0; }
+   and under that what a rack machine is for */
+.rackside{ display:grid; align-content:start; gap:clamp(14px,2.2vh,22px); min-width:0; }
 .rackside > .tray{ min-width:0; }
 .hosts{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 18px; align-items:start; }
 .hosts__grp{ padding-top:9px; font:400 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
@@ -585,28 +620,24 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 .host.is-hover{ background:rgba(255,255,255,.08); color:var(--ink); }
 @media (hover:hover){ .host:hover{ background:rgba(255,255,255,.08); color:var(--ink); } }
 .host.is-active{ background:rgba(255,255,255,.15); box-shadow:inset 0 0 0 1px rgba(255,255,255,.24); color:var(--ink); }
-.host.is-dim{ opacity:.25; }
 /* the machines in daily use: brighter, with a mark after the name */
 .host--main{ color:var(--ink); }
 .host--main::after{ content:""; flex:none; width:5px; height:5px; border-radius:50%; background:var(--champagne); }
 /* a light pipe in the front panel: lit through, half lit asleep, dark in reserve. The
    shape carries the state, so it needs no traffic light; red is kept for a real failure */
-.host__led,.rackchip__led{ flex:none; display:inline-block; width:3px; height:11px; border-radius:1.5px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
-[data-state="on"] :is(.host__led,.rackchip__led){ background:var(--lamp); box-shadow:0 0 8px var(--lamp-glow); }
-[data-state="standby"] :is(.host__led,.rackchip__led){ background:linear-gradient(to top,var(--lamp) 45%,rgba(255,255,255,.1) 45%); box-shadow:none; }
+.host__led{ flex:none; display:inline-block; width:3px; height:11px; border-radius:1.5px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+[data-state="on"] .host__led{ background:var(--lamp); box-shadow:0 0 8px var(--lamp-glow); }
+[data-state="standby"] .host__led{ background:linear-gradient(to top,var(--lamp) 45%,rgba(255,255,255,.1) 45%); box-shadow:none; }
 .host[data-live="down"] .host__led{ background:#e0524d; box-shadow:none; animation:none !important; }
 
-/* the legend under the stack doubles as a filter */
-.racklegend{ display:flex; flex-wrap:wrap; gap:2px; margin:-5px -8px; }
-.rackchip{ display:inline-flex; align-items:center; gap:7px; padding:5px 8px; border:0; border-radius:999px; background:none; color:var(--dim); font:inherit; letter-spacing:inherit; text-transform:uppercase; cursor:pointer; transition:color .3s, opacity .3s, background .3s; }
-@media (hover:hover){ .rackchip:hover{ background:rgba(255,255,255,.06); color:var(--ink); } }
-.rackchip b{ font-weight:400; color:var(--ink); }
-.rackchip.is-off{ opacity:.4; }
+/* in the rack's room the names are words, not keys: only the one picked has a body */
+.rackview .host{ padding:6px 9px; }
+.rackview .host:not(.is-active,.is-hover,:hover,:active){ background:none; box-shadow:none; }
+.rackview .hosts__set{ gap:2px; }
+.rackview .hosts__grp{ padding-top:7px; }
 
-.hostnote{ max-width:64ch; margin:0; padding:0 4px; color:var(--dim); font-size:15px; line-height:1.5; }
+.hostnote{ max-width:90ch; margin:0; padding:0 4px; color:var(--dim); font-size:15px; line-height:1.5; }
 .hostnote:empty{ display:none; }
-.hostnote__meta{ display:flex; align-items:flex-start; gap:9px; margin-bottom:6px; font:400 11px/1.4 "JetBrains Mono",monospace; color:var(--dim); }
-.hostnote__meta .host__led{ margin-top:2px; }
 
 /* the type is set by the sheet's widest line (--cols, from js/systems.js) so it fills
    the terminal's width, between a size still read on a phone and the desk's */
@@ -626,7 +657,7 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 .nterm__logo{ flex:none; width:calc(var(--head) * 1ch); }
 /* too narrow for both: the logo over the info, the info sized to its own width and
    wrapping where a line is still too long, and the lines that only lined them up gone */
-@container (max-width:600px){
+@container (max-width:560px){
   .nterm__body.is-split{ flex-direction:column; gap:1.3em; font-size:clamp(9.5px,calc((100cqi - 40px) / (var(--info,60) * .62)),12px); white-space:normal; }
   .nterm__body.is-split .nterm__logo{ width:auto; font-size:.8em; white-space:pre; }
   .nterm__body.is-split .nterm__info{ white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -1010,9 +1041,13 @@ html.lite .mstage__glow{ display:none; }
 @keyframes sheet-fade{ from{ opacity:0; } }
 @keyframes sheet-rise{ from{ opacity:0; transform:translateY(18px) scale(.985); } }
 
+/* a collection, not a chapter: small heading, little air */
+.walls{ padding-block:clamp(48px,8vh,84px); }
+.walls h2{ max-width:none; font-size:clamp(26px,2.7vw,40px); }
+.walls__group h3{ margin:0 0 14px; font-size:clamp(18px,1.5vw,22px); line-height:1.2; font-weight:500; letter-spacing:-.01em; }
 .wall{
   display:grid; grid-template-columns:repeat(auto-fill,88px); justify-content:space-between; gap:12px 10px;
-  margin-top:clamp(30px,5vh,56px);
+  margin-top:clamp(22px,3vh,32px);
 }
 .b81{ position:relative; display:block; width:88px; height:31px; transition:transform .45s var(--spring),opacity .3s var(--calm),filter .3s var(--calm); }
 .b81 img{ display:block; width:88px; height:31px; image-rendering:pixelated; transition:box-shadow .3s; }
@@ -1028,7 +1063,7 @@ html.lite .mstage__glow{ display:none; }
 }
 a.b81::after{ content:attr(data-name) " ↗"; }
 .b81:is(:hover,:focus-visible)::after{ opacity:1; translate:-50% 0; }
-.walls__group{ margin-top:clamp(30px,5vh,48px); }
+.walls__group{ margin-top:clamp(20px,3vh,28px); }
 .walls__group .wall{ margin-top:12px; }
 @media (min-width:561px){
   /* the small groups keep to their own width and share a row while it fits, else the next wraps below */
@@ -1036,7 +1071,7 @@ a.b81::after{ content:attr(data-name) " ↗"; }
   .walls__group{ max-width:100%; }
   .walls__group .wall{ display:flex; flex-wrap:wrap; justify-content:flex-start; gap:12px; }
 }
-.walls__join{ margin-top:clamp(30px,5vh,48px); }
+.walls__join{ margin-top:clamp(18px,2.6vh,26px); }
 .walls__note{ display:flex; align-items:center; gap:14px; color:var(--dim); }
 .walls__note img{ flex:none; width:88px; height:31px; image-rendering:pixelated; box-shadow:0 0 0 1px rgba(255,255,255,.12); }
 .friends__snippet{ position:relative; display:block; width:100%; max-width:100%; margin-top:14px; padding:40px 16px 14px; border:0; border-radius:14px; background:rgba(255,255,255,.04); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); color:rgba(236,235,231,.7); font:400 11px/1.6 "JetBrains Mono",monospace; text-align:left; overflow-wrap:anywhere; cursor:pointer; transition:background .25s,box-shadow .25s,color .25s; }
@@ -1051,59 +1086,77 @@ a.b81::after{ content:attr(data-name) " ↗"; }
 .cta i{ font-style:normal; transition:transform .5s var(--spring); }
 .cta b{ font-weight:400; color:var(--dim); transition:color .25s; }
 .cta--sm{ gap:6px; padding:6px 12px; font-size:11px; }
-a.cta:hover,:is(.house,.realm):hover .cta{ background:var(--ink); color:#000; box-shadow:inset 0 0 0 1px var(--ink); }
-a.cta:hover b,:is(.house,.realm):hover .cta b{ color:rgba(0,0,0,.55); }
-a.cta:hover i,:is(.house,.realm):hover .cta i{ transform:translate(2px,-2px); }
+a.cta:hover,.house:hover .cta{ background:var(--ink); color:#000; box-shadow:inset 0 0 0 1px var(--ink); }
+a.cta:hover b,.house:hover .cta b{ color:rgba(0,0,0,.55); }
+a.cta:hover i,.house:hover .cta i{ transform:translate(2px,-2px); }
 .site__kicker{ font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.06em; color:var(--champagne); }
-.house{
-  display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:clamp(20px,3.4vw,52px); align-items:center;
-  margin-top:clamp(36px,6vh,72px);
-}
+/* the two smaller ones, side by side under the big one */
+.houses{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,3.4vw,52px); margin-top:clamp(40px,7vh,80px); }
+.house{ display:block; }
 .house img{ display:block; width:100%; aspect-ratio:40 / 21; object-fit:cover; border-radius:18px; box-shadow:0 0 0 1px rgba(255,255,255,.1),0 24px 60px -30px rgba(0,0,0,.9); transition:transform 1.1s var(--spring),box-shadow .6s var(--calm); }
 .house:hover img{ transform:translateY(-4px) scale(1.012); box-shadow:0 0 0 1px rgba(255,255,255,.24),0 36px 80px -30px rgba(120,100,200,.35); }
-.house h3{ margin:10px 0 0; font-size:clamp(32px,4.4vw,64px); line-height:1.04; font-weight:500; letter-spacing:-.02em; overflow-wrap:anywhere; }
-.house p{ margin-top:12px; max-width:34ch; color:var(--dim); }
-.house .cta,.realm .cta{ margin-top:22px; }
-.house h3,.realm h3{ transition:color .3s; }
-.house--flip{ grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); margin-top:clamp(56px,10vh,110px); }
-.house--flip img{ order:2; }
+.house > div{ margin-top:22px; }
+.house h3{ margin:6px 0 0; font-size:clamp(24px,2.4vw,36px); line-height:1.1; font-weight:500; letter-spacing:-.02em; overflow-wrap:anywhere; }
+.house p{ margin-top:8px; max-width:44ch; color:var(--dim); }
+.house .cta{ margin-top:16px; }
 
-/* the capital behind the words */
+/* Shinsei Concordia is a world of its own, so it leaves the page's: the capital from edge to
+   edge and a screen high, its night blue in place of the page's black and lamplight. The black
+   gives way to it at the top and comes back at the bottom. */
 .realm{
+  --night:4,9,22; --ice:#b4cdf2;
   position:relative; isolation:isolate; overflow:hidden;
-  display:flex; flex-direction:column; align-items:flex-start;
-  min-height:clamp(340px,36vw,500px);
-  margin-top:clamp(56px,10vh,110px);
-  padding:clamp(24px,3.4vw,52px);
-  border-radius:18px;
-  background:linear-gradient(170deg,#0d0d0e 0%,#050505 60%);
-  box-shadow:0 0 0 1px rgba(255,255,255,.1);
-  transition:box-shadow .6s var(--calm);
+  display:flex; flex-direction:column; justify-content:space-between; gap:48px;
+  min-height:clamp(560px,100svh,1100px);
+  margin:clamp(20px,4vh,48px) calc(var(--gutter) * -1) 0;
+  padding:clamp(72px,10vh,128px) var(--gutter) clamp(76px,12vh,142px);
+  color:#eaf1fd; background:rgb(var(--night));
 }
-.realm:hover{ box-shadow:0 0 0 1px rgba(255,255,255,.24),0 36px 80px -36px rgba(120,140,220,.4); }
-.realm::after{ content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to right,rgba(5,5,5,.92) 18%,rgba(5,5,5,.5) 54%,transparent 82%); }
-.realm__city{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 60%; transition:transform 1.1s var(--spring); }
-.realm:hover .realm__city{ transform:scale(1.03); }
-.realm__emblem{ width:clamp(62px,7vw,96px); margin-top:14px; }
-.realm h3{ margin:auto 0 0; padding-top:18px; font-size:clamp(32px,4.4vw,64px); line-height:1.04; font-weight:500; letter-spacing:-.02em; }
-.realm p{ margin-top:12px; max-width:40ch; color:var(--dim); }
+.realm::after{
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:
+    linear-gradient(#000,transparent 20%,transparent 82%,#000),
+    radial-gradient(75% 62% at 0% 88%,rgba(var(--night),.94) 20%,rgba(var(--night),.6) 55%,transparent);
+}
+.realm__view{ position:absolute; inset:0; z-index:-2; }
+/* far enough left that the tower stands clear of the line beside the emblem */
+.realm__city{ width:100%; height:100%; object-fit:cover; object-position:15% 24%; transition:transform 2.4s var(--spring); }
+@media (max-aspect-ratio:1/1){
+  .realm__view{ top:16%; height:min(110vw,64%); mask-image:linear-gradient(transparent,#000 12%,#000 68%,transparent); }
+  .realm{ padding-top:clamp(52px,9svh,88px); }
+  .realm__city{ object-position:50% 24%; }
+}
+.realm:hover .realm__city{ transform:scale(1.025); }
+.realm__top{ display:flex; align-items:center; gap:18px; }
+.realm__emblem{ width:clamp(56px,5.4vw,80px); }
+.realm .site__kicker{ color:var(--ice); text-shadow:0 1px 5px #020611; }
+.realm h3{ margin:0; font-size:clamp(40px,7.4vw,116px); line-height:.98; font-weight:500; letter-spacing:-.035em; }
+.realm p{ margin-top:18px; max-width:46ch; color:rgba(214,228,250,.8); }
+.realm .cta{ margin-top:26px; color:#eaf1fd; box-shadow:inset 0 0 0 1px rgba(180,205,242,.45); }
+.realm:hover .cta{ background:var(--ice); color:#050b18; box-shadow:none; }
+.realm:focus-visible{ outline-offset:-6px; }
 
 /* ---- travel -------------------------------------------------------------- */
 /* The globe lies on the page itself, with nothing round it; seen close, the land runs out into
    the black. What is worked by hand are keys as elsewhere, the words are plain type. */
+/* the globe takes the screen, the words lie on it; both in one cell, so without a map the
+   words keep their place */
+.travel{ display:grid; grid-template-columns:minmax(0,1fr); padding-top:0; }
+.travel__head{ grid-area:1 / 1; z-index:2; align-self:start; pointer-events:none; padding-top:clamp(88px,13vh,130px); text-shadow:0 0 26px #000,0 0 8px rgba(0,0,0,.7); }
 .travel__head{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:28px clamp(32px,6vw,110px); }
 .travel__count{ display:flex; flex-wrap:wrap; gap:16px clamp(22px,3vw,48px); margin:0; padding:0; list-style:none; }
 .travel__count li{ display:flex; flex-direction:column; gap:6px; }
 .travel__count b{ font-size:clamp(24px,2.6vw,38px); line-height:1.05; font-weight:500; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
 .travel__count small{ font-size:.55em; font-weight:400; letter-spacing:0; color:var(--dim); }
 .travel__count span{ font:400 11px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-.atlas{ position:relative; height:clamp(460px,84vh,860px); margin-top:clamp(12px,2vh,24px); isolation:isolate; }
+/* --sky: the height the words take at the top; the globe is framed under it (map.js) */
+.atlas{ --sky:200; grid-area:1 / 1; position:relative; height:clamp(560px,100svh,1100px); margin-inline:calc(var(--gutter) * -1); isolation:isolate; }
 .atlas[hidden]{ display:none; }
 .atlas canvas,.atlas__flat{ position:absolute; inset:0; width:100%; height:100%; }
 /* the page's black over the edges, so the globe has no frame */
 .atlas::after{
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(90deg,#000,transparent 9%,transparent 91%,#000),linear-gradient(#000,transparent 5%,transparent 90%,#000);
+  background:linear-gradient(#000,rgba(0,0,0,.55) 16%,transparent 34%,transparent 86%,#000);
 }
 .atlas canvas{ cursor:grab; touch-action:pan-x pan-y; opacity:0; transition:opacity 1.2s ease; -webkit-user-select:none; user-select:none; }
 .atlas.is-live canvas{ opacity:1; }
@@ -1120,9 +1173,18 @@ a.cta:hover i,:is(.house,.realm):hover .cta i{ transform:translate(2px,-2px); }
 .atlas__label.is-airport{ padding:2px 6px; font:500 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.06em; color:var(--lamp); }
 .atlas__label.is-active{ background:var(--lamp); color:#000; }
 .atlas__label.is-tip{ color:var(--dim); }
-.atlas__views{ position:absolute; z-index:2; top:8px; left:0; font-size:13px; }
+/* where I am right now */
+.atlas__here{ position:absolute; z-index:1; top:-7px; left:-7px; width:14px; height:14px; border-radius:50%; background:#0a84ff; box-shadow:0 0 0 3px #fff,0 1px 7px 3px rgba(0,0,0,.4); opacity:0; transition:opacity .25s ease; }
+.atlas__here.is-on{ opacity:1; }
+.atlas__here::after{ content:""; position:absolute; z-index:-1; inset:0; border-radius:50%; background:#0a84ff; opacity:0; }
+.atlas__here.is-on::after{ animation:here 2.8s ease-out infinite; }
+@keyframes here{ from{ scale:1; opacity:.5; } to{ scale:4.4; opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .atlas__here.is-on::after{ animation:none; } }
+.atlas__flat .is-here{ pointer-events:none; }
+.atlas__flat .is-here circle{ fill:#0a84ff; stroke:#fff; stroke-width:3; vector-effect:non-scaling-stroke; }
+.atlas__views{ position:absolute; z-index:2; bottom:28px; right:calc(var(--gutter) + 104px); font-size:13px; }
 /* two keys in one, dark as the ones below */
-.atlas__zoom{ position:absolute; z-index:2; top:8px; right:0; display:flex; }
+.atlas__zoom{ position:absolute; z-index:2; bottom:28px; right:var(--gutter); display:flex; }
 .atlas__zoom button{
   display:grid; place-items:center; width:44px; height:36px; padding:0; border:0; border-radius:999px 0 0 999px;
   background:rgba(24,24,26,.92); box-shadow:var(--raised);
@@ -1133,14 +1195,15 @@ a.cta:hover i,:is(.house,.realm):hover .cta i{ transform:translate(2px,-2px); }
 .atlas__zoom button:focus-visible{ z-index:1; }
 @media (pointer:coarse){ .atlas__views button{ padding:9px 13px; } .atlas__zoom button{ width:48px; height:42px; } }
 .atlas__note{
-  position:absolute; z-index:2; left:0; bottom:8px; max-width:min(100%,46ch); margin:0; pointer-events:none;
+  position:absolute; z-index:2; left:var(--gutter); bottom:28px; max-width:min(100%,46ch); margin:0; pointer-events:none;
   display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; text-shadow:0 0 18px #000,0 0 6px #000;
 }
 .atlas__note b{ font-size:clamp(26px,3vw,44px); line-height:1.1; font-weight:500; letter-spacing:-.02em; }
 .atlas__note span{ font-family:"Noto Sans JP",sans-serif; font-size:clamp(15px,1.3vw,18px); color:var(--dim); }
 .atlas__note em{ flex-basis:100%; font:400 12px/1.6 "JetBrains Mono",monospace; color:var(--dim); }
 .atlas__note .flag{ height:clamp(18px,1.9vw,26px); border-radius:3px; }
-.travel__index{ margin-top:clamp(20px,3vh,32px); }
+/* the index, and beside it where I am right now */
+.travel__foot{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,440px); gap:clamp(28px,4vw,64px); align-items:start; margin-top:clamp(20px,3vh,32px); }
 /* the flat map (concept/travel/flat.js) */
 .atlas__flat path{ fill:#1d1d22; stroke:#000; stroke-width:1; vector-effect:non-scaling-stroke; }
 .atlas__flat .is-sea{ fill:#0a0b10; stroke:#2b2c35; }
@@ -1282,28 +1345,31 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .walls__set{ grid-column:2; grid-row:1 / 3; }
   .walls__set > .wall{ margin-top:0; }
   .walls__join{ grid-column:1; }
-  /* the heading at full size, then two cards the same as the media one */
-  .telemetry{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:clamp(36px,6vh,72px) clamp(20px,3vw,48px); }
-  .telemetry h2{ font-size:clamp(34px,5.4vw,84px); }
-  .fleet__lead{ grid-column:1 / -1; }
-  .fleet,.metrics{
-    grid-column:auto; align-items:start; gap:clamp(16px,2vw,28px);
-    padding:clamp(20px,2vw,28px); border:0; border-radius:24px;
-    background:linear-gradient(170deg,#0d0d0e 0%,#050505 60%);
-    box-shadow:0 0 0 1px rgba(255,255,255,.1);
-  }
-  /* two rows, label against value, spread over the height of the card beside it */
-  .fleet{ grid-template-columns:minmax(0,1fr); align-content:space-evenly; }
-  .fleet__stat{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:6px 16px; }
-  .metrics{ grid-template-columns:minmax(0,1fr); align-content:center; }
-  .fleet__stat .meter{ grid-column:1 / -1; margin-top:0; }
 }
+/* no room for the three side by side: the words, the state, the stage over the whole width,
+   the machines, the sheet */
+@media (max-width:1140px){
+  .rackview{ --start:var(--gutter); --l:var(--gutter); --r:var(--gutter); --t:12px; --b:84px; grid-template:none / minmax(0,1fr); gap:clamp(20px,3vh,30px); min-height:0; justify-content:stretch; padding:clamp(72px,10vh,110px) 0; }
+  .rackview > *{ grid-area:auto !important; }
+  .rackhead{ font-size:clamp(28px,8.4vw,44px); }
+  .rackview > :is(.hosts,.rackside){ margin-top:0; }
+  .fleet{ margin:0; }
+  .rackphoto{ position:relative; inset:auto; order:1; margin-inline:calc(var(--gutter) * -1); height:clamp(420px,min(72svh,130vw),760px); }
+  .rackphoto > img,.rack3d > img{ width:calc(100% - 2 * var(--gutter)); }
+  .rackview > :is(.hosts,.rackside,.fleet){ order:2; }
+  .rack3d__hint{ bottom:64px; }
+  .rack3d__ctl{ bottom:14px; }
+  .inventory{ scroll-margin-top:0; }
+  .rack3d__stage canvas{ -webkit-mask:linear-gradient(transparent,#000 7%,#000 90%,transparent); mask:linear-gradient(transparent,#000 7%,#000 90%,transparent); }
+}
+.photos h2{ max-width:none; white-space:nowrap; }
+@media (max-width:600px){ .photos h2{ font-size:7.5vw; } }
 @media (max-width:1100px){
+  .travel__foot{ grid-template-columns:minmax(0,1fr); }
   .manifest__row{ grid-template-columns:22px 42px minmax(0,1fr) 38px 34px; }
   .manifest__album{ display:none; }
 }
 @media (max-width:900px){
-  .realm::after{ background:linear-gradient(to top,rgba(5,5,5,.94) 40%,rgba(5,5,5,.4)); }
   .spotify__deck{ grid-template-columns:minmax(0,1fr); justify-items:center; }
   .spotify__side{ width:100%; }
   .peek{ display:none; }
@@ -1329,33 +1395,26 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .mstage__open:hover{ background:none; color:var(--ink); }
   .mtiles{ grid-template-columns:repeat(3,minmax(0,1fr)); }
   .mfaces{ grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .telemetry{ grid-template-columns:minmax(0,1fr); }
-  .metrics{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .fleet{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-    #wxMetric{ grid-column:1 / -1; }
-  .rackview{ grid-template-columns:minmax(0,1fr); }
-  .rackphoto{ position:static; }
-  /* one column: the stage takes the column's width and the screen's height, upright as
-     far as both allow (the camera frames any shape). By its 3:4 alone it came out narrower
-     than the column on an unfolded phone, and a stamp on one held sideways. */
-  .rack3d{ aspect-ratio:auto; max-height:none; height:clamp(240px,calc(100svh - 136px),calc((100vw - var(--gutter) * 2) * 4 / 3)); }
   .lid{ grid-template-columns:minmax(0,1fr); }
   .who{ grid-template-columns:minmax(0,1fr); }
   .who__id{ grid-template-columns:130px minmax(0,1fr); align-items:center; gap:22px; }
   .who__pfp{ width:84%; }
-  .who__facts{ grid-template-columns:minmax(0,1fr); }
   /* on a phone the person comes before the machines */
   main{ display:flex; flex-direction:column; }
   main > *{ min-width:0; }
   .hero{ order:-2; }
-  .house,.house--flip{ grid-template-columns:minmax(0,1fr); }
-  .house--flip img{ order:0; }
 }
 @media (max-width:560px){
-  .atlas{ height:min(128vw,76svh); min-height:400px; }
+  /* the words above it again: a phone has no room for them on the globe */
+  .travel__head{ padding-top:clamp(72px,12vh,110px); }
+  .atlas{ --sky:0; grid-area:auto; height:min(128vw,76svh); min-height:400px; }
+  .atlas::after{ background:linear-gradient(#000,transparent 6%,transparent 90%,#000); }
+  .atlas__views{ top:8px; bottom:auto; left:var(--gutter); right:auto; }
+  .houses{ grid-template-columns:minmax(0,1fr); }
+  .realm::after{ background:linear-gradient(#000,transparent 16%,transparent 34%,rgba(var(--night),.86) 66%,#000); }
   .atlas__views button{ padding-inline:10px; }
-  .atlas__zoom{ top:auto; bottom:8px; }
-  .atlas__note{ max-width:calc(100% - 108px); }
+  .atlas__zoom{ bottom:8px; }
+  .atlas__note{ bottom:8px; max-width:calc(100% - 108px - 2 * var(--gutter)); }
   .travel__count{ display:grid; grid-template-columns:repeat(2,auto); }
   /* a phone would be all keys: each group is one line that scrolls sideways */
   .travel__index .hosts__set{ flex-wrap:nowrap; margin-inline:calc(var(--gutter) * -1); padding:2px var(--gutter) 10px; overflow-x:auto; scrollbar-width:none; }
@@ -1371,19 +1430,8 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .manifest__row{ grid-template-columns:20px 42px minmax(0,1fr) 36px; gap:10px; padding-inline:4px; }
   .manifest__length{ display:none; }
   .wall{ justify-content:center; gap:10px 8px; }
-  /* two panels with nothing left over: the machines, then the rest, each row even */
-  .telemetry{ gap:18px; }
-  .fleet,.metrics{
-    grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 12px;
-    padding:16px; border:0; border-radius:18px;
-    background:rgba(255,255,255,.035); box-shadow:inset 0 0 0 1px var(--faint);
-  }
-  .fleet{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .metrics > *{ grid-column:1 / -1; }
-  .fleet__stat span,.metric > span{ font-size:10px; letter-spacing:.06em; }
-  .fleet__stat b,.metric b{ font-size:21px; }
-  #wxMetric b{ font-size:32px; }
-  .metric,.fleet__stat{ justify-content:flex-start; }
+  .metric > span{ font-size:10px; letter-spacing:.06em; }
+  .metrics{ padding:16px; border-radius:18px; }
 }
 /* the numbers come in one after another, not as a block */
 .fleet > *,.metrics > *{ opacity:0; translate:0 16px; transition:opacity .7s ease var(--stagger,0s), translate .8s var(--calm) var(--stagger,0s); }
@@ -1398,7 +1446,7 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
 @media (prefers-reduced-motion:no-preference){
   html:not(.lite) .hosts.is-here .host[data-state]{ animation:ru-wake .7s linear calc(var(--i,0) * 80ms + .35s) backwards; }
   html:not(.lite) .rackphoto.is-here img{ animation:room-lights 1.6s ease-out .1s backwards; }
-  html:not(.lite) :is(.host,.hostnote)[data-state="standby"] .host__led{ animation:sleep-light 5.4s ease-in-out calc(var(--i,0) * -1.3s) infinite; }
+  html:not(.lite) .host[data-state="standby"] .host__led{ animation:sleep-light 5.4s ease-in-out calc(var(--i,0) * -1.3s) infinite; }
   html:not(.lite) .rackside.is-here .nterm.is-active .nterm__body{ animation:print .8s steps(26) backwards; }
   html:not(.lite) .who__pfp.is-here{ animation:press-on .9s var(--spring) .2s backwards; }
   html:not(.lite) .deck.is-here img{ animation:stick .55s var(--spring) calc(var(--i,0) * 65ms + .25s) backwards; }
@@ -1433,11 +1481,11 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
     html.lite .hero__craft{ animation:sat-depth linear both; animation-timeline:scroll(root); animation-range:0 100lvh; }
     @keyframes sat-depth{ to{ transform:translate(var(--px), var(--py)) rotate(var(--pr)); } }
     /* the whole heading block moves as one: a lone h2 slides over the words around it */
-    :is(.fleet__lead,.inventory__head,.lid__text,.walls__say,.who__text,.spotify > .rise:first-child,.work > .rise:first-child,.photos > .rise:first-child,.travel__say){ animation:drift-up linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
+    :is(.lid__text,.walls__say,.who__text,.spotify > .rise:first-child,.work > .rise:first-child,.photos > .rise:first-child,.travel__say){ animation:drift-up linear both; animation-timeline:view(); animation-range:entry 0% cover 40%; }
     .photos{ overflow-x:clip; }
     .strip{ animation:slide-in linear both; animation-timeline:view(); animation-range:entry 0% cover 45%; }
     .strip.is-in{ animation:none; }
-    :is(.house,.realm,.deck,.rackphoto,.who__id){ animation:settle linear both; animation-timeline:view(); animation-range:entry 0% cover 38%; }
+    :is(.house,.deck,.who__id){ animation:settle linear both; animation-timeline:view(); animation-range:entry 0% cover 38%; }
     @keyframes hero-sink{ to{ transform:translateY(16%) scale(1.05); } }
     @keyframes drift-up{ from{ translate:0 30px; } }
     @keyframes slide-in{ from{ transform:translateX(110px); } }
@@ -1478,7 +1526,6 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   transition-duration:.12s;
 }
 
-.tag{ background:var(--sheen),rgba(255,255,255,.04); box-shadow:var(--edge-hi),var(--edge-lo),inset 0 0 0 1px var(--faint); }
 
 /* the machines: dark keycaps; the chosen one stays down, like a latched switch */
 .host,.rack3d__ctl button{ background:var(--sheen),rgba(255,255,255,.045); box-shadow:var(--raised); }
@@ -1493,11 +1540,11 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
 .rack3d__ctl button:hover{ background:var(--sheen),rgba(40,34,62,.75); }
 
 /* the LEDs: light pipes with a lens, a hot core and a bright fleck where the lamp hits */
-.host__led,.rackchip__led{
+.host__led{
   background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.12) 50%,rgba(255,255,255,.04));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 1px rgba(0,0,0,.5);
 }
-[data-state="on"] :is(.host__led,.rackchip__led){
+[data-state="on"] .host__led{
   background:radial-gradient(1.5px 2px at 50% 22%,#fff 60%,transparent),
              linear-gradient(90deg,#d9c493,#fff6dc 50%,#d9c493);
   box-shadow:0 0 4px var(--lamp),0 0 12px var(--lamp-glow),inset 0 0 0 .5px rgba(255,255,255,.6);
@@ -1537,7 +1584,7 @@ html.lite .island,html.lite .island.is-open{ background-image:var(--sheen); back
 @media (prefers-contrast:more){
   .island,.island.is-open,.island__chip{ background:#0a0a0a; }
   .island::before{ display:none; }
-  :is(.host,.rack3d__ctl button,.tag,.island__home,.island a.island__open){ background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45); }
+  :is(.host,.rack3d__ctl button,.island__home,.island a.island__open){ background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(255,255,255,.45); }
   .host.is-active{ background:var(--ink); color:#000; box-shadow:none; }
   .pill{ background:var(--ink); box-shadow:none; }
   .atlas__label{ background:#000; box-shadow:0 0 0 1px var(--ink); }

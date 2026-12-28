@@ -353,6 +353,10 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
       .map(({ r }) => ({ id: r.id, n: vec(frameAt(...r.at).n), country: false, el: label('is-region', nameOf(r.id), r.id) })),
   ];
   const tip = { el: label('is-tip', ''), region: null };
+  // where I am right now: the blue dot of a map
+  const me = { n: null, id: null, el: document.createElement('span') };
+  me.el.className = 'atlas__here';
+  labelBox.append(me.el);
 
   /* ---- the camera ---- */
   // the point of the ground it looks at, how far off, and turned how; it looks straight down
@@ -394,7 +398,7 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
       const mx = (l + r) / 2 * c.dist, my = (b + t) / 2 * c.dist / Math.sin(pitchOf(c.dist)), y = yaw * DEG;
       c.lon += (Math.cos(y) * mx - Math.sin(y) * my) / UNIT / cosAt(c.z);
       c.z -= (Math.sin(y) * mx + Math.cos(y) * my) / UNIT;
-      c.dist = clamp(c.dist * clamp(Math.max((r - l) / 2 / (half * camera.aspect), (t - b) / 2 / half) / pad, 0.4, 2.5), NEAR, worldDist);
+      c.dist = clamp(c.dist * clamp(Math.max((r - l) / 2 / (half * camera.aspect), (t - b) / 2 / half / room) / pad, 0.4, 2.5), NEAR, worldDist);
     }
     return c;
   }
@@ -414,6 +418,7 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
     : shown.view ? fit(viewPoints(shown.view, regions), YAW[shown.view], 0.8)
       : fit(placePoints(shown.id, regions, airports.find((a) => a.id === shown.id)), shown.yaw, 0.92));
 
+  let room = 1;     // how much of the height is the globe's; the words lie over the rest, at the top
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h || (w === W && h === H)) return;
@@ -422,8 +427,11 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
     quick = Math.min(quick, sharp);
     ratio = 0;
     camera.aspect = w / h;
+    const sky = Math.min(h / 2, Number(getComputedStyle(stage).getPropertyValue('--sky')) || 0);
+    room = 1 - sky / h;
+    if (sky) camera.setViewOffset(w, h, 0, -sky / 2, w, h); else camera.clearViewOffset();
     // the ball just fits, with its shine and the names at its edge
-    worldDist = R / (Math.sin(Math.atan(Math.tan(FOV * DEG / 2) * Math.min(0.9, camera.aspect * 0.93)))) - R;
+    worldDist = R / (Math.sin(Math.atan(Math.tan(FOV * DEG / 2) * Math.min(0.9 * room, camera.aspect * 0.93)))) - R;
     if (!risen) Object.assign(cam, HOME, { dist: worldDist, yaw: 0 });     // the whole globe, until it is in view
     else if (shown) { flight = null; Object.assign(cam, target()); } else cam.dist = Math.min(cam.dist, worldDist);
     for (const l of [...pins, ...names]) l.size = null;
@@ -494,6 +502,11 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
       return ok;
     };
     const heightAt = (id) => (slabs.get(id)?.h ?? HIGH) * lift;
+    if (me.n) {
+      const [x, y, seen] = project(me.n, heightAt(me.id));
+      put(me, x, y, seen);
+      if (seen) taken.push([x - 12, y - 12, x + 12, y + 12]);
+    } else put(me, 0, 0, false);
     if (hinted) {
       if (tip.region !== hinted) { tip.region = hinted; tip.el.textContent = `${hinted.name} · not yet`; tip.size = null; }
       set(tip, project(vec(frameAt(...hinted.at).n), LOW * lift), -0.5, -0.5, true, true);
@@ -746,6 +759,14 @@ totalEmissiveRadiance += vec3( 0.9, 0.9, 0.88 ) * pow( edge, 6.0 ) * 0.2 * step(
       if (W) fly(target());
     },
     hover(id) { pointed = id; hinted = null; wake(); },
+    /** Where I am right now: { at: [longitude, latitude], name }, or null. */
+    here(spot) {
+      const p = spot && place(spot.at);
+      me.n = p && vec(frameAt(...p).n);
+      me.id = p && regions.find((r) => holds(r, ...p))?.id;
+      if (p) me.el.title = `I'm here: ${spot.name}`;
+      wake();
+    },
     zoom(k) {
       shown = null;
       const to = { ...(flight?.to || cam) };
