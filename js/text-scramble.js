@@ -1,4 +1,4 @@
-import { escHtml } from './utils.js?v=7bd5cc8e6f';
+import { escHtml } from './utils.js?v=858ad11972';
 
 export function createScrambler(LITE) {
   // ---------- TEXT SCRAMBLE --------------------------------------

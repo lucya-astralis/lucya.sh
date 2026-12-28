@@ -1,12 +1,12 @@
 import { rackData } from '../js/systems-data.js?v=46fda98897';
-import { initSystems } from '../js/systems.js?v=b7ffcd02cc';
-import { initWeather, skyIcon } from '../js/weather.js?v=d8ca83a760';
-import { initSpotify } from '../js/spotify.js?v=a9a8d5a7c1';
-import { initShelves } from '../js/shelves.js?v=8e7b0d3676';
+import { initSystems } from '../js/systems.js?v=406aa6ded1';
+import { initWeather, skyIcon } from '../js/weather.js?v=cbea745f76';
+import { initSpotify } from '../js/spotify.js?v=f8ac6dbe22';
+import { initShelves } from '../js/shelves.js?v=9fe0ccf3fa';
 import { loadContent } from '../js/content.js?v=af28d39c8b';
-import { initAbout } from '../js/about.js?v=ad93e6d1b0';
-import { initTravel } from '../js/travel.js?v=0fcb5f0a5f';
-import { createScrambler } from '../js/text-scramble.js?v=ffaf949f2a';
+import { initAbout } from '../js/about.js?v=a6434bf285';
+import { initTravel } from '../js/travel.js?v=bb12e4510b';
+import { createScrambler } from '../js/text-scramble.js?v=1bb2d86c33';
 import { haptic, initHaptics } from '../js/haptics.js?v=30542443b5';
 import { seasons } from './seasons.js?v=1977b584f1';
 
@@ -144,7 +144,7 @@ if (rackPhoto && rackParam !== 'photo' && (rackParam === '3d' || (RACK_3D && !wi
     started = true;
     near.disconnect();
     ahead.disconnect();
-    import('./rack/rack3d.js?v=2c13ce01a7')
+    import('./rack/rack3d.js?v=4127b43e12')
       .then(({ startRack }) => startRack(rackPhoto, { reduced: REDUCED, units }))
       .then((rack) => {
         rack3d = rack;

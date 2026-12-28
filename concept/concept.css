@@ -630,10 +630,12 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 [data-state="standby"] .host__led{ background:linear-gradient(to top,var(--lamp) 45%,rgba(255,255,255,.1) 45%); box-shadow:none; }
 .host[data-live="down"] .host__led{ background:#e0524d; box-shadow:none; animation:none !important; }
 
-/* in the rack's room the names are words, not keys: only the one picked has a body. On a
-   phone they are keys, in rows (below) */
+/* the line a phone and a tablet pick with (below) */
+.picker{ display:none; }
+
+/* in the rack's room the names are words, not keys: only the one picked has a body. */
 .rackview .host{ padding:6px 9px; }
-@media (min-width:561px){ .rackview .host:not(.is-active,.is-hover,:hover,:active){ background:none; box-shadow:none; } }
+.rackview .host:not(.is-active,.is-hover,:hover,:active){ background:none; box-shadow:none; }
 .rackview .hosts__set{ gap:2px; }
 .rackview .hosts__grp{ padding-top:7px; }
 
@@ -1350,23 +1352,43 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
 /* no room for the three side by side: the words, the state, the stage over the whole width,
    the machines, the sheet */
 @media (max-width:1140px){
-  .rackview{ --start:var(--gutter); --l:var(--gutter); --r:var(--gutter); --t:12px; --b:84px; grid-template:none / minmax(0,1fr); gap:clamp(20px,3vh,30px); min-height:0; justify-content:stretch; padding:clamp(72px,10vh,110px) 0; }
+  .rackview{ --start:var(--gutter); --l:var(--gutter); --r:var(--gutter); --t:12px; --b:80px; --row:clamp(20px,3vh,30px); grid-template:none / minmax(0,1fr); gap:var(--row); min-height:0; justify-content:stretch; padding:clamp(72px,10vh,110px) 0; }
   .rackview > *{ grid-area:auto !important; }
   .rackhead{ font-size:clamp(28px,8.4vw,44px); }
   .rackview > :is(.hosts,.rackside){ margin-top:0; }
   .fleet{ margin:0; }
   .rackphoto{ position:relative; inset:auto; order:1; margin-inline:calc(var(--gutter) * -1); height:clamp(420px,min(72svh,130vw),760px); }
   .rackphoto > img,.rack3d > img{ width:calc(100% - 2 * var(--gutter)); }
-  .rackview > :is(.hosts,.rackside,.fleet){ order:2; }
-  .rack3d__hint{ bottom:64px; }
-  .rack3d__ctl{ bottom:14px; }
+  .rackview > :is(.hosts,.picker,.rackside,.fleet){ order:2; }
+  /* under the rack and under the globe the same two bars, one over the other: what to show,
+     and one line to pick with, in place of every name as a key */
+  .rackview .hosts,.travel__index{ display:none; }
+  .picker{ display:grid; justify-self:center; width:min(440px,100%); grid-template-columns:48px minmax(0,1fr) 48px; height:44px; border-radius:999px; background:var(--sheen),rgba(24,24,28,.9); box-shadow:var(--raised); }
+  .rackview .picker{ margin-top:calc(8px - var(--row)); }
+  .picker button{ padding:0 0 3px; border:0; border-radius:999px; background:none; color:var(--dim); font:400 24px/1 "Space Grotesk",sans-serif; cursor:pointer; }
+  .picker button:active{ background:rgba(255,255,255,.08); color:var(--ink); }
+  .picker__mid{ position:relative; display:grid; }
+  .picker__now{ display:flex; align-items:center; justify-content:center; gap:9px; min-width:0; white-space:nowrap; font-size:15px; }
+  .picker__now b{ overflow:hidden; text-overflow:ellipsis; font-weight:500; color:var(--ink); }
+  .picker__now small{ overflow:hidden; text-overflow:ellipsis; font-size:13px; color:var(--dim); }
+  .picker__now .flag{ height:13px; }
+  .picker__now::after{ content:""; flex:none; width:6px; height:6px; margin:-4px 0 0 2px; border:solid var(--dim); border-width:0 1.5px 1.5px 0; rotate:45deg; }
+  /* the real list lies over the words; at 16px a phone does not zoom in on it */
+  .picker select{ position:absolute; inset:0; width:100%; height:100%; margin:0; border:0; opacity:0; font-size:16px; cursor:pointer; }
+  .picker__mid:has(select:focus-visible){ border-radius:999px; outline:2px solid var(--ink); outline-offset:-2px; }
+  .rack3d__hint{ bottom:62px; }
+  .rack3d__ctl{ left:50%; right:auto; bottom:0; width:min(440px,calc(100% - 2 * var(--gutter))); translate:-50% 0; gap:2px; padding:3px; border-radius:999px; background:rgba(8,7,13,.8); box-shadow:inset 0 1px 3px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.05); pointer-events:auto; }
+  .rack3d .rack3d__ctl button{ flex:1; height:38px; padding:0 4px; background:none; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; font-size:clamp(10.5px,3.2vw,12px); letter-spacing:0; white-space:nowrap; }
+  .atlas{ height:clamp(480px,calc(100svh - 130px),1000px); margin-bottom:56px; }   /* both bars on the screen with the globe */
+  .atlas__views{ top:calc(100% + 4px); bottom:auto; left:50%; right:auto; width:min(440px,calc(100% - 2 * var(--gutter))); translate:-50% 0; display:grid; grid-template-columns:repeat(4,1fr); }
+  .atlas__views button{ height:38px; padding:0 4px; letter-spacing:0; }
+  .travel__foot{ grid-template-columns:minmax(0,1fr); margin-top:0; }
   .inventory{ scroll-margin-top:0; }
   .rack3d__stage canvas{ -webkit-mask:linear-gradient(transparent,#000 7%,#000 90%,transparent); mask:linear-gradient(transparent,#000 7%,#000 90%,transparent); }
 }
 .photos h2{ max-width:none; white-space:nowrap; }
 @media (max-width:600px){ .photos h2{ font-size:7.5vw; } }
 @media (max-width:1100px){
-  .travel__foot{ grid-template-columns:minmax(0,1fr); }
   .manifest__row{ grid-template-columns:22px 42px minmax(0,1fr) 38px 34px; }
   .manifest__album{ display:none; }
 }
@@ -1407,51 +1429,29 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
 }
 @media (max-width:560px){
   /* a phone has no room for words on the globe: the counts in one line over it, the views
-     right under it, then only the places of the view that is on */
+     right under it, and under those one line to pick a place with */
   .travel__head{ gap:20px; padding-top:clamp(56px,8vh,80px); }
   .travel__count{ display:grid; grid-template-columns:repeat(4,auto); justify-content:space-between; gap:0; width:100%; }
   .travel__count li{ gap:3px; }
   .travel__count b{ font-size:23px; }
   .travel__count span{ font-size:9.5px; letter-spacing:0; }
-  .atlas{ --sky:0; grid-area:auto; height:clamp(320px,min(104vw,58svh),520px); margin-bottom:60px; }
+  .atlas{ --sky:0; grid-area:auto; height:clamp(320px,min(104vw,58svh),520px); }
   .atlas::after{ background:linear-gradient(#000,transparent 9%,transparent 84%,#000); }
-  .atlas__views{ top:calc(100% + 4px); bottom:auto; left:var(--gutter); right:var(--gutter); display:grid; grid-template-columns:repeat(4,1fr); }
   .atlas__zoom{ bottom:14px; flex-direction:column; }
   .atlas__zoom button{ width:42px; height:42px; border-radius:21px 21px 0 0; }
   .atlas__zoom button + button{ border-radius:0 0 21px 21px; }
   .atlas__note{ bottom:12px; gap:2px 10px; max-width:calc(100% - 60px - 2 * var(--gutter)); }
   .atlas__note b{ font-size:22px; }
   .atlas__note em{ font-size:11px; }
-  .travel__foot{ gap:24px; margin-top:14px; }
-  .travel__index .is-away{ display:none !important; }
+  .travel__foot{ gap:20px; }
   .houses{ grid-template-columns:minmax(0,1fr); }
   .realm::after{ background:linear-gradient(#000,transparent 16%,transparent 34%,rgba(var(--night),.86) 66%,#000); }
-  .atlas__views button{ padding:11px 4px; letter-spacing:0; }
   /* the player and its earphones in the width there is */
   .player{ --w:min(250px,calc((100vw - 2 * var(--gutter)) * .5)); margin-right:calc(var(--w) * .92); }
   .hosts{ grid-template-columns:minmax(0,1fr); gap:6px; }
   .who{ padding-bottom:28px; }
-  .rackview{ --l:0px; --r:0px; --t:0px; --b:74px; gap:16px; padding-block:52px 40px; }   /* the stack turns in the whole width */
+  .rackview{ --l:0px; --r:0px; --t:0px; --row:16px; padding-block:52px 40px; }   /* the stack turns in the whole width */
   .rackphoto{ height:clamp(400px,min(72svh,146vw),710px); }
-  /* what can be pressed stands in one list under what it acts on, for the rack and for the
-     globe: a line per group, its name on the left, its keys running off the right edge */
-  .rackview .hosts,.travel__index{ --name:68px; display:block; }
-  .rackview .hosts{ margin-top:-16px; }
-  :is(.rackview .hosts,.travel__index) .hosts__grp{ float:left; width:var(--name); padding:0; font-size:10px; line-height:42px; letter-spacing:.06em; }
-  :is(.rackview .hosts,.travel__index) .hosts__set{
-    display:flex; flex-wrap:nowrap; align-items:center; gap:4px; height:42px; margin:0 calc(var(--gutter) * -1) 0 0; padding:0 var(--gutter) 0 0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
-    -webkit-mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent); mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent);
-  }
-  :is(.rackview .hosts,.travel__index) .hosts__set::-webkit-scrollbar{ display:none; }
-  :is(.rackview .hosts,.travel__index) .host{ flex:none; gap:6px; height:30px; padding:0 10px; font-size:11px; }
-  :is(.rackview .hosts,.travel__index) .hosts__grp{ position:relative; }
-  /* the line over a row, drawn from its name across the page */
-  :is(.rackview .hosts,.travel__index) .hosts__grp::before,.rack3d__ctl::before{ content:""; position:absolute; top:0; left:0; width:calc(100vw - 2 * var(--gutter)); height:1px; background:var(--faint); }
-  /* the stack's own keys are the list's first row */
-  .rack3d__hint{ bottom:58px; }
-  .rack3d__ctl{ left:var(--gutter); right:var(--gutter); bottom:0; height:42px; justify-content:flex-start; align-items:center; }
-  .rack3d__ctl::after{ content:"View"; order:-1; flex:none; width:calc(68px - 6px); font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
-  .rack3d__ctl button{ height:30px; padding:0 10px; letter-spacing:0; }
   .rackside{ gap:12px; }
   .hostnote{ padding:0; }
   /* the state on its own line, what it is made of under it */
