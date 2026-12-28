@@ -1,6 +1,7 @@
 {
   "source": "test",
   "place": "Tokyo",
+  "at": [139.69, 35.69],
   "tz": "Asia/Tokyo",
   "is_day": true,
   "code": 2,

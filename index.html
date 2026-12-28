@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=48729ce9b8" />
+<link rel="stylesheet" href="concept/concept.css?v=ba2c7c740f" />
 <script src="lite.js?v=4065cdbfe5"></script>
 <script src="intro/gate.js?v=cafe770008"></script>
 
@@ -91,7 +91,6 @@
     <a class="island__home" href="#top" aria-label="Top"><span></span></a>
     <div class="island__links">
       <a href="#about">About</a>
-      <a href="#telemetry">Live</a>
       <a href="#inventory">Inventory</a>
       <a href="#lid">Lid</a>
       <a href="#spotify">Media</a>
@@ -146,7 +145,6 @@
       </ul>
     </div>
     <div class="who__text rise">
-      <p class="tag">Off the terminal</p>
       <h2>Hi, I'm lucya.</h2>
       <p class="who__line" id="aboutLine">he/they/usb-c · 19y/o nerd &amp; sysadmin</p>
       <div class="who__body" id="aboutBody">
@@ -154,95 +152,32 @@
         <p>The homelab is where I tinker; the camera is my excuse to go outside.</p>
       </div>
     </div>
-    <div class="who__more rise">
-      <div>
-        <h3>Fun facts</h3>
-        <ol class="who__facts" id="aboutFacts">
-          <li>Autistic + ADHD combo platter</li>
-          <li>Listens to music 24/7, silence is not an option</li>
-          <li>Drops everything for a rocket launch</li>
-          <li><span>CEO of <a href="https://lucya.systems">lucya.systems</a></span></li>
-          <li>Blahaj owner, certified.</li>
-        </ol>
-      </div>
-    </div>
   </section>
 
-  <section class="telemetry" id="telemetry">
-    <div class="fleet__lead rise">
-      <p class="tag" id="fleetTag">Checkmk · offline</p>
-      <h2 id="fleetSummary">Awaiting live telemetry.</h2>
-      <a class="fleet__more" href="https://lucya.systems">The full picture on lucya.systems ↗</a>
-    </div>
-    <div class="fleet rise">
-      <div class="fleet__stat">
-        <span>Hosts up</span>
-        <b id="fleetHosts">- / -</b>
-        <div class="meter"><i id="fleetHostsBar"></i></div>
-      </div>
-      <div class="fleet__stat">
-        <span>Services OK</span>
-        <b id="fleetSvc">- / -</b>
-        <div class="meter"><i id="fleetSvcBar"></i></div>
-      </div>
-    </div>
-
-    <div class="metrics rise">
-      <div class="metric" id="wxMetric">
-        <span id="wxPlace">I'm in · -</span>
-        <div class="wx__top">
-          <b><span id="wxTime">-</span></b>
-          <p class="wx__trip" id="wxTrip" hidden><b id="kpiJapan">-</b><em id="kpiJapanSub">&nbsp;</em></p>
-        </div>
-        <em id="wxNow">Awaiting weather</em>
-        <em class="metric__sub"><span id="wxRange">- / -</span> · <span id="wxSun">Sun -</span> · <span id="wxOffset">-</span></em>
-        <div class="meter meter--sky" id="wxSky"><u id="wxDay"></u></div>
-        <div class="wx__road" id="wxRoad" hidden>
-          <p class="wx__season" id="wxSeasonLine"><span lang="ja" id="wxSeason"></span><em id="wxSeasonEn"></em></p>
-          <div class="meter"><i id="tripBar"></i></div>
-          <ol class="stamps" id="wxStamps" aria-label="Stops of the trip" hidden></ol>
-        </div>
-        <!-- js/weather.js shows the band for the time zone the weather is in: Europe/* or Asia/Tokyo -->
-        <div class="wx__band wx__band--eu" id="wxEu" hidden>
-          <svg class="wx__flag" viewBox="0 0 100 100" aria-hidden="true">
-            <defs><path id="euStar" d="M0-5.5L1.23-1.7 5.23-1.7 2 .65 3.23 4.45 0 2.1-3.23 4.45-2 .65-5.23-1.7-1.23-1.7Z" /></defs>
-            <use style="--i:0" href="#euStar" x="50" y="17" /><use style="--i:1" href="#euStar" x="66.5" y="21.42" /><use style="--i:2" href="#euStar" x="78.58" y="33.5" />
-            <use style="--i:3" href="#euStar" x="83" y="50" /><use style="--i:4" href="#euStar" x="78.58" y="66.5" /><use style="--i:5" href="#euStar" x="66.5" y="78.58" />
-            <use style="--i:6" href="#euStar" x="50" y="83" /><use style="--i:7" href="#euStar" x="33.5" y="78.58" /><use style="--i:8" href="#euStar" x="21.42" y="66.5" />
-            <use style="--i:9" href="#euStar" x="17" y="50" /><use style="--i:10" href="#euStar" x="21.42" y="33.5" /><use style="--i:11" href="#euStar" x="33.5" y="21.42" />
-          </svg>
-          <p class="wx__bandText">Europe</p>
-        </div>
-        <div class="wx__band wx__band--jp" id="wxJp" hidden>
-          <svg class="wx__flag" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" /></svg>
-          <p class="wx__bandText">Japan</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  <!-- one room, a screen high: the stack, and beside it the machines by name over the terminal
+       of the one picked (concept.css, "the rack's room") -->
   <section class="inventory" id="inventory">
-    <div class="inventory__head rise">
-      <p class="tag">Hardware inventory</p>
-      <h2>Everything that boots.</h2>
-      <p class="inventory__lede">Servers, desktops, laptops and a tablet, each with its own neofetch sheet: the homelab under two stacked IKEA LACK tables, the iMac on the desk, the laptops in the bags. Pick a machine in the list or in the model and it stands on the stage beside its sheet.</p>
-    </div>
-    <div class="rackview rise" id="rackView">
+    <div class="rackview" id="rackView">
       <figure class="rackphoto">
         <img src="concept/projects/rack.webp" width="1400" height="1400" alt="The homelab rack under violet light, its servers covered in stickers and keychains" loading="lazy" />
-        <figcaption><span id="rackCount">MACHINES</span><span class="racklegend" id="rackLegend" role="group" aria-label="Filter the rack by power state"></span></figcaption>
       </figure>
-      <div class="rackside" id="neofetch">
-        <div class="hosts" id="hostIndex" role="group" aria-label="Every machine: the rack top to bottom, then the servers, the desktops and the mobiles off it"></div>
+      <h2 class="rackhead rise">Everything that boots.</h2>
+      <div class="hosts" id="hostIndex" role="group" aria-label="Every machine: the rack top to bottom, then the servers, the desktops and the mobiles off it"></div>
+      <div class="rackside rise" id="neofetch">
         <div class="tray"><div class="glass"><div class="npanes" id="nPanes"></div></div></div>
         <p class="hostnote" id="hostNote" aria-live="polite"></p>
+      </div>
+      <div class="fleet rise" id="telemetry">
+        <b id="fleetSummary">Awaiting live telemetry.</b>
+        <span><b id="fleetHosts">- / -</b> hosts up</span>
+        <span><b id="fleetSvc">- / -</b> services OK</span>
+        <a href="https://lucya.systems">lucya.systems ↗</a>
       </div>
     </div>
   </section>
 
   <section class="lid" id="lid">
     <div class="lid__text rise">
-      <p class="tag">Behavioral index</p>
       <h2>The lid says most of it.</h2>
       <ul class="interests" id="aboutInterests">
         <li><b>Homelabs &amp; Servers</b> Racks, switches, servers. Everything that hums and beeps.</li>
@@ -257,7 +192,6 @@
 
   <section class="spotify" id="spotify">
     <div class="rise">
-      <p class="tag">Music · games · TV · film</p>
       <h2>Media</h2>
       <p class="spotify__jp" lang="ja">メディア</p>
     </div>
@@ -401,54 +335,61 @@
 
   <section class="work" id="work">
     <div class="rise">
-      <p class="tag">Elsewhere</p>
       <h2>Places to go next.</h2>
     </div>
 
-    <a class="house rise" href="https://lucya.systems">
-      <img src="concept/projects/house.webp" alt="" loading="lazy" />
-      <div>
-        <span class="site__kicker">The house</span>
-        <h3>lucya.systems</h3>
-        <p>An independent home for worldbuilding, and the homelab it runs on.</p>
-        <em class="cta">lucya.systems <i aria-hidden="true">↗</i></em>
+    <!-- a world of its own: edge to edge, in the blue of its night -->
+    <a class="realm" href="https://gov.inter-astra.net">
+      <picture class="realm__view">
+        <source media="(max-aspect-ratio: 1/1)" srcset="concept/projects/seiki-to-strait-mobile.webp" />
+        <img class="realm__city" src="concept/projects/seiki-to-strait.webp" width="1914" height="822" alt="" loading="lazy" decoding="async" />
+      </picture>
+      <div class="realm__top rise">
+        <img class="realm__emblem" src="images/projects/concordia-emblem.svg" alt="" loading="lazy" />
+        <span class="site__kicker">Reika II · Orikaia Prime</span>
+      </div>
+      <div class="realm__say rise">
+        <h3>Shinsei Concordia</h3>
+        <p>A science-fiction worldbuilding project: star charts, cities and institutions, from the ocean moon Orikaia Prime to the edge of the Expanse.</p>
+        <em class="cta">gov.inter-astra.net <i aria-hidden="true">↗</i></em>
       </div>
     </a>
 
-    <a class="realm rise" href="https://gov.inter-astra.net">
-      <img class="realm__city" src="concept/projects/gov.webp" alt="" loading="lazy" />
-      <span class="site__kicker">Reika II · Orikaia Prime</span>
-      <img class="realm__emblem" src="images/projects/concordia-emblem.svg" alt="" loading="lazy" />
-      <h3>Shinsei Concordia</h3>
-      <p>A science-fiction worldbuilding project: star charts, cities and institutions, from the ocean moon Orikaia Prime to the edge of the Expanse.</p>
-      <em class="cta">gov.inter-astra.net <i aria-hidden="true">↗</i></em>
-    </a>
-
-    <a class="house house--flip rise" href="https://binbows.net">
-      <img src="concept/projects/binbows.webp" alt="" loading="lazy" />
-      <div>
-        <span class="site__kicker">Tribute</span>
-        <h3>Michaelsoft Binbows</h3>
-        <p>A tribute to a shop sign in Japan, with an OS that actually boots.</p>
-        <em class="cta">binbows.net <i aria-hidden="true">↗</i></em>
-      </div>
-    </a>
+    <div class="houses">
+      <a class="house rise" href="https://lucya.systems">
+        <img src="concept/projects/house.webp" alt="" loading="lazy" />
+        <div>
+          <span class="site__kicker">The house</span>
+          <h3>lucya.systems</h3>
+          <p>An independent home for worldbuilding, and the homelab it runs on.</p>
+          <em class="cta">lucya.systems <i aria-hidden="true">↗</i></em>
+        </div>
+      </a>
+      <a class="house rise" href="https://binbows.net">
+        <img src="concept/projects/binbows.webp" alt="" loading="lazy" />
+        <div>
+          <span class="site__kicker">Tribute</span>
+          <h3>Michaelsoft Binbows</h3>
+          <p>A tribute to a shop sign in Japan, with an OS that actually boots.</p>
+          <em class="cta">binbows.net <i aria-hidden="true">↗</i></em>
+        </div>
+      </a>
+    </div>
   </section>
 
   <section class="walls" id="buttons">
     <div class="walls__say rise">
-      <p class="tag">88 × 31</p>
       <h2>Collected on the way.</h2>
     </div>
     <div class="walls__set rise">
       <div class="wall" id="buttonWall"></div>
       <div class="walls__groups">
         <div class="walls__group" id="concordia">
-          <p class="tag">Shinsei Concordia</p>
+          <h3>Shinsei Concordia</h3>
           <div class="wall" id="concordiaWall"></div>
         </div>
         <div class="walls__group" id="friends">
-          <p class="tag">Friends</p>
+          <h3>Friends</h3>
           <div class="wall" id="friendWall"></div>
         </div>
       </div>
@@ -463,7 +404,6 @@
   <section class="travel" id="travel">
     <div class="travel__head">
       <div class="travel__say rise">
-        <p class="tag">Travel log</p>
         <h2>Places I've been.</h2>
       </div>
       <ul class="travel__count rise" id="atlasCount"></ul>
@@ -478,12 +418,45 @@
       </div>
       <p class="atlas__note" id="atlasNote" aria-live="polite"></p>
     </div>
-    <div class="hosts travel__index rise" id="atlasIndex"></div>
+    <div class="travel__foot">
+      <div class="hosts travel__index rise" id="atlasIndex"></div>
+      <div class="metrics rise">
+        <div class="metric" id="wxMetric">
+          <span id="wxPlace">I'm in · -</span>
+          <div class="wx__top">
+            <b><span id="wxTime">-</span></b>
+            <p class="wx__trip" id="wxTrip" hidden><b id="kpiJapan">-</b><em id="kpiJapanSub">&nbsp;</em></p>
+          </div>
+          <em id="wxNow">Awaiting weather</em>
+          <em class="metric__sub"><span id="wxRange">- / -</span> · <span id="wxSun">Sun -</span> · <span id="wxOffset">-</span></em>
+          <div class="meter meter--sky" id="wxSky"><u id="wxDay"></u></div>
+          <div class="wx__road" id="wxRoad" hidden>
+            <p class="wx__season" id="wxSeasonLine"><span lang="ja" id="wxSeason"></span><em id="wxSeasonEn"></em></p>
+            <div class="meter"><i id="tripBar"></i></div>
+            <ol class="stamps" id="wxStamps" aria-label="Stops of the trip" hidden></ol>
+          </div>
+          <!-- js/weather.js shows the band for the time zone the weather is in: Europe/* or Asia/Tokyo -->
+          <div class="wx__band wx__band--eu" id="wxEu" hidden>
+            <svg class="wx__flag" viewBox="0 0 100 100" aria-hidden="true">
+              <defs><path id="euStar" d="M0-5.5L1.23-1.7 5.23-1.7 2 .65 3.23 4.45 0 2.1-3.23 4.45-2 .65-5.23-1.7-1.23-1.7Z" /></defs>
+              <use style="--i:0" href="#euStar" x="50" y="17" /><use style="--i:1" href="#euStar" x="66.5" y="21.42" /><use style="--i:2" href="#euStar" x="78.58" y="33.5" />
+              <use style="--i:3" href="#euStar" x="83" y="50" /><use style="--i:4" href="#euStar" x="78.58" y="66.5" /><use style="--i:5" href="#euStar" x="66.5" y="78.58" />
+              <use style="--i:6" href="#euStar" x="50" y="83" /><use style="--i:7" href="#euStar" x="33.5" y="78.58" /><use style="--i:8" href="#euStar" x="21.42" y="66.5" />
+              <use style="--i:9" href="#euStar" x="17" y="50" /><use style="--i:10" href="#euStar" x="21.42" y="33.5" /><use style="--i:11" href="#euStar" x="33.5" y="21.42" />
+            </svg>
+            <p class="wx__bandText">Europe</p>
+          </div>
+          <div class="wx__band wx__band--jp" id="wxJp" hidden>
+            <svg class="wx__flag" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" /></svg>
+            <p class="wx__bandText">Japan</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="photos" id="photos">
     <div class="rise">
-      <p class="tag">Exhibit</p>
       <h2>An excuse to go outside.</h2>
     </div>
     <div class="album rise">
@@ -524,7 +497,7 @@
   </div>
 </footer>
 
-<script type="module" src="concept/concept.js?v=c333b3a12c"></script>
+<script type="module" src="concept/concept.js?v=d5d38f10a6"></script>
 <script type="module" src="intro/loader.js?v=7d850a7518"></script>
 </body>
 </html>

@@ -10,7 +10,8 @@ tools/nowplaying.test.json in turn, TRACK_S each, so the island shows a track ch
 /weather.json, from server/weather.py, comes from tools/weather.test.json. Set
 NOWPLAYING_OFF=1 to see the island without music, with the time and weather.
 TEST_DATE=2027-01-02 moves the clock to that day at the current time of day: the
-pages get a Date that runs that far ahead, and the feeds are stamped to match.
+pages get a Date that runs that far ahead, and the feeds are stamped to match. On a day
+outside the trip in data.json the weather is Munich's (tools/weather.munich.test.json).
 """
 import json
 import os
@@ -24,6 +25,8 @@ from urllib.parse import urlsplit
 STATUS = Path(__file__).with_name("status.test.json")
 NOWPLAYING = Path(__file__).with_name("nowplaying.test.json")
 WEATHER = Path(__file__).with_name("weather.test.json")
+HOME = Path(__file__).with_name("weather.munich.test.json")
+PAGE_DATA = Path(__file__).parent.parent / "data.json"
 TRACK_S = 75
 
 
@@ -58,6 +61,13 @@ def stamped(path):
     return feed
 
 
+def weather_feed():
+    trip = next((k for k in json.loads(PAGE_DATA.read_text("utf8"))["kpis"] if k.get("target")), None)
+    today = datetime.fromtimestamp(clock()).date().isoformat()
+    away = trip and trip["target"] <= today < trip["end"]
+    return stamped(WEATHER if away else HOME)()
+
+
 def nowplaying_feed():
     feed = json.loads(NOWPLAYING.read_text("utf8"))
     if os.environ.get("NOWPLAYING_OFF"):
@@ -72,7 +82,7 @@ def nowplaying_feed():
     return feed
 
 
-FEEDS = {"/status.json": stamped(STATUS), "/weather.json": stamped(WEATHER), "/nowplaying.json": nowplaying_feed}
+FEEDS = {"/status.json": stamped(STATUS), "/weather.json": weather_feed, "/nowplaying.json": nowplaying_feed}
 
 
 class Server(ThreadingHTTPServer):

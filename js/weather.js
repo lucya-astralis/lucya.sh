@@ -85,7 +85,7 @@ export function initWeather() {
   const render = () => {
     // the island shows it too while no music plays (concept.js)
     window.dispatchEvent(new CustomEvent('lucya:weather', {
-      detail: wx && wx.tz ? { place: wx.place, tz: wx.tz, temp: Math.round(wx.temp_c), code: wx.code, day: !!wx.is_day, text: wx.text } : null
+      detail: wx && wx.tz ? { place: wx.place, at: wx.at, tz: wx.tz, temp: Math.round(wx.temp_c), code: wx.code, day: !!wx.is_day, text: wx.text } : null
     }));
     if (!wx) {
       $('wxPlace').textContent = "I'M IN · -";

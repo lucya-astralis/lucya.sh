@@ -57,6 +57,15 @@ export async function startFlat(stage, { visited, airports, nameOf, onPick }) {
     return [a.id, dot, place(a.at)];
   });
   svg.append(make('path', { d: line(outline()), class: 'is-sea' }), land, edge, top, ...dots.map(([, dot]) => dot));
+  const me = make('g', { class: 'is-here', visibility: 'hidden' });
+  me.append(make('circle', { r: 7 }));
+  svg.append(me);
+  let mine = null, unit = 1;
+  const drawMe = () => {
+    if (!mine) return;
+    const [x, y] = flatten(mine);
+    me.setAttribute('transform', `translate(${x} ${y}) scale(${unit})`);   // drawn in pixels
+  };
   stage.prepend(svg);
   stage.classList.add('is-flat');
 
@@ -64,9 +73,10 @@ export async function startFlat(stage, { visited, airports, nameOf, onPick }) {
   const show = (x, z, w, h) => {
     box = [x, z, w, h];
     svg.setAttribute('viewBox', box.join(' '));
-    const unit = Math.max(w / Math.max(1, stage.clientWidth), h / Math.max(1, stage.clientHeight));   // one pixel
+    unit = Math.max(w / Math.max(1, stage.clientWidth), h / Math.max(1, stage.clientHeight));   // one pixel
     edge.setAttribute('transform', `translate(0 ${5 * unit})`);
     for (const [, dot] of dots) dot.setAttribute('r', 4 * unit);
+    drawMe();
   };
   function turn(to) {
     if (drawn.done && Math.abs(to - middle) < 0.01) return;
@@ -91,6 +101,11 @@ export async function startFlat(stage, { visited, airports, nameOf, onPick }) {
     view(name) { select(null); if (name === 'world') world(); else frame(viewPoints(name, regions), 0.04); },
     focus(id) { select(id); frame(placePoints(id, regions, airports.find((a) => a.id === id)), 0); },
     hover() {},
+    here(spot) {
+      mine = spot && place(spot.at);
+      me.setAttribute('visibility', mine ? 'visible' : 'hidden');
+      drawMe();
+    },
     // out past half the world it is the whole of it, so that no cut edge ever comes into view
     zoom(k) {
       const [x, y, w, h] = box;

@@ -27,7 +27,7 @@ const flagImage = (src) => {
 /** `places` are countries (DE) and parts of the ones in SPLIT (DE-BY), by ISO 3166; `airports`
  *  stand `in` one of them, `at` their longitude and latitude, their code to the `side` ('l', 'r')
  *  where neighbours keep clear of each other */
-export function initTravel({ places, airports }, { reduced = false, lite = false } = {}) {
+export function initTravel({ places, airports }, { reduced = false, lite = false, here = null } = {}) {
   const $ = (id) => document.getElementById(id);
   const stage = $('atlas'), index = $('atlasIndex'), note = $('atlasNote'), views = $('atlasViews');
   if (!stage) return;
@@ -143,19 +143,34 @@ export function initTravel({ places, airports }, { reduced = false, lite = false
     onPick: pick,
     onHover: (id) => { for (const [key, b] of keys) b.classList.toggle('is-hover', key === id); },
   };
-  const flat = () => import('../concept/travel/flat.js?v=884ca2f93f').then(({ startFlat }) => startFlat(stage, options));
+  const flat = () => import('../concept/travel/flat.js?v=420bda7b88').then(({ startFlat }) => startFlat(stage, options));
   // ?travel=flat shows the flat one anywhere
   const plain = lite || new URLSearchParams(location.search).get('travel') === 'flat';
+  // where I am right now, from the weather (js/weather.js); until someone picks a view the
+  // map opens on the one that place is in
+  let spot = null, asked = false;
+  const locate = (wx) => {
+    spot = Array.isArray(wx?.at) && wx.at.length === 2 && wx.at.every(Number.isFinite) ? { at: wx.at, name: wx.place } : null;
+    map?.here(spot);
+    if (!spot || asked || picked) return;
+    asked = true;
+    const home = wx.tz === 'Asia/Tokyo' ? 'japan' : String(wx.tz).startsWith('Europe/') ? 'europe' : 'world';
+    if (home !== view) show(home);
+  };
+  views.addEventListener('click', () => { asked = true; });
+  window.addEventListener('lucya:weather', ({ detail }) => locate(detail));
+  locate(here);
   const start = async () => {
     let gl2 = false;
     try { gl2 = !plain && !!document.createElement('canvas').getContext('webgl2'); } catch { /* none */ }
     try {
       map = await (gl2
-        ? import('../concept/travel/map.js?v=c83d5ea268').then(({ startMap }) => startMap(stage, options)).catch((err) => {
+        ? import('../concept/travel/map.js?v=e063fea47c').then(({ startMap }) => startMap(stage, options)).catch((err) => {
           console.warn('[travel] the flat map instead:', err);
           return flat();
         })
         : flat());
+      map.here(spot);
       if (picked) map.focus(picked); else map.view(view);
     } catch (err) {
       console.warn('[travel] no map:', err);

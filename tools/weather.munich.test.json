@@ -1,0 +1,14 @@
+{
+  "source": "test",
+  "place": "Munich",
+  "at": [11.58, 48.14],
+  "tz": "Europe/Berlin",
+  "is_day": true,
+  "code": 71,
+  "text": "light snow",
+  "temp_c": -1.3,
+  "feels_c": -4.8,
+  "humidity_pct": 86,
+  "wind_kmh": 9,
+  "today": { "min_c": -4.6, "max_c": 1.2, "sunrise": "08:02", "sunset": "16:41" }
+}

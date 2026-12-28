@@ -15,8 +15,10 @@
     },
     {
       "name": "lucya-lan",
-      "runtimeExecutable": "python3",
+      "runtimeExecutable": "env",
       "runtimeArgs": [
+        "TEST_DATE=2027-01-10",
+        "python3",
         "tools/dev_server.py",
         "8069",
         "0.0.0.0"
