@@ -655,12 +655,18 @@ a.seal:hover{ rotate:0deg; scale:1.08; }
 /* a split sheet: the logo and the info side by side, lined up as the dump had them */
 .nterm__body.is-split{ display:flex; }
 .nterm__logo{ flex:none; width:calc(var(--head) * 1ch); }
-/* too narrow for both: the logo over the info, the info sized to its own width and
-   wrapping where a line is still too long, and the lines that only lined them up gone */
+/* too narrow to print both at one size: the logo stays on the left as a small picture, and
+   the info beside it keeps its lines and swipes sideways where one runs on, so the sheet
+   stays as low as it is; the lines that only lined the two up go */
 @container (max-width:560px){
-  .nterm__body.is-split{ flex-direction:column; gap:1.3em; font-size:clamp(9.5px,calc((100cqi - 40px) / (var(--info,60) * .62)),12px); white-space:normal; }
-  .nterm__body.is-split .nterm__logo{ width:auto; font-size:.8em; white-space:pre; }
-  .nterm__body.is-split .nterm__info{ white-space:pre-wrap; overflow-wrap:anywhere; }
+  .nterm__bar{ padding:11px 14px; }
+  .nterm__body.is-split{ gap:14px; padding:14px 0 16px 14px; font-size:clamp(9.5px,2.2cqi,12px); overflow:hidden; }
+  .nterm__body.is-split .nterm__logo{ width:27cqi; font-size:calc(27cqi / (var(--head,40) * .605)); line-height:1.25; }
+  .nterm__body.is-split .nterm__info{
+    flex:1; min-width:0; padding-right:24px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+    -webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent); mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);
+  }
+  .nterm__body.is-split .nterm__info::-webkit-scrollbar{ display:none; }
   .nterm__body.is-split .nterm__pad{ display:none; }
 }
 .nterm[data-live-state="on"] .nlive{ border-bottom:1px dotted rgba(236,235,231,.4); }
@@ -1423,13 +1429,30 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   /* the player and its earphones in the width there is */
   .player{ --w:min(250px,calc((100vw - 2 * var(--gutter)) * .5)); margin-right:calc(var(--w) * .92); }
   .hosts{ grid-template-columns:minmax(0,1fr); gap:6px; }
+  .who{ padding-bottom:28px; }
+  .rackview{ --l:0px; --r:0px; --t:0px; --b:78px; gap:14px; padding-block:52px 40px; }   /* the stack turns in the whole width */
+  .rackphoto{ height:clamp(400px,min(70svh,142vw),700px); }
+  /* one line per group, running off the right edge, so rack, names and terminal stay close */
+  .rackview .hosts{ grid-template-columns:auto minmax(0,1fr); gap:0 12px; align-items:center; }
+  .rackview .hosts__grp{ padding:0; letter-spacing:.1em; }
+  .rackview .hosts__set{ flex-wrap:nowrap; margin-right:calc(var(--gutter) * -1); padding-right:var(--gutter); overflow-x:auto; scrollbar-width:none; -webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 22px),transparent); mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 22px),transparent); }
+  .rackview .hosts__set::-webkit-scrollbar{ display:none; }
+  .rackview .host{ flex:none; padding:13px 11px; }
+  .rackside{ gap:12px; }
+  .hostnote{ padding:0; }
+  /* the state on its own line, what it is made of under it */
+  .fleet{ justify-content:space-between; gap:4px 12px; padding-top:14px; border-top:1px solid var(--faint); font-size:13px; }
+  .fleet > :first-child{ flex-basis:100%; }
   .hosts__grp{ padding:8px 0 0; }
   .hosts__grp:first-child{ padding-top:0; }
   .manifest{ padding:0; }
   .manifest__sheet{ --safe-top:env(safe-area-inset-top,0px); width:100%; height:100%; border-radius:0; padding-bottom:max(var(--pad),env(safe-area-inset-bottom)); }
   .manifest__row{ grid-template-columns:20px 42px minmax(0,1fr) 36px; gap:10px; padding-inline:4px; }
   .manifest__length{ display:none; }
-  .wall{ justify-content:center; gap:10px 8px; }
+  /* the outer columns stand on the page's edges, on every wall; a name under one there would
+     widen the page, and nothing hovers on a phone */
+  .b81::after{ display:none; }
+  .wall,.walls__group .wall{ display:grid; grid-template-columns:repeat(auto-fill,88px); justify-content:space-between; gap:12px 8px; }
   .metric > span{ font-size:10px; letter-spacing:.06em; }
   .metrics{ padding:16px; border-radius:18px; }
 }
