@@ -1431,27 +1431,27 @@ a.shot:hover::after{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.28); }
   .player{ --w:min(250px,calc((100vw - 2 * var(--gutter)) * .5)); margin-right:calc(var(--w) * .92); }
   .hosts{ grid-template-columns:minmax(0,1fr); gap:6px; }
   .who{ padding-bottom:28px; }
-  .rackview{ --l:0px; --r:0px; --t:0px; --b:88px; gap:16px; padding-block:52px 40px; }   /* the stack turns in the whole width */
+  .rackview{ --l:0px; --r:0px; --t:0px; --b:74px; gap:16px; padding-block:52px 40px; }   /* the stack turns in the whole width */
   .rackphoto{ height:clamp(400px,min(72svh,146vw),710px); }
   /* what can be pressed stands in one list under what it acts on, for the rack and for the
      globe: a line per group, its name on the left, its keys running off the right edge */
-  .rackview .hosts,.travel__index{ --name:74px; display:block; }
+  .rackview .hosts,.travel__index{ --name:68px; display:block; }
   .rackview .hosts{ margin-top:-16px; }
-  :is(.rackview .hosts,.travel__index) .hosts__grp{ float:left; width:var(--name); padding:0; font-size:10px; line-height:56px; letter-spacing:.06em; }
+  :is(.rackview .hosts,.travel__index) .hosts__grp{ float:left; width:var(--name); padding:0; font-size:10px; line-height:42px; letter-spacing:.06em; }
   :is(.rackview .hosts,.travel__index) .hosts__set{
-    display:flex; flex-wrap:nowrap; align-items:center; gap:4px; height:56px; margin:0 calc(var(--gutter) * -1) 0 0; padding:0 var(--gutter) 0 0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+    display:flex; flex-wrap:nowrap; align-items:center; gap:4px; height:42px; margin:0 calc(var(--gutter) * -1) 0 0; padding:0 var(--gutter) 0 0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
     -webkit-mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent); mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent);
   }
   :is(.rackview .hosts,.travel__index) .hosts__set::-webkit-scrollbar{ display:none; }
-  :is(.rackview .hosts,.travel__index) .host{ flex:none; height:38px; padding:0 11px; }
+  :is(.rackview .hosts,.travel__index) .host{ flex:none; gap:6px; height:30px; padding:0 10px; font-size:11px; }
   :is(.rackview .hosts,.travel__index) .hosts__grp{ position:relative; }
   /* the line over a row, drawn from its name across the page */
   :is(.rackview .hosts,.travel__index) .hosts__grp::before,.rack3d__ctl::before{ content:""; position:absolute; top:0; left:0; width:calc(100vw - 2 * var(--gutter)); height:1px; background:var(--faint); }
   /* the stack's own keys are the list's first row */
-  .rack3d__hint{ bottom:72px; }
-  .rack3d__ctl{ left:var(--gutter); right:var(--gutter); bottom:0; height:56px; justify-content:flex-start; align-items:center; }
-  .rack3d__ctl::after{ content:"View"; order:-1; flex:none; width:calc(74px - 6px); font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
-  .rack3d__ctl button{ height:38px; padding:0 13px; font-size:12px; letter-spacing:0; }
+  .rack3d__hint{ bottom:58px; }
+  .rack3d__ctl{ left:var(--gutter); right:var(--gutter); bottom:0; height:42px; justify-content:flex-start; align-items:center; }
+  .rack3d__ctl::after{ content:"View"; order:-1; flex:none; width:calc(68px - 6px); font:400 10px/1 "JetBrains Mono",monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  .rack3d__ctl button{ height:30px; padding:0 10px; letter-spacing:0; }
   .rackside{ gap:12px; }
   .hostnote{ padding:0; }
   /* the state on its own line, what it is made of under it */

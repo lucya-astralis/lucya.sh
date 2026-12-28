@@ -114,9 +114,9 @@ const HALO = { dark: 1, lit: 0, size: [0.011, 0.045], grow: 4, biggest: 0.03, ga
 // how far the room's light is already up by the end of the pull back: a little of it
 // comes in with the camera, so the stack is more than its lamps while it widens
 const DUSK = 0.28;
-// the faintest blue on the fronts while the lamps come on, up over these seconds, so the stack
+// the faintest blue, with a touch of violet, on the fronts while the lamps come on, up over these seconds, so the stack
 // is there to be seen being switched on; it goes as the room's light comes
-const WAKE = { color: '#8fb0ff', light: 0.09, over: [0.2, 1.4] };
+const WAKE = { color: '#a2a4ff', light: 0.09, over: [0.2, 1.4] };
 // The switch's power-on self test, which the pullback opens on: its power light comes on,
 // then a run of amber goes once across every port light from the left, green right
 // behind it, each light holding a moment (trail) after the run has passed; then all dark
@@ -130,6 +130,8 @@ const POST = {
   dark: 0.3,
   colors: { amber: '#ffae2a', system: '#ffffff' },   // amber as the palette's led_link-100
 };
+// how long the patch cables take to fade in, from the start of the pull back
+const CABLES = 1.8;
 const inOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 const span = (t, [a, b]) => clamp01((t - a) / (b - a));
 // a fixed shuffle, so the cascade comes on the same way every time
@@ -154,12 +156,14 @@ const INTROS = {
     const up = POST.green[1] + POST.trail + POST.dark;
     const away = (m) => m.front.getCenter(new Vector3()).distanceTo(front);
     const near = machines.filter((m) => m !== sw).sort((a, b) => away(a) - away(b));
-    const halfWidth = ((sw.front.max.x - sw.front.min.x) / 2) * 1.14;
+    const halfWidth = (sw.front.max.x - sw.front.min.x) / 2;
+    // beside the words it stays in the stack's own column; alone on a phone it fills the width
+    const beside = matchMedia('(min-width:1141px)');
     return {
       post: sw,
       powerAt: (m) => (m === sw ? up : POST.amber[0] + 0.5 + near.indexOf(m) * 0.08),
       shot: (t) => {
-        const fit = halfWidth / (Math.tan((VIEW.fov / 2) * DEG) * Math.min(camera.aspect, 1.6));
+        const fit = halfWidth * (beside.matches ? 2.1 : 1.14) / (Math.tan((VIEW.fov / 2) * DEG) * Math.min(camera.aspect, 1.6));
         return { target: front, distance: Math.max(0.75, fit) * (1 + 0.08 * inOut(span(t, [0, up]))), yaw: 0, pitch: 0 };
       },
       // the pull starts in the dark, so the whole stack and the towers beside it show as
@@ -1656,8 +1660,32 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
     : null;
   if (byName.has(CONSOLE.node)) consoleScreen(byName.get(CONSOLE.node), renderer.capabilities.getMaxAnisotropy());
   // the patch cables hang in front of the switch's lights: in an opening they stay out
-  // of the close shot and are there once the camera pulls back, still in the dark
+  // of the close shot and fade in as the camera pulls back, still in the dark. Their
+  // materials are their own, so nothing else fades with them
   const cables = model.getObjectByName('cables');
+  const strands = new Map();   // each material, with whether it is see-through anyway and how much
+  cables?.traverse((o) => {
+    if (!o.isMesh) return;
+    const own = (m) => {
+      const kept = [...strands].find(([, was]) => was.of === m);
+      if (kept) return kept[0];
+      const mine = m.clone();
+      strands.set(mine, { of: m, clear: m.transparent, opacity: m.opacity });
+      return mine;
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material);
+  });
+  let strung = 1;
+  const string = (to) => {
+    if (!cables || to === strung) return;
+    strung = to;
+    cables.visible = to > 0;
+    for (const [m, was] of strands) {
+      const through = was.clear || to < 1;
+      if (m.transparent !== through) { m.transparent = through; m.needsUpdate = true; }
+      m.opacity = was.opacity * to;
+    }
+  };
   let version = 0;   // of the power states, for the screen
   const box = new Box3().setFromObject(model);
   const target = box.getCenter(new Vector3());
@@ -1837,7 +1865,7 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
         section?.style.setProperty('--room', room.toFixed(3));   // the glow behind it is the section's (concept.css)
       }
     }
-    if (cables) cables.visible = !(intro && !shown && t < intro.pull[0]);
+    string(intro && !shown ? inOut(span(t, [intro.pull[0], intro.pull[0] + CABLES])) : 1);
     for (const m of machines) {
       const p = reduced ? 1 : clamp01((t - m.start) / m.length);
       if (t < m.start && !reduced) {
@@ -2178,8 +2206,10 @@ export async function startRack(figure, { reduced = false, units = new Map() } =
   resize();
   cam.distance = goal.distance;
   for (const m of machines) look(m, 'fading', 0);
+  string(0.5);
   await renderer.compileAsync(scene, camera);
   for (const m of machines) look(m, 'solid');
+  string(1);
   await renderer.compileAsync(scene, camera);
   pose(0, 1);
 
