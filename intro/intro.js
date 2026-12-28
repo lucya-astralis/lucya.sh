@@ -60,6 +60,41 @@ function channels(keyframes) {
 // files behind the bar: glTF, buffer, the model's textures and the display picture
 const EXPECTED_FILES = 11;
 
+// The loading eagle's round in ms, from lintro-formation in intro.css: all eight pieces are
+// locked, the first one leaves, the last one is gone.
+const EAGLE = { locked: 1340, leaves: 1600, gone: 2620 };
+const EAGLE_WORDS_MS = 300;   // "Loading" fades out
+const EAGLE_ALONE_MS = 700;   // then the logo stands there by itself
+const ARRIVE_MAX_MS = 900;
+
+/** Everything is loaded: the words go, the eagle locks, stands alone for a moment, and
+    leaves for good. Resolves once its last piece is out of sight. */
+async function eagleGone(load) {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const pieces = [...load.querySelectorAll('svg')].flatMap((piece) => piece.getAnimations());
+  load.classList.add('is-loaded');
+  const loaded = performance.now();
+  if (!pieces.length) return;
+
+  // An animation's own currentTime is as old as the last frame, seconds old after the
+  // shaders. All eight started together, so they share one clock.
+  const { startTime, effect } = pieces[0];
+  const { duration } = effect.getComputedTiming();
+  const time = startTime === null ? 0 : loaded - startTime;
+  let round = Math.floor(time / duration);
+  if (time - round * duration > EAGLE.leaves) round += 1;   // on its way out: it comes in once more
+  await wait(round * duration + EAGLE.locked - time);
+
+  for (const piece of pieces) {
+    piece.pause();
+    piece.currentTime = round * duration + EAGLE.leaves;
+    piece.effect.updateTiming({ iterations: round + 1 });
+  }
+  await wait(Math.max(0, loaded + EAGLE_WORDS_MS - performance.now()) + EAGLE_ALONE_MS);
+  for (const piece of pieces) piece.play();
+  await wait(EAGLE.gone - EAGLE.leaves);
+}
+
 export async function runIntro(cover, { skip, leave, load, report }) {
   const root = document.documentElement;
   const note = window.lucyaIntroNote || (() => {});
@@ -92,14 +127,14 @@ export async function runIntro(cover, { skip, leave, load, report }) {
     })
     : createProceduralLaptop(texture);
   THREE.DefaultLoadingManager.onProgress = undefined;
-  // skipped while it was still loading
-  if (!cover.isConnected) {
+  const abandon = () => {
     laptop.dispose();
     env.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
-    return;
-  }
+  };
+  // skipped while it was still loading
+  if (!cover.isConnected) return abandon();
   const rig = laptop.root;
   scene.add(rig);
 
@@ -187,12 +222,15 @@ export async function runIntro(cover, { skip, leave, load, report }) {
   applyPose(0);
   renderer.compile(scene, camera);
   renderer.render(scene, camera);
+  note(`scene ready, cover ${cover.clientWidth}x${cover.clientHeight}`);
 
+  // The eagle leaves first, then the laptop comes up out of the black (is-arrived).
+  await eagleGone(load);
+  if (!cover.isConnected) return abandon();   // skipped while it flew
+  note('eagle gone');
 
   // ---- DOM ----
-  note(`scene ready, cover ${cover.clientWidth}x${cover.clientHeight}`);
   load.remove();
-  cover.classList.remove('lintro--cover');
   const scroller = document.createElement('div');
   scroller.className = 'lintro__scroller';
   scroller.tabIndex = 0;
@@ -319,8 +357,21 @@ export async function runIntro(cover, { skip, leave, load, report }) {
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(cover);
 
+  // The first frames on screen stutter. The laptop fades in once three in a row came in
+  // time, or after ARRIVE_MAX_MS, so the fade itself does not.
+  let first = null, previous = 0, smooth = 0, arrived = false;
+  function arrive(ms) {
+    first ??= ms;
+    smooth = ms - previous < 50 ? smooth + 1 : 0;
+    previous = ms;
+    if (smooth < 3 && ms - first < ARRIVE_MAX_MS) return;
+    arrived = true;
+    cover.classList.add('is-arrived');
+  }
+
   function frame(ms) {
     raf = requestAnimationFrame(frame);
+    if (!arrived) arrive(ms);
     if (laptop.setLeds(ms / 1000)) dirty = true;
     // rAF already stops in a hidden tab; past the idle window nothing moves
     // unless the scrub or a light does, so there is no reason to draw

@@ -37,7 +37,7 @@
 <meta name="twitter:image" content="https://lucya.sh/concept/card.jpg" />
 <meta name="twitter:image:alt" content="lucya - personal website" />
 
-<link rel="stylesheet" href="concept/concept.css?v=0e653c258e" />
+<link rel="stylesheet" href="concept/concept.css?v=7cf461f958" />
 <script src="lite.js?v=4065cdbfe5"></script>
 <script src="intro/gate.js?v=cafe770008"></script>
 
@@ -126,7 +126,24 @@
     <!-- after the planet: they come in when it rises (concept.css), built by tools/satellites -->
     <span class="hero__sat hero__sat--relay" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-relay.webp?v=2878384b11" alt="" width="760" height="229" decoding="async" /><span class="hero__glint"><img src="concept/sat-relay-glint.webp?v=0ed095d1b6" alt="" width="760" height="229" decoding="async" fetchpriority="low" /></span></span></span>
     <span class="hero__sat hero__sat--observer" aria-hidden="true"><span class="hero__craft"><img src="concept/sat-observer.webp?v=fd843a7555" alt="" width="560" height="296" decoding="async" /><span class="hero__glint"><img src="concept/sat-observer-glint.webp?v=cde2b80b7f" alt="" width="560" height="296" decoding="async" fetchpriority="low" /></span></span></span>
-    <h1 class="hero__word"><span class="sr">lucya</span></h1>
+    <!-- images/logo/lucya_logo_text.svg in its thirteen pieces, each a layer of its own that
+         flies in by itself (concept.css); the one gradient runs on through all of them -->
+    <h1 class="hero__word"><span class="sr">lucya</span><span class="hero__pieces" aria-hidden="true">
+      <svg width="0" height="0"><linearGradient id="wordMetal" gradientUnits="userSpaceOnUse" x1="2709.8" y1="-477.9" x2="3020.2" y2="1282.9"><stop offset=".08" stop-color="#f3f1ec"/><stop offset=".62" stop-color="#b6b0a3"/><stop offset="1" stop-color="#d9d4c9"/></linearGradient></svg>
+      <svg class="is-head" viewBox="597.4 99.3 207.6 269.8" style="left:10.426%;top:12.335%;width:3.623%;height:33.516%"><path d="M767.9,99.3L615.2,148.3L597.4,177.9L673.1,180.9L624.1,312.1L714.6,369.1L805,312.1L797.6,126L767.9,99.3Z"/></svg>
+      <svg class="is-wing-l" viewBox="0 0 692.7 562.8" style="left:0%;top:0%;width:12.089%;height:69.913%"><path d="M166,219.4L385.5,321.7L607.4,562.8L692.7,392.2L593,329.2L593,302.5L0,0L166,219.4Z"/></svg>
+      <svg class="is-wing-r" viewBox="736.4 0 692.7 562.8" style="left:12.852%;top:0%;width:12.089%;height:69.913%"><path d="M1429.1,0L836.1,302.5L836.1,329.2L736.4,392.2L821.8,562.8L1043.7,321.7L1263.1,219.4L1429.1,0Z"/></svg>
+      <svg class="is-mid-l" viewBox="88.7 217.7 379.5 239.9" style="left:1.548%;top:27.043%;width:6.623%;height:29.801%"><path d="M256.4,395.4L468.2,457.6L366.7,347.3L88.7,217.7L256.4,395.4Z"/></svg>
+      <svg class="is-mid-r" viewBox="961 217.7 379.5 239.9" style="left:16.771%;top:27.043%;width:6.623%;height:29.801%"><path d="M1340.5,217.7L1062.4,347.3L961,457.6L1172.8,395.4L1340.5,217.7Z"/></svg>
+      <svg class="is-small-l" viewBox="283.6 435.8 309.7 157.7" style="left:4.949%;top:54.137%;width:5.405%;height:19.59%"><path d="M429.6,545.3L593.3,593.5L509.1,502L283.6,435.8L429.6,545.3Z"/></svg>
+      <svg class="is-small-r" viewBox="835.9 435.8 309.7 157.7" style="left:14.588%;top:54.137%;width:5.405%;height:19.59%"><path d="M1145.5,435.8L920,502L835.9,593.5L999.5,545.3L1145.5,435.8Z"/></svg>
+      <svg class="is-tail" viewBox="621.9 418.1 185.3 386.9" style="left:10.853%;top:51.938%;width:3.234%;height:48.062%"><path d="M714.6,418.1L807.2,603.4L714.6,805L621.9,603.4L714.6,418.1Z"/></svg>
+      <svg class="is-l" viewBox="1568.7 92.7 671.5 619.6" style="left:27.377%;top:11.516%;width:11.719%;height:76.969%"><path d="M2117,712.3L2240.2,551.2L1760.4,551.2L1760.4,92.7L1568.7,92.7L1568.7,712.3L2117,712.3Z"/></svg>
+      <svg class="is-u" viewBox="2266.1 92.7 812.3 629.8" style="left:39.548%;top:11.516%;width:14.176%;height:78.236%"><path d="M2887.6,441.9C2887.6,529.8 2832.9,561.3 2674.6,561.3C2514.3,561.3 2457.8,529.8 2457.8,441.9L2457.8,92.7L2266.1,92.7L2266.1,441.9C2266.1,636.4 2393,722.5 2674.6,722.5C2953.3,722.5 3078.4,635.4 3078.4,441.9L3078.4,92.7L2887.6,92.7L2887.6,441.9Z"/></svg>
+      <svg class="is-c" viewBox="3168.2 92.7 806.7 619.6" style="left:55.291%;top:11.516%;width:14.079%;height:76.969%"><path d="M3852.6,712.3L3974.9,551.2L3541.5,551.2C3426.6,551.2 3359,493.7 3359,396.5C3359,302.9 3422,253.8 3541.5,253.8L3852.6,253.8L3974.9,92.7L3541.5,92.7C3322.9,92.7 3168.2,218.7 3168.2,396.5C3168.2,577.1 3327.5,712.3 3541.5,712.3L3852.6,712.3Z"/></svg>
+      <svg class="is-y" viewBox="3991.6 92.7 937.3 619.6" style="left:69.661%;top:11.516%;width:16.358%;height:76.969%"><path d="M4561.2,712.3L4561.2,506.7L4928.9,92.7L4694.5,92.7L4468.6,347.4L4237,92.7L3991.6,92.7L4369.5,506.7L4369.5,712.3L4561.2,712.3Z"/></svg>
+      <svg class="is-a" viewBox="4699.2 82.5 1030.8 629.8" style="left:82.01%;top:10.248%;width:17.99%;height:78.236%"><path d="M5730,712.3L5341.9,152C5315.1,113.1 5277.1,82.5 5219.7,82.5C5160.4,82.5 5123.4,114.9 5096.5,152L4699.2,712.3L4923.3,712.3L5216.9,298.3L5391.9,551.2L5125.2,551.2L5010.4,712.3L5730,712.3Z"/></svg>
+    </span></h1>
     <div class="hero__foot">
       <p class="hero__lede" id="aboutLede">Building homelabs, reviving retro hardware, and running more servers than one bedroom should hold.</p>
       <a class="pill" href="#about">Meet lucya<i>↓</i></a>
@@ -498,6 +515,6 @@
 </footer>
 
 <script type="module" src="concept/concept.js?v=4d9aa6f23a"></script>
-<script type="module" src="intro/loader.js?v=7d850a7518"></script>
+<script type="module" src="intro/loader.js?v=35afdf3df1"></script>
 </body>
 </html>
