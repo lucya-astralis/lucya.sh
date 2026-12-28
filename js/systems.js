@@ -1,4 +1,4 @@
-import { escHtml } from './utils.js?v=1352577186';
+import { bringIn, escHtml } from './utils.js?v=7bd5cc8e6f';
 import { neofetchData, rackData } from './systems-data.js?v=46fda98897';
 
 export function initSystems(statusFeed) {
@@ -79,8 +79,8 @@ export function initSystems(statusFeed) {
 
   // A sheet is a logo with the info beside it. Where the info starts in a column of
   // its own (at the user@host line, with nothing of the logo running into it), the
-  // two are split apart: side by side they read as before, and in a terminal too narrow
-  // for both the logo shrinks and the info swipes sideways beside it. The blank
+  // two are split apart: side by side they read as before, and a terminal too narrow
+  // for both sets the logo over the info instead of cutting the info off. The blank
   // lines that only line the two up are kept apart, so they can drop out there.
   const split = (pane) => {
     const pre = pane.querySelector('.nterm__body');
@@ -453,11 +453,7 @@ export function initSystems(statusFeed) {
         const on = el.dataset.host === id;
         el.classList.toggle('is-active', on);
         el.setAttribute('aria-pressed', on ? 'true' : 'false');
-        // on a phone a group is one line that runs off the edge: bring the name into it
-        const row = el.parentElement;
-        if (!on || row.scrollWidth <= row.clientWidth) return;
-        const name = el.getBoundingClientRect(), line = row.getBoundingClientRect();
-        if (name.left < line.left || name.right > line.right - 20) row.scrollLeft += name.left - line.left - (line.width - name.width) / 2;
+        if (on) bringIn(el);
       });
       panes.forEach(p => p.classList.toggle('is-active', p.dataset.pane === id));
       renderNote(host);

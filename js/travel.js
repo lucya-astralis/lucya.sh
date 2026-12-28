@@ -2,6 +2,8 @@
 // said about the one picked. The map itself (concept/travel/) loads when the section comes
 // near: a globe, or flat on a Lite device and without WebGL 2.
 
+import { bringIn } from './utils.js?v=7bd5cc8e6f';
+
 // the countries the map cuts up: how many parts, what one is called, where the country's name goes
 const SPLIT = {
   DE: { of: 16, part: 'Bundesland', at: [10.2, 51] },
@@ -75,11 +77,24 @@ export function initTravel({ places, airports }, { reduced = false, lite = false
       keys.set(p.id, b);
       set.append(b);
     }
-    index.append(el('span', 'hosts__grp', title), set);
+    const name = el('span', 'hosts__grp', title);
+    index.append(name, set);
+    return [name, set];
   };
-  group('Countries', countries);
-  for (const c of countries.filter((x) => x.of)) group(c.name, partsOf(c.id));
-  group('Airports', airports);
+  // a phone shows only the places of the view that is on (.is-away, concept.css): the countries,
+  // or the parts of the one looked at, and with those only its own airports
+  const lists = new Map([['', group('Countries', countries)]]);
+  for (const c of countries.filter((x) => x.of)) lists.set(c.id, group(c.name, partsOf(c.id)));
+  const landings = group('Airports', airports);
+  const inView = () => {
+    const at = picked && (all.get(picked).in || picked);
+    const of = at ? (at.includes('-') ? at.slice(0, 2) : '') : { germany: 'DE', japan: 'JP' }[view] || '';
+    const on = lists.has(of) ? of : '';
+    for (const [id, nodes] of lists) for (const n of nodes) n.classList.toggle('is-away', id !== on);
+    const own = airports.filter((a) => !on || a.in.slice(0, 2) === on);
+    for (const n of landings) n.classList.toggle('is-away', !own.length);
+    for (const a of airports) keys.get(a.id).classList.toggle('is-away', !own.includes(a));
+  };
 
   /* what is said about it */
   function say(id) {
@@ -111,6 +126,8 @@ export function initTravel({ places, airports }, { reduced = false, lite = false
       b.setAttribute('aria-pressed', String(id === picked));
     }
     for (const b of views.children) b.setAttribute('aria-pressed', String(!picked && b.dataset.view === view));
+    inView();
+    if (picked) bringIn(keys.get(picked));
   };
   function pick(id) {
     picked = id;

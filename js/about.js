@@ -1,7 +1,7 @@
 // The words about me and the picture: index.html has them as content.example.json does (for
 // readers without scripts and for search engines; tools/content.test.mjs holds the two
 // together), and what Lucent wrote instead goes in here.
-import { escHtml } from './utils.js?v=1352577186';
+import { escHtml } from './utils.js?v=7bd5cc8e6f';
 
 export const aboutHtml = (about) => ({
   aboutLede: escHtml(about.lede),
