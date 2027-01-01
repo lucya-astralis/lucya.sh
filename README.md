@@ -163,7 +163,7 @@ for everyone who has been here before. Both run on Node 24 alone, without `npm i
 
 ## Content
 
-Music, shelves, buttons, places, airports and the words about me are edited in Lucent, with the
+Music, shelves, buttons, places, airports, where I am and the words about me are edited in Lucent, with the
 tool lucyash (`projects/ls/lucya.sh-tools`). It writes `content.json` into the web root and its
 uploads into `images/lucent/`. Neither is in git, and a deployment must leave both alone.
 
@@ -219,8 +219,10 @@ image. It polls Open-Meteo (no account or key) every 10 minutes and writes
 shows the local time there next to the weather, and falls back to "awaiting"
 when the file is missing or older than 3h.
 
-The card is labelled as where I am right now, so update the location when
-travelling. It comes from `server/.env`:
+The card is labelled as where I am right now. The town is set in Lucent (lucyash, "Wo ich bin"),
+which writes it into `content.json` as `here`. The puller looks there every 15 seconds, and until
+it has the new weather the page shows the new place and its time without (`whereabouts` in
+`js/weather.js`). While nothing is set in Lucent, the place comes from `server/.env`:
 
 - `WEATHER_PLACE` (plus `WEATHER_COUNTRY`, an ISO code, when the name is
   ambiguous) is looked up once at container start, or

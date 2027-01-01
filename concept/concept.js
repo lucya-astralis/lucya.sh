@@ -1,9 +1,9 @@
 import { rackData } from '../js/systems-data.js?v=46fda98897';
 import { initSystems } from '../js/systems.js?v=406aa6ded1';
-import { initWeather, skyIcon } from '../js/weather.js?v=cbea745f76';
+import { initWeather, skyIcon } from '../js/weather.js?v=b6ee738ea9';
 import { initSpotify } from '../js/spotify.js?v=f8ac6dbe22';
 import { initShelves } from '../js/shelves.js?v=9fe0ccf3fa';
-import { loadContent } from '../js/content.js?v=af28d39c8b';
+import { loadContent } from '../js/content.js?v=f047b2b315';
 import { initAbout } from '../js/about.js?v=a6434bf285';
 import { initTravel } from '../js/travel.js?v=bb12e4510b';
 import { createScrambler } from '../js/text-scramble.js?v=1bb2d86c33';
@@ -316,10 +316,10 @@ function showHere() {
   const draw = () => {
     const time = hereTime(here.tz);
     byId('islandGlyph').innerHTML = skyIcon(here.code, here.day);
-    byId('islandChipTitle').textContent = `${time ?? '--:--'} · ${here.temp}°`;
+    byId('islandChipTitle').textContent = `${time ?? '--:--'}${here.temp === null ? '' : ` · ${here.temp}°`}`;
     byId('islandChipArtist').textContent = here.place || '';
     requestAnimationFrame(() => ['islandChipTitle', 'islandChipArtist'].forEach((id) => readAlong(byId(id))));
-    const say = `lucya's time and weather: ${time ?? ''}, ${here.temp}°C, ${here.text || ''}${here.place ? `, in ${here.place}` : ''}`;
+    const say = `lucya's time and weather: ${time ?? ''}${here.temp === null ? '' : `, ${here.temp}°C, ${here.text || ''}`}${here.place ? `, in ${here.place}` : ''}`;
     islandToggles.forEach((b) => { b.setAttribute('aria-label', say); b.title = say; });
   };
   draw();
@@ -381,7 +381,8 @@ byId('islandLive').querySelector('.island__media').addEventListener('click', () 
 const scrambleTo = createScrambler(!!window.LUCYA_LITE);
 initHaptics();
 initSystems(statusFeed);
-initWeather();
+const edited = loadContent();
+initWeather(edited);
 // the manifest's first albums and artists beside the card; a click opens the whole sheet
 const peekFrom = (from, to, count, n) => {
   const items = [...document.querySelectorAll(`#${from} > li`)];
@@ -410,7 +411,7 @@ const wallButton = ({ src, name, url: href }) => {
 };
 
 // ---- what is edited in Lucent (js/content.js) ---------------------------------
-loadContent().then((content) => {
+edited.then((content) => {
   initAbout(content.about);
   initSpotify(scrambleTo, content);
   peekFrom('manifestAlbums', 'peekAlbums', 'peekAlbumCount', 6);

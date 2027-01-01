@@ -21,9 +21,20 @@ const skyOf = (code, day) => (code === 0 || code === 1 ? (day ? 'sun' : 'moon')
   : 'calm');
 export const skyIcon = (code, day) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SKY[skyOf(code, day)]}</svg>`;
 
-export function initWeather() {
+/** Where I am comes from Lucent (`here` in content.json), the weather from a server that reads
+ *  it there. Until its file has caught up, the place and its time stand without the weather. */
+export function whereabouts(wx, content) {
+  const said = content?.here;
+  if (!said?.place || !said.tz) return wx;
+  if (wx && wx.place === said.place && wx.tz === said.tz) return wx;
+  // this page may be the older of the two: the file says it followed a later change
+  if (wx?.set && Number(wx.ts) * 1000 >= Date.parse(content.updated)) return wx;
+  return { place: said.place, tz: said.tz, at: said.at };
+}
+
+export function initWeather(content) {
   // ---------- WEATHER : /weather.json from server/weather.py ------
-  // One KPI card says where I am right now (WEATHER_PLACE on the server)
+  // One KPI card says where I am right now (set in Lucent, else WEATHER_PLACE on the server)
   // and pairs the local time there with the conditions. The puller writes every 10 min; a missing file or
   // one older than WX_STALE_S puts the card back into its "awaiting"
   // state rather than showing old weather as current.
@@ -85,7 +96,7 @@ export function initWeather() {
   const render = () => {
     // the island shows it too while no music plays (concept.js)
     window.dispatchEvent(new CustomEvent('lucya:weather', {
-      detail: wx && wx.tz ? { place: wx.place, at: wx.at, tz: wx.tz, temp: Math.round(wx.temp_c), code: wx.code, day: !!wx.is_day, text: wx.text } : null
+      detail: wx && wx.tz ? { place: wx.place, at: wx.at, tz: wx.tz, temp: num(wx.temp_c) ? Math.round(wx.temp_c) : null, code: wx.code, day: !!wx.is_day, text: wx.text } : null
     }));
     if (!wx) {
       $('wxPlace').textContent = "I'M IN · -";
@@ -100,8 +111,10 @@ export function initWeather() {
     }
     const t = wx.today || {};
     $('wxPlace').textContent = `I'M IN · ${String(wx.place || '-').toUpperCase()}`;
-    $('wxNow').innerHTML = `${skyIcon(wx.code, wx.is_day)}<span></span>`;
-    $('wxNow').lastChild.textContent = `${Math.round(wx.temp_c)}°C ${String(wx.text || '').toUpperCase()}`;
+    if (num(wx.temp_c)) {
+      $('wxNow').innerHTML = `${skyIcon(wx.code, wx.is_day)}<span></span>`;
+      $('wxNow').lastChild.textContent = `${Math.round(wx.temp_c)}°C ${String(wx.text || '').toUpperCase()}`;
+    } else $('wxNow').textContent = 'AWAITING WEATHER';
     $('wxRange').textContent = num(t.min_c) && num(t.max_c) ? `L ${deg(t.min_c)} / H ${deg(t.max_c)}` : '- / -';
     $('wxSun').textContent = t.sunrise && t.sunset ? `SUN ${t.sunrise}–${t.sunset}` : 'SUN -';
     $('wxSky').style.background = sky(t.sunrise, t.sunset);
@@ -113,7 +126,7 @@ export function initWeather() {
     if (num(wx.feels_c)) tip.push(`feels like ${deg(wx.feels_c)}`);
     if (num(wx.humidity_pct)) tip.push(`humidity ${Math.round(wx.humidity_pct)}%`);
     if (num(wx.wind_kmh)) tip.push(`wind ${Math.round(wx.wind_kmh)} km/h`);
-    tip.push(`Open-Meteo · ${new Date(Number(wx.ts) * 1000).toLocaleString()}`);
+    if (wx.ts) tip.push(`Open-Meteo · ${new Date(Number(wx.ts) * 1000).toLocaleString()}`);
     card.title = tip.join(' · ');
     tick();
   };
@@ -124,6 +137,7 @@ export function initWeather() {
   const refresh = async () => {
     if (document.hidden) return;
     asked = Date.now();
+    const said = await Promise.resolve(content).catch(() => null);
     try {
       const r = await fetch('/weather.json?t=' + Date.now(), { cache: 'no-store' });
       const d = r.ok ? await r.json() : null;
@@ -136,6 +150,7 @@ export function initWeather() {
       // keep what is shown through a blip; a stale file clears it next time
       if (wx && Date.now() / 1000 - Number(wx.ts || 0) >= WX_STALE_S) wx = null;
     }
+    wx = whereabouts(wx, said);
     render();
   };
 

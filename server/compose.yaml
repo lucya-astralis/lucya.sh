@@ -6,6 +6,7 @@
 #   docker compose up -d --build
 #   docker compose run --rm nowplaying auth    # one-time, see README
 #
+# Where I am comes from Lucent (content.json in the web root), else from WEATHER_*.
 # Changing WEATHER_* in .env needs `docker compose up -d` to take effect.
 services:
   nowplaying:

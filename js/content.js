@@ -21,5 +21,8 @@ export async function loadContent() {
   const good = (key) => (fits[key] || Array.isArray)(live?.[key]);
   if (PARTS.every(good)) return live;
   const shipped = await read(SHIPPED);
-  return Object.fromEntries(PARTS.map((key) => [key, good(key) ? live[key] : shipped[key]]));
+  return {
+    ...Object.fromEntries(PARTS.map((key) => [key, good(key) ? live[key] : shipped[key]])),
+    here: live?.here, updated: live?.updated,   // where I am (js/weather.js); nothing stands in for it
+  };
 }
